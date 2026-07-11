@@ -1,4 +1,8 @@
-# Drenched — Minimal Web Raycaster Prototype
+# Drenched 
+
+<p align="center">
+  <img src="title.png" width="700" style="max-width: 92%; height: auto;">
+</p>
 
 Files added:
 
