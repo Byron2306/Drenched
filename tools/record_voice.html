@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Record Voice Snippet</title></head>
+<body style="font-family:Arial;margin:20px;color:#222">
+  <h2>Record Voice Snippet</h2>
+  <p>Record your line and download as WAV. Microphone access required.</p>
+  <button id="start">Start Recording</button>
+  <button id="stop" disabled>Stop</button>
+  <div id="status" style="margin-top:12px;color:#555"></div>
+  <div id="downloads" style="margin-top:12px"></div>
+
+<script>
+let recBuffers = [];
+let sampleRate = 44100;
+let audioContext, input, processor, stream;
+const startBtn = document.getElementById('start');
+const stopBtn = document.getElementById('stop');
+const status = document.getElementById('status');
+const downloads = document.getElementById('downloads');
+
+startBtn.onclick = async ()=>{
+  startBtn.disabled = true; stopBtn.disabled = false; downloads.innerHTML='';
+  stream = await navigator.mediaDevices.getUserMedia({audio:true});
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  sampleRate = audioContext.sampleRate;
+  input = audioContext.createMediaStreamSource(stream);
+  processor = audioContext.createScriptProcessor(4096,1,1);
+  recBuffers = [];
+  processor.onaudioprocess = e=>{ const ch = e.inputBuffer.getChannelData(0); recBuffers.push(new Float32Array(ch)); };
+  input.connect(processor); processor.connect(audioContext.destination);
+  status.textContent = 'Recording...';
+};
+
+stopBtn.onclick = ()=>{
+  stopBtn.disabled = true; startBtn.disabled = false; status.textContent = 'Processing...';
+  processor.disconnect(); input.disconnect(); stream.getTracks().forEach(t=>t.stop());
+  // merge
+  let length = recBuffers.reduce((s,b)=>s+b.length,0);
+  let data = new Float32Array(length);
+  let offset=0; for(const b of recBuffers){ data.set(b, offset); offset += b.length; }
+  // encode WAV
+  const wavBuffer = encodeWAV(data, sampleRate);
+  const blob = new Blob([wavBuffer], {type:'audio/wav'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'voice_start.wav'; a.textContent = 'Download voice_start.wav'; a.style.display='block'; downloads.appendChild(a);
+  status.textContent = 'Done. Save the file and copy it to assets/sfx/voice_start.wav in the project.';
+};
+
+function encodeWAV(samples, sampleRate){
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  function writeString(view, offset, string){ for(let i=0;i<string.length;i++){ view.setUint8(offset+i, string.charCodeAt(i)); } }
+  let offset=0;
+  writeString(view, offset, 'RIFF'); offset+=4;
+  view.setUint32(offset, 36 + samples.length*2, true); offset+=4;
+  writeString(view, offset, 'WAVE'); offset+=4;
+  writeString(view, offset, 'fmt '); offset+=4;
+  view.setUint32(offset, 16, true); offset+=4;
+  view.setUint16(offset, 1, true); offset+=2;
+  view.setUint16(offset, 1, true); offset+=2;
+  view.setUint32(offset, sampleRate, true); offset+=4;
+  view.setUint32(offset, sampleRate * 2, true); offset+=4;
+  view.setUint16(offset, 2, true); offset+=2;
+  view.setUint16(offset, 16, true); offset+=2;
+  writeString(view, offset, 'data'); offset+=4;
+  view.setUint32(offset, samples.length * 2, true); offset+=4;
+  // PCM 16-bit
+  let idx=0;
+  for(let i=0;i<samples.length;i++,offset+=2){ let s = Math.max(-1, Math.min(1, samples[i])); view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+  return view;
+}
+</script>
+</body>
+</html>
