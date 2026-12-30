@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -705,6 +705,60 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert page.inner_text("#heading")=="SHIP HAPPENS"
     page.wait_for_function("document.querySelector('#lastLine').textContent.includes('Say the words')")
     print("Ship route, roll, brace, leaks, pump, reload, lobster volley, two launches and finale passed")
+    assert page.input_value("#venue")=="15"
+    page.click("#closeEnd")
+    page.click("#startBtn")
+    page.click("#enter")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('guest list') && window.sfx.beat()!=null")
+    page.evaluate("""()=>{
+      const {player:p,stats:s,update,keys,props,map,enemies,festUse,render,crowd,fans}=test;
+      if(!(test.inventory&2048))throw Error('Cruise carry');
+      for(const a of [...props,...enemies])if(map[a.y|0][a.x|0]!=='.')throw Error('Festival spawn '+a.x+','+a.y);
+      const can=(x,y)=>test.route({...p,goal:y*64+x})>=0;
+      if(!can(14,29)||!can(38,29)||can(26,4))throw Error('Stage ramps');
+      for(const e of enemies)e.stun=100;
+      keys.clear();crowd(0,0);const x=fans[0].x;crowd(4,0);
+      if(fans[0].x===x)throw Error('Static fans');
+      Object.assign(p,{x,y:34.4});crowd(0,.05);
+      if(!s.bumped||p.x===x)throw Error('No crowd push');
+      keys.add('z');crowd(0,.05);render();keys.clear();
+      if(!s.surf||p.y>=34.4)throw Error('No surf');
+      const original=sfx.beat;sfx.beat=()=>4;
+      Object.assign(p,{x:13.5,y:29.5});festUse();
+      for(let i=0;i<23;i++){update(.05);if(i%7===0)render()}
+      if(s.wings!==1||s.perfect!==1||can(26,4)||test.feet(p)!==0)throw Error('Punk dive');
+      sfx.beat=()=>5.45;
+      Object.assign(p,{x:39.5,y:29.5});festUse();
+      for(let i=0;i<23;i++)update(.05);
+      if(s.wings!==3||s.perfect!==1||!can(26,4)||s.dives!==2)throw Error('Rave dive');
+      keys.add('tab');render();keys.clear();sfx.beat=original;
+    }""")
+    page.keyboard.press("Escape")
+    page.reload()
+    page.click("#continue")
+    page.evaluate("""()=>{
+      const {player:p,stats:s,update,soak,guru:g,fire,render,festUse,cups}=test;
+      if(s.wings!==3||test.map[16][26]!=='.')throw Error('Festival reload');
+      Object.assign(p,{x:26.5,y:10.5,dir:-Math.PI/2,pitch:0});update(.02);
+      if(!s.drop||!test.arena)throw Error('No drop');
+      const original=sfx.beat;
+      g.wait=10;
+      for(let i=0;i<5;i++){
+        sfx.beat=()=>i===0?.49:i;
+        for(let j=0;j<5;j++)update(.05);
+        if(i===4)cups.push({});
+        p.dir=Math.atan2(g.y-p.y,g.x-p.x);fire();render();
+      }
+      if(g.hp!==81||s.bestBeat!==4||cups.length)throw Error('Sync damage '+g.hp+' '+s.bestBeat);
+      soak(g,40,1);g.wait=0;update(.05);
+      if(g.phase!==2||!g.slam)throw Error('No bass drop');
+      sfx.beat=()=>8;update(.05);render();
+      if(!cups.some(c=>c.kind==='vinyl'))throw Error('No vinyl');
+      Object.assign(p,{x:26.5,y:5.5});soak(g,99,1);sfx.beat=original;festUse();
+    }""")
+    assert page.inner_text("#heading")=="SOUND OFF"
+    page.wait_for_function("document.querySelector('#lastLine').textContent.includes('speak')")
+    print("Festival routes, moving fans, surf, dives, beat streak, boss drop, save and ending passed")
     page.evaluate("""()=>{
       const {player:p,keys,reset,update,fire,render,stepOK,credit}=test;
       for(const v of [4,5,6,7,8,9,11,12]){
@@ -748,5 +802,22 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       }
     }""")
     print("R20 height routes, spotlight and eight secret shots and pickups passed")
+    page.evaluate("""()=>{
+      const {player:p,reset,update,skyRay}=test;
+      for(const [v,x,y,dir] of [[4,28.5,28.5,0],[6,39.5,39.5,-Math.PI/2]]){
+        document.querySelector('#venue').value=v;reset();
+        if(v===4)test.map[28][33]='.';
+        Object.assign(p,{x,y,dir,pitch:.32});update(.001);
+        if(skyRay()<1e4)throw Error('Outdoor entrance extends into sky '+v);
+      }
+    }""")
+    print("Lagoon east gate and cafe terrace skyline passed")
+    page.evaluate("""()=>{
+      for(const v of [12,13,14,15]){
+        document.querySelector('#venue').value=v;test.reset();
+        test.enemies.forEach(e=>e.stun=10);test.champagneCheck();test.render();
+      }
+    }""")
+    print("Champagne spray and charged shot across all four venues passed")
     browser.close()
     print("Charge, dodge, crash stun and soda collision tests passed")

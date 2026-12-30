@@ -1,6 +1,17 @@
-# Drenched · R22 Ship Happens
+# Drenched · R23 Feedback
 
-R22 opens aboard the MV Mistake on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R23 opens at the music festival on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## Music Festival · Feedback
+
+Venue 16 follows the cruise. The soundtrack switches from the festival set to the headliner as you reach the main stage. Both original tracks run at 160 BPM. Timing comes from audio playback, with a simulation clock fallback if playback is unavailable.
+
+1. The moving fans leave a shifting gap. Hold **Z** among them to surf north, or follow the gap. Use the outside ramps to reach **Thrash** in the west and **Rave** in the east, in either order.
+2. Press **E** at each pink arrow to dive into the pit. Launch on green for a bigger landing splash and extra Patience. Both dives open the central catwalk. Shoot cracked panels for three hidden weapons.
+3. When the two markers converge and turn green, land a direct jet hit for double damage. Each beat can score once. Chain four consecutive beats to clear incoming shots and stun nearby attackers. Off-beat attacks work normally. Rockets, placed sprinklers and other indirect attacks do not build the streak.
+4. Sidestep charges, dodge beer cups and guitar volleys, and soak DJ Catfish. Move sideways when he marks your lane for a bass drop. Press **E** at the mixing desk to finish the set.
+
+The browser tests cover the two dive routes, crowd movement, rhythm bonuses, checkpoint and DJ fight. They also check outdoor roof edges at the lagoon and café terrace.
 
 ## Cruise Ship · Ship Happens
 
@@ -53,8 +64,8 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R22.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R23.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
-All fifteen venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
+All sixteen venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
 The browser suite runs combat encounters, saves, boss transitions and objective logic. The R20 route check walks the grid using height constraints with destructible obstructions treated as removable. It checks all eight new secret doors with live shots and pickups. These scripted checks do not model a complete human playthrough.
