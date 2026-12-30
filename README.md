@@ -1,6 +1,17 @@
-# Drenched · R27 The Ex Factor
+# Drenched · R28 Influencer Island
 
-R27 opens in the rehearsal studio on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R28 opens on the beach on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## Venue 21 · Influencer Island
+
+The audience and live chat are simulated locally. For the first twelve seconds of each heat, use E beside either coloured podium to throw sixty extra votes behind that rule. You get one intervention per poll. A timeout resets the trial with extra time. Finish the trial to break immunity, then soak the contestant to open the next set.
+
+1. **Jax, Buzzer Run** — Hit 1 west, 2 north and 3 east with E. The audience chooses crosswinds or targeted water bombs.
+2. **Brody, Paparazzi** — Follow the northwest opening into the villa and spray three marked cameras. Drones fire from intact cameras or Blitz accelerates Brody’s volleys.
+3. **Zen, Immunity** — Take the northeast opening and spend ten seconds in total within 3.3 tiles of the trophy. Tides push you off course or Barrage adds coconut projectiles.
+4. **Max Hype, Final Cut** — Climb north. The three winning votes return in order during his three phases. Dodge the red circles and press E at CUT after he goes down.
+
+Each poll result and elimination saves a checkpoint. Three secret stashes, 28 recorded lines and an instrumental surf-metal loop are included in the offline file.
 
 ## Venue 20 · The Ex Factor
 
@@ -34,7 +45,7 @@ The level adds 20 voiced lines and a 48-second instrumental metal loop. The game
 
 ## Main campaign and finale previews
 
-The Ex Factor ends the current campaign. Influencer Island and The Manosphere are planned next. The two finale previews have separate checkpoints.
+Influencer Island ends the current campaign. The Manosphere is next. The two finale previews have separate checkpoints.
 
 - **17 · Off the Rails** — Take the baggage ladder. Use E at a switch to cut power to one roof lane. The striped floor is live. Hold Z through tunnels and take the north hatch. Vent the boiler on the west side within 12 seconds to avoid a burst and an ambush. Dodge tickets and pull the brake.
 - **R30 preview · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal.
@@ -104,7 +115,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R27.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R28.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All twenty venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
