@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
  }
  function charge(dodge){
  const e=setup();
- p.x=14.5;e.x=18.5;for(let i=0;i<120;i++){
+ p.x=16.5;e.x=20.5;for(let i=0;i<120;i++){
  guard(e,dt,e.x-p.x,e.y-p.y,Math.hypot(e.x-p.x,e.y-p.y));
  if(i===15&&dodge)p.y=18.8;
  if(e.wait>0)break;
@@ -99,6 +99,70 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       return states;
     }""")
     assert result == [[1,5],[0,5],[0,4]], result
+    page.evaluate("""()=>{
+      const {player:p,reset,enemies,move,feet,route,stationUse,update,fire}=test;
+      const change=v=>{document.querySelector('#venue').value=v;reset()};
+      for(const v of [0,1,2,3,3,10]){
+        change(v);
+        const path=a=>route({...p,goal:64*(a.y|0)+(a.x|0)});
+        if(v===10)for(const a of test.cover)if(a.pane)test.crumble(a,5);
+        const exit=test.props.find(a=>a.id===25);
+        if(path(exit)>=0)throw Error('Unlocked early '+v);
+        const use=n=>{
+          const a=test.props.find(t=>t.station===n);
+          if(path(a)<0)throw Error('No route to '+n);
+          p.x=a.x;p.y=a.y+.6;stationUse();
+        };
+        if(v===0){
+          for(const e of enemies)if(e.crew){
+            if(path(e)<0)throw Error('Crew inaccessible');
+            e.hp=0;
+          }
+          update(.01);
+        }else if(v===1){
+          use('WASH');use('DRY');
+          if(test.cards!==1)throw Error('Dryer bypass');
+          enemies.length=0;
+          for(let i=0;i<205;i++)update(.05);
+          use('DRY');
+        }else if(v===2){
+          use('POWER');
+          const names=['BASS','DRUM','LEAD'];
+          use(names[(test.stats.sequence[0]+1)%3]);
+          if(test.cards!==0)throw Error('Bad sound check');
+          for(const i of test.stats.sequence)use(names[i]);
+        }else if(v===3){
+          use(window.didStyle?'FOOD':'STYLE');window.didStyle=true;
+          use('EXIT');
+        }else{
+          use('VENT');if(test.cards)throw Error('Early vent');
+          use('WEST');use('EAST');use('VENT');
+        }
+        if(test.cards!==7||path(exit)<0)throw Error('Unreachable exit '+v);
+      }
+      change(3);
+      enemies.length=0;
+      Object.assign(p,{x:16.05,y:20.5});
+      move(p,-.1,0,.18);
+      if(p.x<16)throw Error('Walked up balcony face');
+      const next=route({...p,goal:20*64+15});
+      if(next<0||next===20*64+15)throw Error('AI failed to detour');
+      for(const x of [12.5,26.5]){
+        p.x=x;p.y=26.5;
+        for(let i=0;i<54;i++)move(p,0,-.1,.18);
+        if(feet(p)<.99)throw Error('Climb failed '+x);
+      }
+      change(3);
+      const e=enemies[0];enemies.length=1;
+      Object.assign(e,{x:15.5,y:20.5,hp:6,stun:99});
+      Object.assign(p,{x:18.5,y:20.5,dir:Math.PI,pitch:0});
+      fire();
+      if(e.hp!==6)throw Error('Shot through ledge');
+      for(let i=0;i<15;i++)update(.02);
+      p.pitch=.34;fire();
+      if(e.hp===6)throw Error('Aimed shot missed');
+    }""")
+    print("R19 routing, interlocks, both shutters, stairs, ramp, ledge clipping and raised target passed")
     page.goto(game.as_uri())
     page.select_option("#venue", "4")
     page.click("#startBtn")
@@ -107,8 +171,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       const {player:p,enemies,update}=test;
       for(const e of enemies)if(e!==test.guru)e.stun=1000;
       function visit(id){
-        const a=test.props.find(p=>p.id===id);
-        Object.assign(p,{x:a.x+.23,y:a.y});update(.03);
+        const a=test.props.find(p=>id>=27&&id<=29?p.task&&p.bit===1<<(id-27):p.id===id);
+        if(a.task)test.crumble(a,5);Object.assign(p,{x:a.x+.23,y:a.y});update(.03);
       }
       for(const id of [27,84,28,29])visit(id);
       update(.03);
@@ -152,8 +216,13 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       for(let i=0;i<185;i++)test.update(.05);
       if(test.rage)throw Error('Rage timer');
       for(const id of [27,28,29,25]){
-        const a=test.props.find(p=>p.id===id);
-        Object.assign(test.player,{x:a.x+.25,y:a.y});test.update(.03);
+        const a=test.props.find(p=>id>=27&&id<=29?p.task&&p.bit===1<<(id-27):p.id===id);
+        Object.assign(test.player,{x:a.x+.25,y:a.y,dir:0});test.update(.03);
+        if(a.task){
+          if(a.used)throw Error('Walking split');
+          test.keys.add('shift');test.keys.add('w');test.update(.03);test.keys.clear();
+          if(!a.used)throw Error('Sprint split');
+        }
       }
     }""")
     assert page.inner_text("#heading") == "NO REP"
@@ -167,7 +236,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       const {player:p,enemies,update,cover,guru:g,broadcast,hitKing}=test;
       for(const e of enemies)if(e!==g)e.stun=100;
       function visit(id){
-        const a=test.props.find(p=>p.id===id);
+        const a=test.props.find(p=>id>=27&&id<=29?p.task&&p.bit===1<<(id-27):p.id===id);
         Object.assign(p,{x:a.x+.24,y:a.y});update(.03)
       }
       visit(109);
@@ -175,6 +244,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       if(!test.stats.finishes)throw Error('Missing finisher');
       test.crumble(cover[0],2);
       if(test.stats.broken<3)throw Error('Chain reaction');
+      visit(27);test.challengeStep(43);
+      if(test.cards||test.map[26][30]!=='.')throw Error('Cold delivery retry');
       visit(27);visit(28);visit(29);
       Object.assign(p,{x:22.5,y:11.5});update(.03);
       const result=[test.slot,test.arena];
@@ -200,7 +271,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.click("#enter")
     page.evaluate("""()=>{
       test.enemies.forEach(e=>e.stun=100);
-      window.visit=id=>{const a=test.props.find(p=>p.id===id);Object.assign(test.player,{x:a.x+.23,y:a.y});test.update(.03)};
+      window.visit=id=>{const a=test.props.find(p=>id>=27&&id<=29?p.task&&p.bit===1<<(id-27):p.id===id);Object.assign(test.player,{x:a.x+.23,y:a.y});test.update(.03)};
       visit(130)
     }""")
     page.wait_for_timeout(480)
@@ -214,7 +285,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert page.evaluate("test.map[17][8]==='.'&&test.props.find(a=>a.id===122&&a.x===8.5).used")
     page.click("#leaveCab")
     page.evaluate("""()=>{
-      visit(27);visit(28);visit(29);
+      if(test.cards!==1)throw Error('Arcade link');
+      for(const a of test.props.filter(a=>a.task&&!a.used)){
+        test.stats.turret={x:a.x,y:a.y,until:1000,angle:0,next:0};
+        for(let i=0;i<32;i++)test.update(.05);
+        if(!a.used)throw Error('Link failed');
+      }
       Object.assign(test.player,{x:24.5,y:12.5});
       test.update(.03);test.adminHit(999);test.adminHit(999);
     }""")
@@ -242,8 +318,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     result=page.evaluate("""()=>{
       const {player:p,enemies,soak,villaAI,update,frozen,iceStep}=test;
       enemies.forEach(e=>e.stun=100);
-      window.visit=id=>{const a=test.props.find(p=>p.id===id);Object.assign(p,{x:a.x+.24,y:a.y});update(.03)};
-      visit(27);visit(149);
+      window.visit=id=>{const a=test.props.find(p=>id>=27&&id<=29?p.task&&p.bit===1<<(id-27):p.id===id);Object.assign(p,{x:a.x+.24,y:a.y});update(.03)};
+      visit(149);
       const [fan,knight,crypto]=enemies;
       Object.assign(p,{x:23.5,y:40.5,dir:-Math.PI/2,pitch:0});
       Object.assign(fan,{x:23.5,y:37.5});
@@ -263,7 +339,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       const count=enemies.length;
       influencer.wind=.01;villaAI(influencer,.02,2,2,2.83);
       if(enemies.length<=count)throw Error("No reinforcements");
-      visit(28);visit(29);visit(25);
+      visit(25);
       if(document.querySelector('#heading').textContent==='OFFLINE')throw Error('Early exit');
       test.crumble(test.cover.find(o=>o.relay),8);update(.03);
       return [test.slot,test.stats.offline];
@@ -289,7 +365,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       const {player:p,props,update,board,travel,enemies}=test;
       enemies.forEach(e=>e.stun=100);
       window.go=(x,y)=>{Object.assign(p,{x,y,dir:-Math.PI/2,pitch:0});update(.03)};
-      window.claim=id=>{const a=props.find(p=>p.id===id);go(a.x,a.y)};
+      window.claim=id=>{const cams=test.cover.filter(a=>a.security&&a.durability&&Number(a.x>=31)+2*Number(a.y>=31)===id-27);
+        if(!cams.length)throw Error("Missing CCTV");
+        for(const a of cams)test.crumble(a,4);
+        update(.03)};
       window.rideLift=n=>{board(n);travel(3.1);update(.03)};
       for(const a of [...props,...enemies])if(test.map[a.y|0][a.x|0]!=='.')throw Error('Blocked spawn '+a.x+' '+a.y);
       go(15.5,26.5);board(1);if(test.ride)throw Error('Unlocked reception');
@@ -352,10 +431,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         }
         return (x,y)=>seen.has((y|0)*64+(x|0));
       };
-      for(const id of [28,27,29]){
-        const a=props.find(q=>q.id===id),can=reachable();
-        if(can(21,2)||!can(a.x,a.y))throw Error("Broken lock "+id);
-        Object.assign(p,{x:a.x,y:a.y});update(.02);
+      for(const name of ['EAST','WEST','VENT']){
+        const a=props.find(q=>q.station===name),can=reachable();
+        if(can(21,2)||!can(a.x,a.y))throw Error("Valve route "+name);
+        Object.assign(p,{x:a.x,y:a.y+.65});test.stationUse();update(.02);
       }
       if(!reachable()(21,2))throw Error("Unreachable exit");
     }""")
@@ -380,7 +459,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       Object.assign(p,{x:21.5,y:2.5});update(.03);
     }""")
     assert page.inner_text("#heading")=="HIGH PRESSURE"
-    print("BFG charge, five-target burst, three locks, checkpoint and Pressure King passed")
+    print("BFG charge, five-target burst, pressure valves, checkpoint and Pressure King passed")
     page.click("#closeEnd")
     assert page.input_value("#venue")=="11"
     page.click("#startBtn")
@@ -415,11 +494,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
        }
        return (x,y)=>seen.has((y|0)*64+(x|0));
       };
-      for(const id of [27,29,28]){
-       const a=props.find(b=>b.id===id),can=reach();
-       if(!can(a.x,a.y)||can(24,2))throw Error("Park gate bypass");
-       Object.assign(p,{x:a.x,y:a.y});update(.03);
-      }
+      if(test.cards!==5||reach()(24,2))throw Error('Park gate bypass');
+      const slide=props.find(b=>b.slide&&b.x<15);
+      if(!reach()(slide.x,slide.y))throw Error('Blocked slide');
+      Object.assign(p,{x:slide.x,y:slide.y});test.startSlide(slide);test.slideStep(1.4);update(.03);
       if(!reach()(24,2))throw Error("Blocked VIP");
     }""")
     page.keyboard.press('Escape')
@@ -450,10 +528,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.evaluate("""()=>{
       const {player:p,props,enemies,update,route,map}=test;
       for(const a of [...props,...enemies])if(map[a.y|0][a.x|0]!=='.')throw Error("Blocked wedding spawn");
-      for(const a of props.filter(a=>[25,27,28,29].includes(a.id))){
-        const path=route({...p,goal:(a.y|0)*64+(a.x|0)});
-        if((path===-1)!==(a.id===25))throw Error("Wedding access "+a.id);
-      }
+      if(props.some(a=>[27,28,29].includes(a.id)))throw Error('Old pass');
+      const path=(x,y)=>route({...p,goal:y*64+x});
+      if(path(4,17)<0||path(24,21)>=0||path(24,2)>=0)throw Error('Initial routes');
+      const duck=test.art.props[167],mia=test.art.people[12][7];
+      if(duck.getContext('2d').getImageData(0,0,112,14).data.some(v=>v))throw Error('Duck bleed');
+      if(mia.some(im=>im.getContext('2d').getImageData(0,0,2,im.height).data.some(v=>v)))throw Error('Mia bleed');
       p.y=42.5;update(.03);
       if(test.slot!==11)throw Error("Champagne pickup");
     }""")
@@ -486,7 +566,23 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.wait_for_function("document.querySelector('#caption').textContent.includes('LEARNED IT')")
     page.evaluate("""()=>{
       const {player:p,props,cover,update,soak,guru:g,crumble,route}=test;
-      for(const a of props.filter(a=>[27,28,29].includes(a.id))){p.x=a.x;p.y=a.y;update(.03)}
+      crumble(cover.find(a=>a.radioRig),10);
+      if(route({...p,goal:21*64+24})<0||route({...p,goal:2*64+24})>=0)throw Error('Wrong shortcut');
+      Object.assign(p,{x:24.5,y:21.5});
+    }""")
+    page.keyboard.press("e")
+    page.wait_for_function("test.stats.onAir")
+    page.reload()
+    page.click("#continue")
+    page.wait_for_function("test.stats.onAir && test.stats.cutFeed && test.guru.type===5")
+    page.evaluate("""()=>{
+      const {player:p,props,cover,update,soak,guru:g,crumble,route}=test;
+      if(!test.stats.onAir)throw Error('No takeover');
+      p.y=27.5;const t=test.stats.hold;update(.03);
+      if(test.stats.hold!==t)throw Error('Progress outside floor');
+      p.y=21.5;
+      for(let i=0;i<185;i++){p.hp=100;update(.05)}
+      if(!test.stats.remixed)throw Error("Mix incomplete");
       if(route({...p,goal:2*64+24})<0)throw Error("Marquee locked");
       Object.assign(p,{x:24.5,y:10.5});update(.03);
       if(!test.arena)throw Error('No speech');
@@ -502,5 +598,48 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert page.inner_text("#heading")=="JUST DRENCHED"
     page.wait_for_function("document.querySelector('#lastLine').textContent.includes('best man')")
     print("Wedding routing, champagne, six finishers, Mia, Chadwick and ending passed")
+    page.evaluate("""()=>{
+      const {player:p,keys,reset,update,fire,render,stepOK,credit}=test;
+      for(const v of [4,5,6,7,8,9,11,12]){
+        document.querySelector('#venue').value=v;
+        keys.clear();reset();
+        const {props,map,secrets,cover}=test;
+        if(secrets.length!==3||props.some(a=>a.id>=27&&a.id<=29))throw Error('Layout '+v);
+        test.enemies.forEach(e=>e.stun=500);
+        const reachable=()=>{
+          const seen=new Set(),q=[[p.x|0,p.y|0]];
+          if(v===9)q.push([46,26],[15,56],[46,56]);
+          while(q.length){
+            const [x,y]=q.pop(),i=y*64+x;
+            if(map[y]?.[x]!=='.'||seen.has(i))continue;
+            seen.add(i);
+            for(const [u,w] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]])
+              if(stepOK({x:x+.5,y:y+.5},u+.5,w+.5))q.push([u,w]);
+          }
+          return (x,y)=>seen.has((y|0)*64+(x|0));
+        };
+        for(const bit of [1,2,4]){
+          const can=reachable();
+          for(const a of props)if((a.task&&a.bit===bit||v===8&&a.relay)&&!can(a.x,a.y))throw Error('Goal '+v);
+          if(v!==12)credit(bit);
+        }
+        if(v===12){
+          test.crumble(cover.find(a=>a.radioRig),10);
+          Object.assign(p,{x:20.5,y:21.5});test.stats.onAir=true;test.stats.hold=0;
+          test.takeover(.1);
+          if(test.stats.hold!==.25)throw Error('Spotlight');
+          test.takeover(10);
+        }
+        const can=reachable(),door=secrets[2],{x,y,dx,dy}=door;
+        for(const a of props)if((a.id===25||a.slide||a.shred||a.security||a.tank)&&!can(a.x,a.y))throw Error('Exit route '+v);
+        if(!can(x-dx,y-dy)||map[y][x]!=='S')throw Error('Secret route '+v);
+        Object.assign(p,{x:x-dx+.5,y:y-dy+.5,dir:Math.atan2(dy,dx)});
+        update(.01);fire();render();
+        if(!door.open||!reachable()(x+dx,y+dy))throw Error('Secret wall '+v);
+        Object.assign(p,{x:x+dx+.5,y:y+dy+.5});update(.02);
+        if(!props.some(a=>a.hiddenPrize&&a.used))throw Error('Prize '+v);
+      }
+    }""")
+    print("R20 height routes, spotlight and eight secret shots and pickups passed")
     browser.close()
     print("Charge, dodge, crash stun and soda collision tests passed")

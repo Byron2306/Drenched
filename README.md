@@ -1,79 +1,34 @@
-# Drenched 
+# Drenched · R20 After Hours
 
-<p align="center">
-  <img src="title.png" width="700" style="max-width: 92%; height: auto;">
-</p>
+R20 opens at Splash Damage on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
 
-Files added:
+## Eight new challenges
 
-- `index.html` — entry page
-- `src/main.js` — simple raycasting renderer, movement and controls
-- `src/style.css` — minimal styling
+Each of these maps has three secrets. Shoot the cracked panels to open hidden rooms. At WeebCon one secret requires winning Star Panic instead. The scorecard counts the secrets for the current venue.
 
-Controls:
+- **Splash Damage** — Start at the west tiki bar. Spray the three pumps to send a wave through nearby enemies. Cross the sunken lagoon, climb the east maintenance steps and approach the VIP arena up the central ramp.
+- **No Rep** — Sprint with Shift through the RUN markers in Lockers, Weights and Steam. The east ramp loops back to the stairs. Cross the steam jets to reach the café.
+- **The Daily Grind** — Pick up the brew in the west roastery. Reach the east drive-through within 42 seconds. If it goes cold, take the open shortcuts back and brew again. Climb to the loft mic and head north.
+- **WeebCon** — Grab the sprinkler at check-in. Press 8 and fire near each LINK. Keep the sprinkler within 3.5 tiles with a clear line for 1.5 seconds. It recharges after 11 seconds. Beating Star Panic with E links the arcade for free. Climb the east gallery and the stage steps.
+- **Unsubscribed** — Both wings are open. Destroy the west, studio and suite transmitters in any order. Pick up the Ice Queen west of the raised studio. Take the roof stairs and leave through the north exit.
+- **Corporate Culture** — Shoot the cameras marked CAM on each of the first three floors. Break glass and desks to open firing lanes into the upper offices. Disable both shredders in Records. Use E to ride up and X to return. Dodge the stamp and soak the team to break Karen’s shield.
+- **Wet & Wild** — Press B for the duck and right-click to detonate. Ride the south and northwest slides with E and break the aquarium glass. Climb from the launch deck to VIP. Use the arena slides to expose the Moist Father in phase three.
+- **Till Death Do Us Part** — Shoot the LIVE rig in the rose maze. Press E at the DJ desk. Defend Mia for nine seconds of progress. Pink tiles move every 2.25 seconds and accelerate the takeover 2.5×. Leaving the ballroom pauses progress. Take the kitchen passage north to the marquee. Break both speakers during the shield phase and sidestep the golf cart.
 
-- `WASD` — move
-- `Q` / `E` — rotate
-- `R` — reset player position
+## R19 venues
 
-How to run:
+- **The Dive** — Find the three crew members marked on the map. The sunken bar opens onto stage stairs. The pool hall offers a flank. Soaking the crew opens the north exit.
+- **Spin Cycle** — Start the northwest wash and ride the ten-second current through the laundry lanes. Start the southeast dryer once the wash finishes. Take the raised rinse loop to the east exit.
+- **Backstage Pass** — Switch on the northeast generator. Reach the raised mixing booth and use the three controls in the displayed order. A wrong input resets the sequence. Finish on the south stage.
+- **Retail Therapy** — Choose the boutique or food court alarm. Security closes the rear route. Return via the upper landing, open the staff corridor from Toys and escape to the northeast. The atrium has stairs on the west and a ramp on the east.
+- **Water Works** — Fire the BFG through the glass. Turn the valves in either order. Closing one diverts water to the other wing. Vent the system at the top of the centre ramp and fight the Pressure King.
 
-1. Open `index.html` directly in a browser (some browsers restrict local image loading).
-2. Or run a quick HTTP server from the project folder and open `http://localhost:8000`:
+Continue Campaign restarts an incompatible older checkpoint at the entrance of its venue with the original entry gear and difficulty. Existing R19 saves in the five R19 venues remain compatible. Standalone downloads may have separate browser storage.
 
-```powershell
-python -m http.server 8000
-```
+## Running and testing
 
-Notes and next steps:
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R20.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
-- This is a minimal, single-file prototype. Next: add shooting, enemies, and UI.
- - This is a minimal, single-file prototype. Next: add shooting, enemies, and UI.
- - Textures used: `wallbrick.png`, `gun1.png` from the repository root.
+All thirteen venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
-Texture usage map (proposed):
-
-- Walls: `wallbrick.png`, `wall1.png`, `wall2.png`, `walltile.png`, `wallplaster.png`, `wallcement.png`
-- Floors: `floortile.png`, `floorwood.png`, `floorwood1.png`, `floorchecker.png`, `florconcrete.png`
-- Roof/ceiling: `roofindus.png`, `roofstain.png`, `rooftile.png`
-- Weapons / HUD: `gun1.png` (idle), `gun2.png` (fire), `gun3.png` (recoil), `gun4.PNG` (empty), `gun5.png` (reload)
-- Projectiles: `shot.png` (visual pellet/shot sprite)
-- Enemy sprites / animations: `enemy1.png`, `enemy1walk1.PNG`, `enemy1fight11.PNG`, `enemy1die1.PNG`, `enemy2.png`, `enemy2walk1.png`, `enemy2fight1.png`, `enemy2die1.png`
-- Misc: `shot.png` used for visual bullets; consider `gun4.PNG`/`gun5.png` for low-ammo and reload animations
-
-Notes:
-- The web prototype loads textures from the project root; run via a local HTTP server to avoid browser image restrictions.
-- Tell me if you'd prefer different texture assignments (e.g., use `wallwood.png` for wooden rooms).
-
-## R15 · Corporate Culture
-
-Choose venue 10 or finish Unsubscribed. Head northeast for the first badge and return to the south lift. Press E to ascend and X to descend. Hold Tab for a map of your floor.
-
-* Reception — Find blue. Try the west side for the pump.
-* Operations — Find payroll. Break glazed partitions and desks to open firing lanes. Spray alarm beacons before they alert the floor.
-* Records — Destroy both shredders marked X and collect gold.
-* Human Resources — Breach the boardroom. Move out of the stamp ring and soak the summoned team to drop Karen’s shield.
-
-Build an offline copy with `python tools/standalone.py Drenched-R15.html`. The browser regression suite runs with `python tools/test_combat.py` and Playwright Chromium. Set `CHROMIUM` to use another Chromium executable.
-
-## R16 · Water Works
-
-Choose venue 11 or finish Corporate Culture. Walk forward to pick up the Big Fucking Geyser. Press 0 to reselect it. Click once to charge, keep aiming through the half-second windup, and press R to refill after firing. The blast breaks the test bay glass and clears nearby projectiles. Solid walls block the splash.
-
-Collect northwest blue, northeast red and central gold in any order. Head north and dodge the Pressure King’s volleys while the tank vents.
-
-## R17 · Wet & Wild
-
-Finish Water Works or select venue 12. Pick up the duck at the entrance. B equips it, left click throws it, and right click detonates the flock. The large duck bounces for 2.5 seconds before splitting into six smaller charges. Use E at a slide marked S on the map.
-
-Find blue at the pirate attraction, red behind the aquarium and gold in the wave pool. The tide meter warns of incoming surges. Shoot electrical beacons before the water rises. Cross the VIP deck on either side slide to expose the Moist Father in phase three.
-
-The park, resort, mansion and pumping plant use timed water zones and impulses. BFG impacts in water displace nearby swimmers. Water Works and Wet & Wild include new event-triggered Roxy and Mia conversations.
-
-## R18 · Till Death Do Us Part
-
-Finish Wet & Wild or select venue 13. Find the bottle in the chapel aisle. C equips Champagne Supernova. Hold left click to spray, right click to bank an explosive cork off walls, or hold Q until the gauge fills and fire an eight-round toast. R refills. Watch your footing on the champagne.
-
-Collect blue in the northwest rose maze, red in the northeast kitchen and gold on the dance floor. Shoot cracked walls to find both secrets. With full Patience, press F and finish a guest near the cake, champagne tower, piano, fountain, table or chandelier. Mia fights alongside Roxy, opens a kitchen shortcut and can rescue her once below 30 HP. When Mia snaps she throws balloons rapidly for ten seconds.
-
-Head up the north aisle to stop Chadwick. Break both speakers marked DJ on Tab when his shield comes up. Sidestep the golf cart when its indicator flashes. The north exit opens once he goes down.
+The browser suite runs combat encounters, saves, boss transitions and objective logic. The R20 route check walks the grid using height constraints with destructible obstructions treated as removable. It checks all eight new secret doors with live shots and pickups. These scripted checks do not model a complete human playthrough.
