@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -442,5 +442,65 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert page.inner_text("#heading")=="ALL DRY"
     page.wait_for_function("document.querySelector('#lastLine').textContent.includes('getting married')")
     print("R17 dialogue, duck cluster, armour, slides, leak, VIP gates, save and Moist Father passed")
+    page.click("#closeEnd")
+    assert page.input_value("#venue")=="12"
+    page.click("#startBtn")
+    page.click("#enter")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('special day')")
+    page.evaluate("""()=>{
+      const {player:p,props,enemies,update,route,map}=test;
+      for(const a of [...props,...enemies])if(map[a.y|0][a.x|0]!=='.')throw Error("Blocked wedding spawn");
+      for(const a of props.filter(a=>[25,27,28,29].includes(a.id))){
+        const path=route({...p,goal:(a.y|0)*64+(a.x|0)});
+        if((path===-1)!==(a.id===25))throw Error("Wedding access "+a.id);
+      }
+      p.y=42.5;update(.03);
+      if(test.slot!==11)throw Error("Champagne pickup");
+    }""")
+    page.keyboard.down("q")
+    page.evaluate("for(let i=0;i<30;i++)test.update(.05)")
+    page.keyboard.up("q")
+    page.evaluate("""()=>{
+      test.fire();
+      if(test.player.ammo!==40||!test.balloons.some(b=>b.gold))throw Error("Supernova charge");
+      for(let i=0;i<20;i++)test.update(.05);
+    }""")
+    page.mouse.click(640,360,button="right")
+    page.wait_for_function("test.player.ammo===36")
+    page.evaluate("""()=>{
+      const {player:p,cover,update,soak,enemies,annoy}=test;
+      annoy(100);test.snap();
+      for(let skin=175;skin<=180;skin++){
+        const a=cover.find(a=>a.skin===skin&&a.durability);
+        const e=enemies.find(e=>e.hp>0&&e!==test.guru&&!e.echo);
+        Object.assign(p,{x:a.x,y:a.y+2});
+        Object.assign(e,{x:a.x,y:a.y+.9});
+        soak(e,100,1);
+        if(e.throwTo?.kind!==skin-175)throw Error('Finisher '+skin);
+        for(let i=0;i<12;i++)update(.05);
+        if(a.durability)throw Error('Impact '+skin);
+      }
+      test.miaRage(100);
+      if(!test.stats.mia.snaps)throw Error("Mia");
+    }""")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('LEARNED IT')")
+    page.evaluate("""()=>{
+      const {player:p,props,cover,update,soak,guru:g,crumble,route}=test;
+      for(const a of props.filter(a=>[27,28,29].includes(a.id))){p.x=a.x;p.y=a.y;update(.03)}
+      if(route({...p,goal:2*64+24})<0)throw Error("Marquee locked");
+      Object.assign(p,{x:24.5,y:10.5});update(.03);
+      if(!test.arena)throw Error('No speech');
+      soak(g,200,1);soak(g,200,1);
+      if(g.hp!==120||!g.locked)throw Error("DJ shield");
+      for(const a of cover)if(a.dj)crumble(a,20);
+      update(.03);
+      if(g.phase!==3||g.locked)throw Error("Cart phase");
+      for(let i=0;i<60&&!(g.rush>0);i++)update(.05);
+      if(!(g.rush>0))throw Error("No charge");
+      soak(g,200,1);Object.assign(p,{x:24.5,y:2.5});update(.03);
+    }""")
+    assert page.inner_text("#heading")=="JUST DRENCHED"
+    page.wait_for_function("document.querySelector('#lastLine').textContent.includes('best man')")
+    print("Wedding routing, champagne, six finishers, Mia, Chadwick and ending passed")
     browser.close()
     print("Charge, dodge, crash stun and soda collision tests passed")

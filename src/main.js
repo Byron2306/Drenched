@@ -6,15 +6,16 @@ const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 let level=0,map,props,spawns,inventory=1,carry=1,entryGear=1,advance=-1;
 let secrets=[],signs={},mist=0;
 const tile=(x,y)=>map[Math.floor(y)]?.[Math.floor(x)]||'1';
-const levelNames=['THE DIVE','SPIN CYCLE','BACKSTAGE PASS','RETAIL THERAPY','SPLASH DAMAGE','NO REP','THE DAILY GRIND','WEEBCON 2026','UNSUBSCRIBED','CORPORATE CULTURE','WATER WORKS','WET AND WILD'];
+const levelNames=['THE DIVE','SPIN CYCLE','BACKSTAGE PASS','RETAIL THERAPY','SPLASH DAMAGE','NO REP','THE DAILY GRIND','WEEBCON 2026','UNSUBSCRIBED','CORPORATE CULTURE','WATER WORKS','WET AND WILD','TILL DEATH DO US PART'];
 const objectives=[
  ['POOL / BLUE','ARCADE / RED','LIVE / GOLD','NORTH EXIT'],
  ['SOAP / BLUE','DRYERS / RED','RINSE / GOLD','EAST EXIT'],
  ['WARDROBE','POWER HOUSE','MIX BOOTH','MAIN STAGE'],
  ['STYLE / BLUE','FOOD / RED','TOYS / GOLD','STAFF EXIT'],
- ['TIKI / BLUE','PUMPS / RED','VILLAS / GOLD','VIP STAGE'],['WEST / BLUE','LIFT / RED','STEAM / GOLD','CAFE EXIT'],['ROAST / BLUE','DRIVE / RED','LOFT / GOLD','GO LIVE'],['ARCADE / BLUE','ART / RED','EAST / GOLD','STAGE / MIA'],['WEST / BLUE','STUDIO / RED','SUITE / GOLD','ROOF / FEED'],['BLUE / NE','PAYROLL / NE','SHRED / GOLD','HR'],['BLUE NW','RED NE','GOLD CORE','NORTH'],['PIRATES NW','AQUARIUM NE','GOLD CORE','VIP']
+ ['TIKI / BLUE','PUMPS / RED','VILLAS / GOLD','VIP STAGE'],['WEST / BLUE','LIFT / RED','STEAM / GOLD','CAFE EXIT'],['ROAST / BLUE','DRIVE / RED','LOFT / GOLD','GO LIVE'],['ARCADE / BLUE','ART / RED','EAST / GOLD','STAGE / MIA'],['WEST / BLUE','STUDIO / RED','SUITE / GOLD','ROOF / FEED'],['BLUE / NE','PAYROLL / NE','SHRED / GOLD','HR'],['BLUE NW','RED NE','GOLD CORE','NORTH'],['PIRATES NW','AQUARIUM NE','GOLD CORE','VIP'],['ROSES NW','CAKE NE','BALLROOM','MARQUEE']
 ];
 function zone(x,y){
+ if(level===12)return weddingZone(x,y);
  if(level===11)return y<12?'VIP DECK':y>=40?'ENTRY':y>=33&&y<37?'LAZY RIVER':x<15?'PIRATES':x>=34?'AQUARIUM':y<18?'SERVICE':'WAVE POOL';
  if(level===10)return y<11?'TURBINE':x<13?'INTAKE':x>29?'OUTFLOW':y>34?'TEST BAY':'PUMP HALL';
  if(level===9)return ['LOBBY','CUBICLES','RECORDS','HR'][floorAt({x,y})];
@@ -57,6 +58,243 @@ const stops=['G / RECEPTION','12 / OPERATIONS','28 / RECORDS','42 / HUMAN RESOUR
 const landing=[[15,26],[46,26],[15,56],[46,56]];
 const floorAt=a=>Number(a.x>=31)+2*Number(a.y>=31);
 let ride=null;
+// The wedding. Three passes open consecutive gates to the marquee.
+function wedding(){
+ newVenue(49,49);
+ room(17,34,31,46);room(5,29,43,37);room(3,15,15,34);room(33,14,45,33);
+ room(13,17,36,25);room(19,16,29,35);room(8,15,41,18);
+ room(13,2,35,11);room(22,11,26,15);
+ for(let i=0;i<3;i++){room(22,12+i,26,12+i,'2');lock(24,12+i,i)}
+ room(6,18,6,28,'2');room(10,21,10,31,'2');room(14,17,14,26,'2');
+ room(4,23,5,23,'2');room(11,21,12,21,'2');room(8,18,11,18,'2');
+ room(35,21,42,21,'2');room(38,26,45,26,'2');room(33,26,33,28,'2');
+ room(36,35,45,42);room(36,37,45,37,'2');room(40,37,40,37,'S');
+ room(19,30,22,30,'2');room(26,30,29,30,'2');
+ room(31,22,31,24,'2');room(17,22,17,24,'2');
+ const breakable=(skin,x,y,h=1)=>Object.assign(prop(64,x,y,h,.37),{skin,durability:skin===181?7:4});
+ for(const x of [20,27])for(const y of [39,42,45])breakable(182,x,y,.74);
+ for(const [x,y] of [[24,35],[39,24],[16,8]])breakable(175,x,y,1.18);
+ for(const [x,y] of [[20,32],[34,32],[27,9]])breakable(176,x,y,1.1);
+ for(const [x,y] of [[29,37],[18,19],[32,6]])breakable(177,x,y);
+ for(const [x,y] of [[12,28],[8,16],[20,6]])breakable(178,x,y,1.16);
+ for(const [x,y] of [[16,32],[37,23],[43,29],[21,8],[29,4]])breakable(179,x,y,.77);
+ for(const [x,y] of [[24,24],[22,18],[26,4]])breakable(180,x,y,1.32);
+ for(const x of [15,33])Object.assign(breakable(181,x,4,1.1),{dj:true});
+ for(const [x,y] of [[21,36],[27,36],[14,10],[34,10],[21,15],[27,15]])prop(183,x,y,1.4,.2);
+ for(const x of [18,30])for(const y of [38,43])prop(184,x,y,.85);
+ for(const [x,y] of [[19,40],[27,32],[8,26],[39,19],[27,16],[15,6],[33,9]])prop(17,x,y,.5,.05);
+ prop(185,24,42,.8,.05);prop(27,4,16,1,.07);prop(28,44,16,1,.07);prop(29,24,21,1,.07);
+ prop(25,24,2,1,.07);sign(24,1,'EXIT');sign(4,14,'ROSE');sign(44,13,'CAKE');
+ pickup(23,33,1);prop(109,34,24,.8,.07);prop(167,13,31,.54,.06);
+ prop(190,41,41,1,.35);prop(166,38,41,.8,.06);
+ stash(2,30,-1,0,30);secrets.push({x:40,y:37,dx:0,dy:1,reward:17,open:false});
+ guests([[22,37,0],[26,35,1],[16,34,2],[31,32,3],[12,31,0],[8,23,3],[4,20,2],[12,15,1],[18,16,3],[20,21,4],[27,24,1],[24,28,0],[29,18,2],[36,31,1],[42,31,0],[36,24,2],[44,22,1],[35,16,4],[24,5,5]]);
+ Object.assign(player,{x:24.5,y:45.5,dir:-Math.PI/2});
+}
+function weddingZone(x,y){
+ return y<12?'MARQUEE':x>35&&y>37?'SUITE':y>=38?'CHAPEL':x<16?'MAZE':x>=33&&y<30?'KITCHEN':y>=29?'RECEPTION':'BALLROOM';
+}
+function weddingHint(){
+ if(!(inventory&2048))return 'BOTTLE AHEAD';
+ if(arena)return !guru.hp?'NORTH EXIT':guru.phase===2?'BREAK SPEAKERS':guru.phase===3?'DODGE CART':'STOP SPEECH';
+ return !(cards&1)?'ROSES NW':!(cards&2)?'CAKE NE':!(cards&4)?'BALLROOM':'NORTH AISLE';
+}
+
+function miaRage(n){
+ const m=stats.mia;if(!m||clock<m.fury)return;
+ m.meter=Math.min(100,m.meter+n);
+ if(m.meter<100)return;
+ m.fury=clock+10;m.meter=0;m.next=0;m.snaps++;
+ window.sfx.meltdown();tell('MIA / ABSOLUTELY DONE');scatter(m.x,m.y,1,44,'#ff4e81');
+ for(const e of enemies)if(e.hp>0&&e!==guru&&Math.hypot(m.x-e.x,m.y-e.y)<7&&clearLine(m,e)){e.stun=1;e.wind=e.rush=0}
+}
+function reception(dt){
+ const m=stats.mia,angry=m.fury>clock;
+ m.age+=dt;
+ if(!stats.introCall){stats.introCall=true;window.sfx.call(294)}
+ if(clock>2.5&&player.y>38)window.sfx.call(298);
+ if(slot===6)window.sfx.call(296);
+ if(guru.hp<=0)window.sfx.call(308);
+ if(!m.door&&player.x>31&&player.y>24&&player.y<34){
+  m.door=true;map[26][41]='.';map[26][42]='.';window.sfx.call(310);tell('MIA / KITCHEN OPEN');
+ }
+ if(player.hp<30&&player.hp>0&&!m.saved){m.saved=true;player.hp+=40;window.sfx.call(311);tell('MIA / +40 HP')}
+ const d=Math.hypot(player.x-m.x,player.y-m.y);
+ if(d>2.35||!clearLine(player,m)){
+  m.goal=cellOf(player);m.until=clock+2;
+  pursue(m,dt*(angry?4:3.2));
+ }else if(d<1.15)move(m,-sin*dt*1.9,cos*dt*1.9,.16);
+ if(d>8||m.x===m.px&&m.y===m.py&&d>3){
+  m.stuck+=dt;
+  if(m.stuck>.8){
+   for(const a of [1.25,-1.25,2.6,0]){
+    const x=player.x+Math.cos(player.dir+a)*1.6,y=player.y+Math.sin(player.dir+a)*1.6;
+    if(tile(x,y)==='.'&&!solid[cellOf({x,y})]&&clearLine(player,{x,y})){Object.assign(m,{x,y,nextCell:null});break}
+   }
+   m.stuck=0;
+  }
+ }else m.stuck=0;
+ m.px=m.x;m.py=m.y;
+ if(!arena&&clock>4&&player.y<39)miaRage(dt*1.7);
+ if(clock>=m.next){
+  m.next=clock+.17;
+  let target,best=angry?10:6;
+  for(const e of enemies){
+   const range=Math.hypot(m.x-e.x,m.y-e.y);
+   if(e.hp>0&&(e!==guru||arena)&&range<best&&clearLine(m,e)){target=e;best=range}
+  }
+  if(target){
+   m.next=clock+(angry?.22:2.35);m.throwAt=clock+.29;
+   const a=Math.atan2(target.y-m.y,target.x-m.x);
+   balloons.push({x:m.x,y:m.y,dx:Math.cos(a),dy:Math.sin(a),slope:0,height:.66,ally:true,power:angry?4:2});
+   if(target!==guru){target.distract=clock+1.1;target.alert=true}
+  }
+ }
+ let sliding=false;
+ for(const p of stats.slicks){
+  if(clock>p.until)continue;
+  for(const e of enemies)if(e!==guru&&e.hp>0&&!(e.slip>clock)&&Math.hypot(e.x-p.x,e.y-p.y)<.88){
+   e.slip=clock+3;e.stun=e.crash=.93;e.wind=e.rush=0;shove(e);
+  }
+  if(Math.hypot(player.x-p.x,player.y-p.y)<.8)sliding=true;
+ }
+ if(sliding)move(player,stats.vx*dt*.45,stats.vy*dt*.45,.18);
+ if(slot===11&&keys.has('q')&&!refill&&player.ammo>=8){
+  stats.pressure=Math.min(1,stats.pressure+dt*.85);window.sfx.call(302);
+ }
+ if(player.x>37&&player.y>38&&!stats.suite){stats.suite=true;summon(3,43.5,40.5);summon(1,38.5,39.5);tell('HONEYMOON CRASHERS')}
+}
+function weddingAI(e,dt,dx,dy,d){
+ const k=e.type;e.age+=dt;
+ if(!e.bark){e.bark=true;miaRage(8);if(k===0)window.sfx.call(304);if(k===2)window.sfx.call(293);if(k===3)window.sfx.call(297)}
+ if(clock<e.distract||clock<e.bubbles){
+  const m=stats.mia;e.wind=0;move(e,(m.x-e.x)*dt*.4,(m.y-e.y)*dt*.4,.17);return;
+ }
+ if(e.wind>0){
+  e.wind-=dt;if(e.wind>0)return;
+  const a=Math.atan2(-dy,-dx);
+  if(k===0){e.rush=.67;e.vx=-dx/d;e.vy=-dy/d}
+  if(k===1)for(const n of [-.14,0,.14])shootCup(e,a+n,'cork');
+  if(k===2){
+   if((dx*cos+dy*sin)/d>.55){blind=.54;damage(6)}
+   for(let i=0;i<6;i++)move(e,-dy/d*.16*e.side,dx/d*.16*e.side,.17);
+  }
+  if(k===3){
+   if(!e.fake&&!e.echo){
+    e.fake=true;
+    const x=e.x+e.side,y=e.y;
+    if(tile(x,y)==='.'&&!solid[cellOf({x,y})]){summon(3,x,y);Object.assign(enemies.at(-1),{echo:true,bark:true,expiry:clock+5})}
+   }
+   shootCup(e,a,'rose');
+  }
+  if(k===4)for(let j=0;j<12;j++)shootCup(e,j*Math.PI/6,'wave');
+  e.wait=k===4?1.4:2.2;return;
+ }
+ if(e.wait<=0&&d<(k===0?4:7)&&(k!==4||clock%.46875<.08)){e.wind=k===4?.46875:.64;return}
+ const side=k===3?1.7*e.side:k===0?Math.sin(clock*5)*1.35:.45*Math.cos(clock*3);
+ const v=dt/d,f=d>3||!k?1.3:-.23;
+ move(e,(-dx*f+dy*side)*v,(-dy*f-dx*side)*v,.17);
+}
+function chad(dt){
+ const b=guru;
+ if(!arena){
+  if(cards!==7||player.y>=12)return;
+  arena=true;b.wait=3;stats.intro=clock+3;window.sfx.cue(312);annoy(50);
+  summon(1,17.5,5.5);summon(1,31.5,5.5);saveRun();
+ }
+ b.age+=dt;b.wait-=dt;b.stun-=dt;
+ const dx=b.x-player.x,dy=b.y-player.y,d=Math.hypot(dx,dy)||.01;
+ if(b.rush>0){guard(b,dt,dx,dy,d);return}
+ if(b.stun>0)return;
+ if(b.phase===1){annoy(dt*5);if(b.age>3)miaRage(dt*14);if(b.age>5)window.sfx.call(306);if(b.age>9)window.sfx.call(313)}
+ if(b.phase===2){
+  if(!cover.some(p=>p.dj&&p.durability)){b.phase=3;b.locked=false;b.wait=1;b.wind=0;window.sfx.call(315);miaRage(100);return}
+  if(b.wait<=0){
+   for(const p of cover)if(p.dj&&p.durability)for(let i=0;i<12;i++){
+    const a=b.age+i*Math.PI/6;
+    shootCup({x:p.x+.5*Math.cos(a),y:p.y+.5*Math.sin(a)},a,'wave');
+   }
+   b.wait+=1.875;window.sfx.play('pump');
+  }
+  return;
+ }
+ if(b.wind>0){
+  b.wind-=dt;if(b.wind>0)return;
+  if(b.phase===3){window.sfx.call(307);b.rush=1.38;b.vx=Math.cos(b.aim);b.vy=Math.sin(b.aim);window.sfx.play('launch')}
+  else for(let i=-2;i<=2;i++)shootCup(b,b.aim+i*.22,'wave');
+  b.wait=1.45;return;
+ }
+ if(b.wait<=0&&clearLine(b,player)){b.wind=.9;b.aim=Math.atan2(-dy,-dx);return}
+ move(b,-dx*dt/d,-dy*dt/d,.24);
+}
+function chadHit(n){
+ const b=guru;if(!arena||b.hp<=0)return;
+ if(b.locked){tell('DESTROY BOTH SPEAKERS');return}
+ b.hp=Math.max(b.phase===1?phaseHP*2:0,b.hp-n);scatter(b.x,b.y,.8,16,'#ffe773');
+ if(b.phase===1&&b.hp===phaseHP*2){
+  b.phase=2;b.locked=true;b.wind=0;b.wait=1.875;window.sfx.call(314,305);tell('BLOW THE SPEAKERS');
+ }else if(!b.hp){
+  b.rush=b.wind=0;stats.kos++;cups.length=0;finisher(b);$('radio').hidden=true;
+  window.sfx.cue(316);tell('JUST DRENCHED / EXIT NORTH');
+ }
+}
+function fizz(x,y){
+ if(tile(x,y)!=='.')return;
+ if(stats.slicks.length>=18)stats.slicks.shift();
+ stats.slicks.push({x,y,until:clock+4});scatter(x,y,.22,9,'#ffdf74');
+}
+function cork(){
+ if(!playing||slot!==11||cooldown>0||refill)return;
+ if(player.ammo<4&&!rage){reload();return}
+ if(!rage)player.ammo-=4;
+ stats.shots++;cooldown=.52;flash=.1;window.sfx.play('launch');
+ balloons.push({cork:true,dx:cos,dy:sin,x:player.x,y:player.y,height:.64,age:0,bounces:3});
+}
+function partyStep(b,i,dt){
+ const n=Math.ceil(dt*120);b.age=(b.age||0)+dt;
+ for(let j=0;j<n;j++){
+  const step=dt*(b.ally?8:13)/n;
+  const blocked=(x,y)=>tile(x,y)!=='.'||cover.some(p=>p.durability&&Math.hypot(x-p.x,y-p.y)<p.r);
+  const x=b.x+b.dx*step,y=b.y+b.dy*step;
+  if(blocked(x,b.y)||blocked(b.x,y)){
+   if(b.cork&&b.bounces-- > 0){
+    if(blocked(x,b.y))b.dx*=-1;if(blocked(b.x,y))b.dy*=-1;
+    window.sfx.play('metal');continue;
+   }
+   break;
+  }
+  b.x=x;b.y=y;
+  const e=enemies.find(e=>e.hp>0&&Math.hypot(x-e.x,y-e.y)<.39);
+  if(e){if(b.ally)soak(e,b.power,7);break}
+  if(b.age>1.9)break;
+  if(j===n-1)return;
+ }
+ balloons.splice(i,1);
+ if(b.cork){burst(b);fizz(b.x,b.y)}else scatter(b.x,b.y,.6,14,aqua);
+}
+function weddingFinish(e){
+ let p,dist=3.6;
+ for(const a of cover){
+  const d=Math.hypot(a.x-e.x,a.y-e.y);
+  if(a.skin>=175&&a.skin<=180&&a.durability&&!a.claimed&&d<dist&&clearLine(e,a)){p=a;dist=d}
+ }
+ if(!p)return false;
+ p.claimed=true;
+ e.throwTo={x:e.x,y:e.y,tx:p.x,ty:p.y,kind:p.skin-175};
+ stats.finishes=(stats.finishes||0)+1;slow=.38;finishTime=1.3;
+ finish=['CAKE FACE','TOWER FALL','PIANO SLAM','FOUNTAIN FLIP','TABLE SERVICE','LIGHTS OUT'][p.skin-175];return true;
+}
+function fly(e){
+ const f=e.throwTo,t=clamp(e.dead/.52,0,1);
+ e.x=f.x+(f.tx-f.x)*t;e.y=f.y+(f.ty-f.y)*t;
+ e.bob=Math.sin(t*Math.PI)*[.52,.65,.35,1.34,.47,.24][f.kind];
+ if(t<1)return;
+ const p=cover.find(p=>p.x===f.tx&&p.y===f.ty);
+ if(p)crumble(p,50);
+ scatter(e.x,e.y,.85,54,['#ffd7ed','#ffdf72','#f5f0ff','#80edff','#ff6a98','#fff99c'][f.kind]);
+ window.sfx.play(['slap','glass','metal','burst','pump','shatter'][f.kind]);e.throwTo=null;
+}
+
 // Wet & Wild. The slides connect both flanks and cross the VIP deck.
 function wetWild(){
  newVenue(49,49);
@@ -289,7 +527,6 @@ function tankBoss(dt){
   if(player.y>=7||cards!==7)return;
   arena=true;b.wait=2;stats.intro=clock+2.4;window.sfx.cue(274);window.sfx.track('review');tell('THE PRESSURE KING');saveRun();
  }
- $('radio').hidden=clock>stats.intro;
  b.age+=dt;b.wait-=dt;
  if(b.wind>0){
   b.wind-=dt;if(b.wind>0)return;
@@ -330,6 +567,7 @@ function geyserStep(dt){
  for(let i=0;i<4;i++)move(player,-cos*.095,-sin*.095,.18);
 }
 function surge(b){
+ if(b.gold)for(let j=0;j<8;j++)fizz(b.x+1.7*Math.cos(j*.785),b.y+1.7*Math.sin(j*.785));
  if(waterCell(b.x,b.y))stats.swell={x:b.x,y:b.y,at:clock};
  window.sfx.play('burst');bursts.push({...b,life:.8});
  const near=o=>Math.hypot(o.x-b.x,o.y-b.y)<6.6&&clearLine(b,o);
@@ -347,10 +585,10 @@ function surge(b){
 function geyserFX(b,x,y,s,dot){
  const t=b.life?1-b.life/.8:0;
  if(!b.life){
-  dot(x,y,s*.33,'#008cff');dot(x,y,s*.29,aqua);dot(x,y,s*.21,paper);
+  dot(x,y,s*.33,b.gold?'#ff7f18':'#008cff');dot(x,y,s*.29,b.gold?'#ffe855':aqua);dot(x,y,s*.21,paper);
   for(let i=0;i<24;i++){
    const a=i*2.4+clock*14;
-   dot(x+s*.36*Math.cos(a),y+s*.36*Math.sin(a),s*.047,i%3?aqua:'#ff57cb');
+   dot(x+s*.36*Math.cos(a),y+s*.36*Math.sin(a),s*.047,i%3?(b.gold?'#ffd339':aqua):'#ff57cb');
   }
   return;
  }
@@ -361,11 +599,11 @@ function geyserFX(b,x,y,s,dot){
   const z=dx*cos+dy*sin,px=w/2+(dy*cos-dx*sin)*focal/z;
   if(z<.32||depth[px|0]<z||px<0||px>=w)continue;
   const size=clamp(.09*focal/z*(1-t),1,6);
-  box(px,horizon+(.62-(j%12)*.11*(1-t))*focal/z,size,size*2,[aqua,paper,'#228aff'][j%3]);
+  box(px,horizon+(.62-(j%12)*.11*(1-t))*focal/z,size,size*2,(b.gold?['#ffc425',paper,'#ff7586']:[aqua,paper,'#228aff'])[j%3]);
  }
  for(let j=0;j<90;j++){
   const a=j*2.4,r=s*(.3+t*(j%8)*.35);
-  dot(x+Math.cos(a)*r,y+Math.sin(a)*r*.48-s*(1-t)*.24,Math.max(1,s*.084*(1-t)),[paper,aqua,'#427cff'][j%3]);
+  dot(x+Math.cos(a)*r,y+Math.sin(a)*r*.48-s*(1-t)*.24,Math.max(1,s*.084*(1-t)),(b.gold?[paper,'#ffb324','#ffe77d']:[paper,aqua,'#427cff'])[j%3]);
  }
 }
 
@@ -1193,7 +1431,7 @@ function bossStep(dt){
 }
 function bossMeter(){
  const left=Math.round(w/2)-85,top=h-33;
- const title=level===11?(guru.phase===3&&clock>=guru.open?'SHIELD / RIDE SLIDE':guru.wind>0?'DODGE / SURF':'THE MOIST FATHER / '+guru.phase):level===10?(clock<guru.vent?'VENTING / SHIELDED':guru.wind>0?(guru.pulse?'RING / FIND COVER':'DODGE / HIGH PRESSURE'):'PRESSURE KING / '+guru.phase):level===9?(guru.mark&&Math.hypot(guru.mark.x-player.x,guru.mark.y-player.y)<1.6?'MOVE / STAMP '+guru.mark.time.toFixed(1):guru.locked?'SOAK THE TEAM':guru.wind>0?'DODGE / RED TAPE':'KAREN / HR '+guru.phase):level===7?(guru.locked?'FIREWALL / RED NODES':guru.wind>0?'DODGE / BAN WAVE':'SUPREME MOD / '+guru.phase):guru.locked?(guru.phase===3?'SIDESTEP / SPIN':'ON AIR / DODGE WAVES'):activeTower?'SHIELD / '+(guru.phase===2?'WEST':'EAST')+' SPEAKER':guru.wind>0?'DODGE / '+guru.attack:(level===6?'PODCAST KING / ':'THE ALPHA / PHASE ')+guru.phase;
+ const title=level===12?(guru.phase===1?'CHADWICK / THE SPEECH':guru.phase===2?'SMASH BOTH SPEAKERS':guru.wind>0?'INDICATING / DODGE':'CHADWICK / GOLF CART'):level===11?(guru.phase===3&&clock>=guru.open?'SHIELD / RIDE SLIDE':guru.wind>0?'DODGE / SURF':'THE MOIST FATHER / '+guru.phase):level===10?(clock<guru.vent?'VENTING / SHIELDED':guru.wind>0?(guru.pulse?'RING / FIND COVER':'DODGE / HIGH PRESSURE'):'PRESSURE KING / '+guru.phase):level===9?(guru.mark&&Math.hypot(guru.mark.x-player.x,guru.mark.y-player.y)<1.6?'MOVE / STAMP '+guru.mark.time.toFixed(1):guru.locked?'SOAK THE TEAM':guru.wind>0?'DODGE / RED TAPE':'KAREN / HR '+guru.phase):level===7?(guru.locked?'FIREWALL / RED NODES':guru.wind>0?'DODGE / BAN WAVE':'SUPREME MOD / '+guru.phase):guru.locked?(guru.phase===3?'SIDESTEP / SPIN':'ON AIR / DODGE WAVES'):activeTower?'SHIELD / '+(guru.phase===2?'WEST':'EAST')+' SPEAKER':guru.wind>0?'DODGE / '+guru.attack:(level===6?'PODCAST KING / ':'THE ALPHA / PHASE ')+guru.phase;
  panel(left,top,170,25,activeTower?aqua:orange);
  type(title,left+7,top+5,paper);
  box(left+6,top+16,158,4,'#503344');
@@ -1433,6 +1671,7 @@ function grant(n){
 function findLoot(){
  for(const p of props){
    if(p.used||Math.hypot(player.x-p.x,player.y-p.y)>.86)continue;
+   if(p.id===185){p.used=true;grant(11);tell('CHAMPAGNE SUPERNOVA / C');window.sfx.call(301)}
    if(p.id===167){p.used=true;grant(10);tell('DUCK / RIGHT CLICK TO POP')}
    if(p.id===166){p.used=true;grant(9);tell('BIG FUCKING GEYSER / 0')}
    if(p.id===149){p.used=true;grant(8)}
@@ -1448,6 +1687,7 @@ function earlyGoal(){
  for(const p of props){
   if(p.used||Math.hypot(player.x-p.x,player.y-p.y)>.89)continue;
   if(p.id===25 && cards===7){
+    if(level===12){if(guru.hp>0)tell('SILENCE CHADWICK');else stop('JUST DRENCHED',true);return}
     if(level===11){if(guru.hp>0)tell('DEFLATE THE BOSS');else stop('ALL DRY',true);return}
     if(level===10){if(guru.hp>0)tell('DRAIN THE TANK');else stop('HIGH PRESSURE',true);return}
     if(level===9){if(guru.hp>0)tell('FINISH YOUR REVIEW');else stop('RESIGNED',true);return}
@@ -1470,7 +1710,7 @@ function uncover(){
  const {x,y,dx,dy,reward}=door;
  map[y][x]='.';
  const u=x+dx,v=y+dy;
- for(let i=-1;i<=1;i++)map[v+i*dx][u+i*dy]='.';
+ for(let i=-1;i<=1;i++)if(u+i*dy>0&&v+i*dx>0)map[v+i*dx][u+i*dy]='.';
  const loot=prop(reward,u,v,.62,.09);
  loot.reward=reward===30;loot.hiddenPrize=true;
  window.sfx.play('fill');tell('SECRET FOUND');
@@ -1484,10 +1724,10 @@ function setupLevel(index){
  if(index===2){
    backstage();pickup(11,18,1);pickup(6,8,2);stash(32,13,-1,0,17);
  }else{
-   if(index===11)wetWild();else if(index===10)works();else if(index===9)corporate();else if(index===8)villa();else if(index===7)convention();else if(index===6)grind();else if(index===5)gym();else if(index===4)resort();else if(index===3)mall();else if(index)spin();else openDive();
+   if(index===12)wedding();else if(index===11)wetWild();else if(index===10)works();else if(index===9)corporate();else if(index===8)villa();else if(index===7)convention();else if(index===6)grind();else if(index===5)gym();else if(index===4)resort();else if(index===3)mall();else if(index)spin();else openDive();
    routeText=objectives[index][0];routeTime=4;
  }
- outside=[30,32,Infinity,Infinity,0,Infinity,32,Infinity,Infinity,Infinity,Infinity,Infinity][level];
+ outside=[30,32,Infinity,Infinity,0,Infinity,32,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity][level];
  if(level===1)spawns.push([13.5,36.5,1],[25.5,33.5,2]);
  scenery();
  dress();
@@ -1504,9 +1744,10 @@ const weapons=[
   {name:'SPRINKLER',size:1,delay:.5,fill:11},
   {name:'ICE QUEEN',size:8,delay:.54,fill:1.6},
   {name:'BFG',size:1,delay:1.1,fill:3.4},
-  {name:'DUCK',size:3,delay:.68,fill:2.2}
+  {name:'DUCK',size:3,delay:.68,fill:2.2},
+  {name:'SUPERNOVA',size:48,delay:.085,fill:1.55}
 ];
-let slot=0,tanks=[12,6,4,2,60,40,72,1,8,1,3],swap=0,banner='',bannerTime=0;
+let slot=0,tanks=[12,6,4,2,60,40,72,1,8,1,3,48],swap=0,banner='',bannerTime=0;
 const spec=()=>weapons[slot];
 function tell(msg){banner=msg;bannerTime=1.6}
 function select(index,force=false){
@@ -1611,7 +1852,7 @@ async function prepare(){
   art.doors=[0,1,2].map(i=>doorTexture(i));
   art.tokenDoors=[0,1,2].map(i=>doorTexture(i,'TOKEN'));
   art.labels={};
-  for(const label of ['POOL','BAR','LIVE','SPIN','ARCADE','SOAP','DRY','RINSE','YARD','STYLE','FOOD','TOYS','STAFF','BOOM','TIKI','PUMPS','VILLAS','VIP','EXIT','WASHER','LOCKERS','LIFT','STEAM','CAFE','SOAK','ROAST','DRIVE','HYDRO','COFFEE','MERCH','PLAY','STAGE','PARK','MIA','WEST','ICE','STUDIO','SUITE','ROOF','BADGE','FRONT','PAYROLL','FILES','HR','EAST'])art.labels[label]=texture(brick,label,'#6efff0');
+  for(const label of ['POOL','BAR','LIVE','SPIN','ARCADE','SOAP','DRY','RINSE','YARD','STYLE','FOOD','TOYS','STAFF','BOOM','TIKI','PUMPS','VILLAS','VIP','EXIT','WASHER','LOCKERS','LIFT','STEAM','CAFE','SOAK','ROAST','DRIVE','HYDRO','COFFEE','MERCH','PLAY','STAGE','PARK','MIA','WEST','ICE','STUDIO','SUITE','ROOF','BADGE','FRONT','PAYROLL','FILES','HR','EAST','ROSE','CAKE'])art.labels[label]=texture(brick,label,'#6efff0');
   art.foam=await load('foam.png');
   for(const [gun,color] of [[pump,'#ff993f'],[art.foam,'#aaff57']]){
     const g=surface(100,80);g.fillStyle='#191028';g.fillRect(3,59,94,21);
@@ -1700,6 +1941,11 @@ async function prepare(){
   art.summer=summer.src;art.slide=cut(summer,512,0,512,512);
   art.people.push([0,1,2,3,4,5].map(row=>[0,1,2,3].map(col=>cut(row<4?swimmers:flock,col*112,(row%4)*112,112,112))));
   art.park=Array.from({length:9},(_,i)=>texture(cut(park17,i%3*128,(i/3|0)*128,128,128)));
+  const [guest18,party18,props18,walls18,wedding18,bottle18]=await Promise.all(['guests18.png','party18.png','props18.png','walls18.png','wedding18.jpg','bottle18.png'].map(load));
+  for(let i=0;i<16;i++)art.props[175+i]=cut(props18,i%4*112,(i>>2)*112,112,112);
+  art.people.push(Array.from({length:8},(_,row)=>[0,1,2,3].map(col=>cut(row<4?guest18:party18,col*112,(row%4)*112,112,112))));
+  art.bottle=bottle18;art.wedding=wedding18.src;
+  art.estate=Array.from({length:9},(_,i)=>texture(cut(walls18,i%3*128,(i/3|0)*128,128,128)));
   const smash=await load('smash.png'),rows9=[0,105,215,343,448];
   art.smash=rows9.slice(0,4).map((y,j)=>[0,1,2,3].map(i=>cut(smash,112*i,y,112,rows9[j+1]-y)));
 }
@@ -1790,6 +2036,7 @@ function scatter(x,y,height,count,color){
   }
 }
 function crumble(p,force){
+  if(p.dj&&guru.phase!==2)return;
   if(!p.durability)return;
   p.durability=Math.max(0,p.durability-force);
   if(level>=9){
@@ -1801,6 +2048,13 @@ function crumble(p,force){
     if(p.shred){stats.files=(stats.files||0)+1;tell('SHREDDERS '+stats.files+'/2');window.sfx.call(234)}
     if(p.tank){stats.leak=true;window.sfx.call(262);tell('AQUARIUM LEAK')}
     if(p.shock)tell('POWER CUT');
+    if(level===12){
+      miaRage(14);
+      if(p.skin===175)window.sfx.call(295);
+      if(p.skin===180)window.sfx.call(303);
+      if(p.skin===176)fizz(p.x,p.y);
+      if(p.skin===177)window.sfx.play('pump');
+    }
     if(p.security){p.scan=0;tell('ALARM DISABLED')}
     return;
   }
@@ -1864,6 +2118,7 @@ function clearLine(a,b){
   return true;
 }
 function soak(e,amount,weapon){
+  if(level===12&&e===guru){chadHit(amount*(rage?2:1));return}
   if(level===11&&e===guru){moistHit(amount*(rage?2:1));return}
   if(level===11&&e.type===2&&e.hp>0&&(e.ring??4)>0&&!rage&&weapon!==3&&weapon!==9){
     e.ring=Math.max(0,(e.ring??4)-amount);tell(e.ring?'PUNCTURE RING':'DEFLATED');window.sfx.play('squeak');return;
@@ -1907,7 +2162,7 @@ function soak(e,amount,weapon){
     tell(e.plate?'PLATE / BAIT SLAM':'PLATE BROKEN');return;
   }
   if(weapon===6)shove(e);
-  if(rage){shove(e);amount*=2;if(amount>=e.hp)finisher(e)}
+  if(rage){shove(e);amount*=2;if(amount>=e.hp&&!(level===12&&weddingFinish(e)))finisher(e)}
   if(amount>=e.hp)annoy(15);
   e.hp-=amount;e.stun=[.12,.42,.42,.62,.09,.09,.12,.04,.22,.85][weapon];e.wind=e.rush=0;
   scatter(e.x,e.y,.72,e.hp<=0?27:9,weapon===2?'#a4ffc6':'#32dafa');
@@ -1931,19 +2186,21 @@ function reset(){
   patience=rage=meltdowns=0;lastCheck='';$('snap').hidden=true;
   Object.assign(player,{x:10.5,y:8.15,dir:-Math.PI/2,pitch:0,hp:100,ammo:12});
   setupLevel(Number($('venue').value));
-  $('radio').style.backgroundImage='url('+(level===11?art.summer:level===10?art.works:level===9?art.karen:art.episode)+')';
+  $('phone').firstElementChild.textContent=level===12?'MIA':'MIA / CALL';
+  $('radio').style.backgroundImage='url('+(level===12?art.wedding:level===11?art.summer:level===10?art.works:level===9?art.karen:art.episode)+')';
   if(level===11){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='THE MOIST FATHER'}
   if(level===10){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='PRESSURE KING'}
   if(level===9){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='KAREN / HR'}
   stats={shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
+  if(level===12)Object.assign(stats,{mia:{x:23,y:43.5,type:7,hp:100,age:0,side:1,foam:0,stuck:0,next:0,meter:0,fury:0,snaps:0,throwAt:0},pressure:0,vx:0,vy:0,slicks:[]});
   chain=chainUntil=blind=clouds.length=drops.length=0;
   dressCover();
-  slot=swap=bannerTime=0;tanks=[12,6,4,2,60,40,72,1,8,1,3];
+  slot=swap=bannerTime=0;tanks=[12,6,4,2,60,40,72,1,8,1,3,48];
   props.forEach(p=>p.used=false);
   enemies.length=cups.length=balloons.length=bursts.length=0;
-  spawns.forEach(([x,y,type])=>enemies.push({x,y,type,foam:0,rush:0,crash:0,hp:level===11?[4,6,6,5,9,phaseHP*3][type]:level>=9?[5,7,8,phaseHP*3][type]:level===8?[10,6,7,5][type]:level===7?[6,7,5,6,4,7,phaseHP*3][type]:type===4?phaseHP*3:type===3?5:[[4,3,7],[5,4,8],[5,4,9],[6,5,10],[5,6,11],[7,5,12],[6,5,7]][level][type],age:0,wind:0,wait:1,stun:0,dead:0}));
+  spawns.forEach(([x,y,type])=>enemies.push({x,y,type,foam:0,rush:0,crash:0,hp:level===12?[7,6,5,5,7,phaseHP*3][type]:level===11?[4,6,6,5,9,phaseHP*3][type]:level>=9?[5,7,8,phaseHP*3][type]:level===8?[10,6,7,5][type]:level===7?[6,7,5,6,4,7,phaseHP*3][type]:type===4?phaseHP*3:type===3?5:[[4,3,7],[5,4,8],[5,4,9],[6,5,10],[5,6,11],[7,5,12],[6,5,7]][level][type],age:0,wind:0,wait:1,stun:0,dead:0}));
   if(level===4||level===6||level===7||level>=9){
-    guru=level===8?null:enemies.find(e=>e.type===(level===11?5:level>=9?3:level===7?6:4));
+    guru=level===8?null:enemies.find(e=>e.type===(level>=11?5:level>=9?3:level===7?6:4));
     Object.assign(guru,{phase:1,volley:0});
   }
   enemies.forEach((e,i)=>e.side=i%2?1:-1);
@@ -2005,6 +2262,7 @@ function projectiles(dt){
   for(let i=bursts.length-1;i>=0;i--)if((bursts[i].life-=dt)<=0)bursts.splice(i,1);
   for(let i=balloons.length-1;i>=0;i--){
     const b=balloons[i],n=Math.ceil(dt*160);
+    if(b.ally||b.cork){partyStep(b,i,dt);continue}
     if(b.duck){duckStep(b,i,dt);continue}
     for(let j=0;j<n;j++){
       const step=dt*11/n,x=b.x+b.dx*step,y=b.y+b.dy*step;
@@ -2025,6 +2283,11 @@ function drawBalloon(b){
   function dot(px,py,r,color){
     if(px<0||px>=w||depth[px|0]<b.z)return;
     ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill();
+  }
+  if(!b.life&&(b.ally||b.cork||b.kind==='rose'||b.kind==='cork')){
+    if(x<0||x>=w||depth[x|0]<b.z)return;
+    const size=scale*.3;
+    ctx.drawImage(art.props[b.ally?188:b.kind==='rose'?184:186],x-size*.5,y-size*.5,size,size);return;
   }
   if(!b.life&&(b.duck||b.kind==='chair'||b.kind==='drone')){
     if(x<0||x>=w||depth[x|0]<b.z)return;
@@ -2069,6 +2332,11 @@ function fire(){
   if(slot===7)return sprinkler();
   if(!rage&&!player.ammo)return reload();
   cooldown=slot===1 && boosted?.42:spec().delay;if(rage)cooldown*=.48;flash=.1;if(!rage)player.ammo--;stats.shots++;
+  if(slot===11&&stats.pressure>=1&&(rage||player.ammo>=7)){
+    if(!rage)player.ammo-=7;
+    stats.pressure=0;cooldown=.8;window.sfx.play('geyser');window.sfx.call(284);
+    balloons.push({geyser:true,gold:true,x:player.x,y:player.y,dx:cos,dy:sin,slope:player.pitch,height:.64});return;
+  }
   if(slot===10){
     window.sfx.call(259);
     balloons.push({duck:true,x:player.x,y:player.y,dx:Math.cos(player.dir),dy:Math.sin(player.dir),height:.6,age:0,lifeLeft:2.5,group:{hit:false}});return;
@@ -2083,12 +2351,12 @@ function fire(){
   if(slot!==4&&slot!==6)window.sfx?.play(slot===8?'freeze':slot===2?'foam':slot===1?'pump':'squirt');
   // The pump sends a fan of five jets. Each stops at its first visible target.
   const struck=new Map(),damaged=new Set();
-  const spread=[0,2,8,0,0,0,0,0,0][slot];
+  const spread=slot===11?0:[0,2,8,0,0,0,0,0,0][slot];
   for(let j=-spread;j<=spread;j++){
     const angle=player.dir+j*(slot===2?(focus?.032:.054):focus?.041:.076);
     const dx=Math.cos(angle),dy=Math.sin(angle);
     let nearest=trace(dx,dy),target;
-    const maxRange=slot===6?15:slot===4?(focus?11:8):slot===2?5.4:Infinity;
+    const maxRange=slot===11?10:slot===6?15:slot===4?(focus?11:8):slot===2?5.4:Infinity;
     if(slot===4||slot===6){
       for(let i=cups.length-1;i>=0;i--){
         const b=cups[i],x=b.x-player.x,y=b.y-player.y,d=x*dx+y*dy;
@@ -2123,6 +2391,10 @@ function fire(){
       obstacle=p;nearest=d;
     }
     if(slot===4||slot===6)jetDistance=Math.min(nearest,maxRange);
+    if(slot===11){
+      const reach=Math.min(nearest-.16,maxRange);
+      fizz(player.x+dx*reach,player.y+dy*reach);
+    }
     if(obstacle){
       if(nearest<=maxRange)damaged.add(obstacle);
       continue;
@@ -2154,6 +2426,7 @@ function fire(){
     if(!level && e.y>=outside)window.sfx.quip(1);
     if(level===1 && e.type===0)window.sfx.quip(7);
     if(level===2 && e.type===1)window.sfx.quip(8);
+    if(slot===11){e.bubbles=clock+.5;soak(e,damage*2,4);continue}
     if(slot===2)e.foam=2.7;
     soak(e,slot===6?damage*3:slot===2?2:damage,slot);
   }
@@ -2194,7 +2467,7 @@ function guard(e,dt,dx,dy,d){
 }
 function damage(amount){
   amount=Math.ceil(amount*[.55,1,1.45][difficulty]);
-  annoy(amount*1.4);
+  annoy(amount*1.4);if(level===12)miaRage(amount*1.7);
   stats.damage+=Math.min(player.hp,amount);
   player.hp=Math.max(0,player.hp-amount);
   if(player.hp>0&&player.hp<35&&!arena)remark(4);
@@ -2280,7 +2553,7 @@ function update(dt){
     else if(level===4&&!arena)window.sfx.quip(49);
   }
   window.sfx.tick();
-  for(const k of ['q','e'])if(keys.has(k))player.dir+=(k==='q'?-1:1)*2.5*dt;
+  for(const k of ['q','e'])if(keys.has(k)&&!(slot===11&&k==='q'))player.dir+=(k==='q'?-1:1)*2.5*dt;
   const f=keys.has('w')-keys.has('s'),side=keys.has('d')-keys.has('a');
   const speed=(stats.slowUntil>clock?.5:1)*(focus?1.6:keys.has('shift')?4.3:2.75)*(rage?1.38:1)*dt/(Math.hypot(f,side)||1);
   cos=Math.cos(player.dir);sin=Math.sin(player.dir);
@@ -2288,20 +2561,26 @@ function update(dt){
     move(player,(cos*f-sin*side)*speed,(sin*f+cos*side)*speed,.18);
     step+=speed*4;
   }
-  if(level===4||level===8||level>=10)waterStep(dt,f||side);
+  if(level===4||level===8||level===10||level===11)waterStep(dt,f||side);
   gymFloor(player,dt);
+  if(level===12){
+    if(f||side){stats.vx=(cos*f-sin*side)*2.7;stats.vy=(sin*f+cos*side)*2.7}
+    else{stats.vx*=Math.exp(-dt*4);stats.vy*=Math.exp(-dt*4)}
+    reception(dt);
+  }
   pumpMotion(dt,f||side);
   zoom+=(Number(focus)-zoom)*Math.min(1,dt*15);
   grin-=dt;routeTime-=dt;bannerTime-=dt;swap=Math.max(0,swap-dt);cooldown-=dt;flash-=dt;hit-=dt;hurt-=dt;
   if(refill>0 && (refill-=dt)<=0){player.ammo=spec().size;refill=0}
-  if(held)fire();
+  if(held&&!(slot===11&&keys.has('q')&&stats.pressure<1&&player.ammo>=8))fire();
   geyserStep(dt);
   window.sfx.jet((slot===4||slot===6)&&held&&!refill&&flash>0);
   effectsStep(dt);projectiles(dt);sodaStep(dt);
   mist-=dt;
   for(const e of enemies){
+    if(level===12&&e.echo&&clock>e.expiry)e.hp=0;
     if(e.hp<=0){
-      e.dead+=dt;
+      e.dead+=dt;if(e.throwTo)fly(e);
       if(level===4&&e===guru&&e.dead>6.5)window.sfx.quip(62);
       continue;
     }
@@ -2312,7 +2591,7 @@ function update(dt){
         e.balance=clock+3;e.stun=.9;e.crash=.9;shove(e);scatter(e.x,e.y,.12,8,aqua);
       }
     }
-    if(e===guru){if(level===11)moist(dt);else if(level===10)tankBoss(dt);else if(level===9)humanResources(dt);else if(level===7)admin(dt);else if(level===6)broadcast(dt);else bossStep(dt);continue}
+    if(e===guru){if(level===12)chad(dt);else if(level===11)moist(dt);else if(level===10)tankBoss(dt);else if(level===9)humanResources(dt);else if(level===7)admin(dt);else if(level===6)broadcast(dt);else bossStep(dt);continue}
     gymFloor(e,dt);e.foam-=dt;
     e.stun-=dt;e.wait-=dt;
     const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy)||.001;
@@ -2341,6 +2620,7 @@ function update(dt){
     const ranged=level>0&&e.type===1;
     const reach=ranged?3.7:heavy?1.06:dash?1.47:.82;
     if(e.foam>0){e.wind=0;move(e,-dx/d*dt*.21,-dy/d*dt*.21,.17);continue}
+    if(level===12){weddingAI(e,dt,dx,dy,d);continue}
     if(level===11){parkAI(e,dt,dx,dy,d);continue}
     if(level===10){pressureAI(e,dt,dx,dy,d);continue}
     if(level===9){officeAI(e,dt,dx,dy,d);continue}
@@ -2568,6 +2848,13 @@ function dress(){
   const fallback=level===1?[a.tiles,a.grid,a.tubes,a.wash,2]:[a.slab,a.roof,a.tubes,a.bay,3];
   for(let y=0;y<map.length;y++)for(let x=0;x<map[y].length;x++){
     const i=y*64+x;
+    if(level===12){
+      const b=a.estate,z=weddingZone(x,y),dance=z==='BALLROOM'||z==='MARQUEE';
+      floors[i]=z==='MAZE'?b[2]:dance&&x>17&&x<31?b[1]:z==='KITCHEN'?b[7]:Math.abs(x-24)<=1||z==='SUITE'?b[0]:a.marble;
+      ceilings[i]=dance?a.rig:z==='KITCHEN'?a.grid:z==='CHAPEL'?x%4===0?a.bulbs:a.oak:b[6];
+      walls[i]=b[z==='MAZE'?5:z==='KITCHEN'?7:dance&&y<3?8:z==='CHAPEL'?(x+y)%3?3:4:(x+y)%4?6:4];
+      continue;
+    }
     if(level===11){
       const b=a.park;
       floors[i]=b[waterCell(x,y)?0:x<15||y>36?1:2];
@@ -2651,7 +2938,10 @@ function world(){
     let fx=(player.x+cos*d)*256-w*.5*sx,fy=(player.y+sin*d)*256-w*.5*sy;
     for(let i=y*w,end=i+w;i<end;i++,fx+=sx,fy+=sy){
       const mat=plane[(fy>>8)*64+(fx>>8)]||art.roof;
-      if(level===4&&mat===art.tropic[1]||level===11&&mat===art.park[0]||level===8&&mat===art.decor[1]||level===10&&mat===art.plant[1]){
+      if(level===12&&mat===art.estate[1]){
+        const beat=((fx>>8)+(fy>>8)+(clock/.46875|0))&1;
+        pixels[i]=shade(mat[(fx&255)|((fy&255)<<8)],beat?k:k*.65|0);
+      }else if(level===4&&mat===art.tropic[1]||level===11&&mat===art.park[0]||level===8&&mat===art.decor[1]||level===10&&mat===art.plant[1]){
         const drift=level===11&&(fy>>8)>=33?Math.cos(clock*.7)*180:clock*21;
         pixels[i]=shade(mat[((fx+drift)&255)|(((fy+clock*48)&255)<<8)],Math.min(255,k+24*(stats.depth||0)));
       }else if(level===5&&mat===art.gymTiles[2]){
@@ -2665,7 +2955,7 @@ function world(){
     const d=depth[x]=trace(cos-sin*r,sin+cos*r);
     const dx=cos-sin*r,dy=sin+cos*r;
     const ax=wallX-(face?Math.sign(dx):0),ay=wallY-(face?0:Math.sign(dy));
-    const openAir=level===11?(player.y<12||player.y>=16):level===8&&(player.y<13||player.y>=31&&player.x>=14&&player.x<33);
+    const openAir=level===12?zone(player.x,player.y)==="MAZE":level===11?(player.y<12||player.y>=16):level===8&&(player.y<13||player.y>=31&&player.x>=14&&player.x<33);
     const yard=ay>=outside,low=level===11?openAir&&(wallY===1||wallY===47||wallX===2||wallX===46):level===8?openAir&&player.y<13&&(wallY<=1||wallX===11||wallX===35)&&wallX!==23:level===4?
       (wallY===41||wallX===1||wallX===44)&&map[wallY][wallX]==='3':
       yard && wallY>=outside && (level!==6||wallY===42||wallX===3||wallX===41);
@@ -2717,11 +3007,11 @@ function sprite(a){
       if(a.durability===1)for(let j=0;j<8;j++){ctx.moveTo(.5,.7);ctx.lineTo(.51+.22*Math.cos(j*.8),.72+.23*Math.sin(j*.8));ctx.lineTo(.5+.61*Math.cos(j*.8+.16),.7+.74*Math.sin(j*.8+.16))}
       ctx.stroke();ctx.restore();return;
     }
-    img=level>=9&&a.skin?art.props[a.id>=66?161:a.skin]:a.skin?art.props[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.props[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.props[a.id]; sw=img.width; dh=scale*a.h;if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);
+    img=level>=9&&a.skin?art.props[a.id>=66?(level===12?189:161):a.skin]:a.skin?art.props[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.props[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.props[a.id]; sw=img.width; dh=scale*a.h;if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);
   }else{
     const pose=level===6&&a===guru&&a.hp>0?(a.rush>0?2:a.wind>0?1:0):a.hp<=0 || (a.stun>0&&a.crash<=0)?3:a.wind>0||a.rush>0?2:(a.age*5|0)%2;
-    img=a.drone?art.props[134]:a.node?art.props[129]:art.people[level][a.type][pose];sw=img.width;
-    dh=scale*(level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type])*(1+.013*Math.sin(a.age*14));
+    img=a.drone?art.props[134]:a.node?art.props[129]:art.people[level][a===guru&&level===12&&a.phase===3?6:a.type][a===stats.mia?(clock<a.fury?3:clock<a.throwAt?2:(a.age*6|0)%2):pose];sw=img.width;
+    dh=scale*(level===12?[1.18,1.12,1.08,1.1,1.15,a.phase===3?1.75:1.32,1.3,1.09][a.type]:level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type])*(1+.013*Math.sin(a.age*14));
   }
   const dw=dh*sw/img.height,left=cx-dw/2;
   const end=Math.min(w,Math.ceil(left+dw));
@@ -2748,6 +3038,12 @@ function sprite(a){
     if(a.echo)ctx.globalAlpha=.47+.23*Math.sin(clock*17);
     if(level===6&&a===guru&&a.rush>0){
       ctx.translate(cx,foot-dh/2);ctx.rotate(.22*Math.sin(clock*36));ctx.scale(Math.cos(clock*18),1);ctx.translate(-cx,-foot+dh/2);
+    }
+    if(a===guru&&level===12&&a.phase===3&&a.wind>0&&Math.floor(clock*8)%2){
+      box(cx+dw*.3,foot-dh*.32,dh*.12,dh*.08,'#ffbc19');
+    }
+    if(a.throwTo){
+      ctx.translate(cx,foot-dh*.5);ctx.rotate(a.side*Math.PI*2*a.dead/.52);ctx.translate(-cx,-foot+dh*.5);
     }
     if(a.launch){
       const t=Math.min(1,a.dead/.85);
@@ -2781,6 +3077,10 @@ function sprite(a){
       const x=Math.round(cx)-tag.length*3,y=Math.max(8,Math.round(foot-dh)-12);
       box(x-2,y-2,tag.length*6+4,12,ink);type(tag,x,y,a.lift?aqua:'#ff8f74');
       if(a.security&&a.scan>0)box(x,y+8,30*a.scan/1.6,2,'#ff214a');
+    }
+    if(level===12&&d<9&&(a===stats.mia||a.id===185||a.dj&&a.durability&&guru.locked)){
+      const tag=a===stats.mia?(a.fury>clock?'MIA !!!':'MIA'):a.id===185?'C / POP':'SMASH';
+      box(cx-23,foot-dh-14,46,12,ink);type(tag,cx-tag.length*3,foot-dh-12,a===stats.mia?'#ff74b5':'#ffdf72');
     }
     if(level===11&&d<9&&(a.slide||a.id===167||a.shock&&a.durability||a.type===2&&a.hp>0&&(a.ring??4)>0)){
       const tag=a.slide?'E SLIDE':a.shock?'VOLT':a.id===167?'B DUCK':'ARMOUR';
@@ -2922,8 +3222,9 @@ function floorPlan(){
     box(x+i*size,y+j*size,size,size,map[j][i]==='.'?floor:'#827990');
   }
   for(const a of props)if(!a.used){
+    if(a.dj&&a.durability&&guru.locked){type('DJ',x+Math.floor(a.x*size)-5,y+Math.floor(a.y*size)-4,'#ffe745');continue}
     if(a.slide){type('S',x+Math.floor(a.x*size)-2,y+Math.floor(a.y*size)-3,aqua);continue}
-    if(a.id===167||a.id===166||a.id===36||a.id===37||a.id===56||a.id===84||a.id===101||a.id===109||a.id===130||a.id===149){
+    if(a.id===185||a.id===167||a.id===166||a.id===36||a.id===37||a.id===56||a.id===84||a.id===101||a.id===109||a.id===130||a.id===149){
       box(x+Math.floor(a.x*size)-3,y+Math.floor(a.y*size)-3,6,6,'#caff47');continue;
     }
     if(a.id===24||a.id>=27&&a.id<=29){
@@ -2968,7 +3269,8 @@ function portrait(){
 function overlay(){
   portrait();patienceMeter();
   const mia=$('caption').className==='mia'&&$('caption').textContent!=='';
-  $('phone').hidden=!mia;$('roxy').hidden=mia;
+  $('phone').hidden=!mia||level===12&&clock<stats.mia.fury;$('roxy').hidden=mia;
+
   if(mia)$('phone').style.backgroundPosition=window.sfx.mouth()?'0% 100%':'100% 0%';
   $('snap').hidden=!rage||keys.has('tab');
   $('snap').classList.toggle('bang',rage>7.75);
@@ -2981,7 +3283,7 @@ function overlay(){
     box(47+15*i,11,12,11,cards&(1<<i)?passColors[i]:'#343143');
     type('BRG'[i],51+15*i,13,cards&(1<<i)?ink:passColors[i]);
   }
-  const hint=level===11?parkHint():level===10?(!(inventory&512)?'GET BFG / AHEAD':arena?(guru.hp?'DRAIN THE TANK':'NORTH EXIT'):!(cards&1)?'BLUE NW':!(cards&2)?'RED NE':!(cards&4)?'GOLD CORE':'NORTH GATE'):level===9?officeHint():level===8&&cards===7?(stats.offline===3?'NORTH EXIT':'ROOF / '+(stats.offline||0)+' OF 3'):arena?(guru.hp>0?(activeTower?'SPRAY SPEAKER':level===7?(guru.locked?'RED NODES':'BAN THE MOD'):level===6?'CUT THE FEED':'SOAK THE ALPHA'):'NORTH EXIT'):routeTime>0?routeText:objectives[level][[0,1,3,7].indexOf(cards)];
+  const hint=level===12?weddingHint():level===11?parkHint():level===10?(!(inventory&512)?'GET BFG / AHEAD':arena?(guru.hp?'DRAIN THE TANK':'NORTH EXIT'):!(cards&1)?'BLUE NW':!(cards&2)?'RED NE':!(cards&4)?'GOLD CORE':'NORTH GATE'):level===9?officeHint():level===8&&cards===7?(stats.offline===3?'NORTH EXIT':'ROOF / '+(stats.offline||0)+' OF 3'):arena?(guru.hp>0?(activeTower?'SPRAY SPEAKER':level===7?(guru.locked?'RED NODES':'BAN THE MOD'):level===6?'CUT THE FEED':'SOAK THE ALPHA'):'NORTH EXIT'):routeTime>0?routeText:objectives[level][[0,1,3,7].indexOf(cards)];
   box(12,53,hint.length*6+5,12,ink);type(hint,15,55,paper);
   const place=zone(player.x,player.y);
   if(stats.tide&&waterCell(player.x,player.y)){
@@ -2991,7 +3293,19 @@ function overlay(){
   }
   type(place,16,31,ink);type(place,15,30,paper);
   panel(w-95,h-57,86,14,aqua);
-  type(slot===1&&boosted?'2 TURBO':(slot===10?'B':(slot+1)%10)+' '+spec().name,w-87,h-53,paper);
+  type(slot===1&&boosted?'2 TURBO':(slot===11?'C':slot===10?'B':(slot+1)%10)+' '+spec().name,w-87,h-53,paper);
+  if(level===12){
+    const m=stats.mia,angry=clock<m.fury,pink=angry?'#ffdb68':'#ff70ba';
+    box(12,68,89,17,ink);type(angry?'MIA / DONE '+Math.ceil(m.fury-clock):'MIA PATIENCE',15,70,pink);
+    box(15,81,83*(angry?(m.fury-clock)/10:m.meter/100),2,pink);
+    const face=$('radio');
+    face.hidden=!angry&&!(clock<stats.intro);
+    if(!face.hidden){
+      face.style.backgroundPosition=angry?'100% 0%':'0% 100%';
+      const label=angry?'MIA / DONE':'CHADWICK';
+      if(face.firstElementChild.textContent!==label)face.firstElementChild.textContent=label;
+    }
+  }
   if(arena&&guru.hp>0)bossMeter();
   if(stats.turret||clock<stats.mute){
     const line=clock<stats.mute?'SWAP LOCK':'HOLY '+Math.ceil(stats.turret.until-clock)+'S';
@@ -3045,6 +3359,16 @@ function weapon(cx,cy){
   const scale=Math.min(h/270,w/385)*(1+.085*zoom+.027*recoil);
   const x=Math.round(cx+scale*(Math.sin(step)*4*walk+sway+tilt*24));
   const y=Math.round(h+swap*400+scale*(10+Math.sin(clock*2)+Math.sin(step*2)*2*walk+lift+recoil*6+tilt*12+pump*5));
+  if(slot===11){
+    const gold='#ffda68',mx=x+19*scale,my=y-(123-tilt*60)*scale;
+    if(held&&flash>0&&!refill)for(let i=1;i<=24;i++){
+      const t=i/24,r=scale*(1+2*(1-t));
+      box(mx+(cx-mx)*t+Math.sin(clock*39+i)*5,my+(cy-my)*t+Math.cos(clock*62+i)*4,r,r,i%3?gold:paper);
+    }
+    ctx.drawImage(art.bottle,mx-9*scale,my-9*scale,142*scale,142*scale);
+    box(w-96,h-76,87,17,ink);type(stats.pressure>=1?'FIRE / TOAST':'Q HOLD  RMB POP',w-94,h-74,gold);
+    box(w-94,h-63,82*stats.pressure,3,gold);return;
+  }
   if(slot===10){
     ctx.drawImage(art.props[167],x+(40-zoom*18)*scale,y-(110-tilt*55-recoil*25)*scale,112*scale,112*scale);
     if(balloons.some(b=>b.duck))type('RMB / POP',w-84,h-70,'#ffe224');return;
@@ -3192,6 +3516,14 @@ function render(){
     ctx.fillStyle='#85efffb0';ctx.strokeStyle=paper;ctx.beginPath();
     ctx.ellipse(cx,horizon+.64*focal/z,.82*focal/z,.35*focal/z,0,0,Math.PI*2);ctx.fill();ctx.stroke();
   }
+  if(stats.slicks)for(const p of stats.slicks){
+    const z=(p.x-player.x)*cos+(p.y-player.y)*sin;
+    if(clock>p.until||z<=.25)continue;
+    const cx=w*.5+((p.y-player.y)*cos-(p.x-player.x)*sin)*focal/z;
+    if(cx<0||cx>=w||depth[cx|0]<z)continue;
+    ctx.fillStyle='#ffbd47aa';ctx.strokeStyle=paper;ctx.beginPath();
+    ctx.ellipse(cx,horizon+.64*focal/z,.82*focal/z,.35*focal/z,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
   if(stats.turret)objects.push(stats.turret);
   if(level===9){
     const f=floorAt(player);
@@ -3206,6 +3538,7 @@ function render(){
       }
     }
   }else objects.push(...props,...enemies);
+  if(stats.mia)objects.push(stats.mia);
   objects.push(...balloons,...cups,...bursts,...drops,...clouds);
   for(const a of objects)a.z=(a.x-player.x)*cos+(a.y-player.y)*sin;
   objects.sort((a,b)=>b.z-a.z);
@@ -3299,12 +3632,13 @@ const chapterText=[
  ['EPISODE TWO / 20:45','The WeebCon rescue is trending. A mansion full of influencers is streaming Mia’s location. Find the Ice Queen beyond the blue door, then knock out all three rooftop transmitters.'],
  ['EPISODE TWO / 21:30','Mia traced the stream to head office. HR needs a signed complaint. Roxy brought a pump. Grab the blue badge northeast, then return south to the lift. E up, X down.'],
  ['EPISODE TWO / 22:12','HR has cut off the water. Mia found the emergency override. Pick up the Big Fucking Geyser, aim through the glass and fire. Grab three passes, then storm the northern turbine hall.'],
- ['EPISODE THREE / 09:00','Mia bought two tickets. Roxy brought a ticking duck. Press B to equip it and right-click to detonate. Ride the slides with E. Find blue by the pirates, red at the aquarium and gold in the wave pool.']
+ ['EPISODE THREE / 09:00','Mia bought two tickets. Roxy brought a ticking duck. Press B to equip it and right-click to detonate. Ride the slides with E. Find blue by the pirates, red at the aquarium and gold in the wave pool.'],
+ ['EPISODE THREE / 16:00','Mia’s sister is getting married. Chadwick has the mic. Grab the champagne, hold Q to shake, then fire. Right-click to bounce a cork. Find blue in the rose maze, red in the kitchen and gold on the dance floor. Snap with F near the cake.']
 ];
 function readSlot(index){
  try{
   const r=JSON.parse(localStorage.getItem(saveKey+index));
-  if(r?.version===12&&r.level===index&&Number.isInteger(r.inventory)&&(r.inventory&1)&&r.inventory<2048)return r;
+  if(r?.version===12&&r.level===index&&Number.isInteger(r.inventory)&&(r.inventory&1)&&r.inventory<4096)return r;
  }catch{}
  return null;
 }
@@ -3321,14 +3655,14 @@ function saveRun(){
 function restoreRun(r){
  if(!r.player)return;
  inventory=r.inventory;entryGear=r.entryGear;
- Object.assign(player,r.player);slot=r.slot;tanks=r.tanks;tanks[7]??=1;tanks[8]??=8;tanks[9]??=1;tanks[10]??=3;cards=r.cards;map=r.map;props=r.props;
+ Object.assign(player,r.player);slot=r.slot;tanks=r.tanks;tanks[7]??=1;tanks[8]??=8;tanks[9]??=1;tanks[10]??=3;tanks[11]??=48;cards=r.cards;map=r.map;props=r.props;
  enemies.splice(0,enemies.length,...r.enemies);stats=r.stats;stats.band=-1;clock=r.clock;
  patience=r.patience;rage=r.rage||0;meltdowns=r.meltdowns;chain=r.chain;chainUntil=r.chainUntil;
  boosted=r.boosted;cacheOpen=r.cacheOpen;secrets=r.secrets;arena=r.arena;
  cover.splice(0,cover.length,...props.filter(p=>p.durability!==undefined));
- guru=level===8?null:enemies.find(e=>e.type===(level===11?5:level>=9?3:level===7?6:4));activeTower=props.find(p=>p.tower&&p.x===r.phase);
+ guru=level===8?null:enemies.find(e=>e.type===(level>=11?5:level>=9?3:level===7?6:4));activeTower=props.find(p=>p.tower&&p.x===r.phase);
  refreshCover();routeTime=0;
- if(arena&&guru.hp>0)window.sfx.track(level>=9?'review':level>=6?'studio':'apex');
+ if(arena&&guru.hp>0)window.sfx.track(level===12?'wedding':level>=9?'review':level>=6?'studio':'apex');
  if(rage)window.sfx.resumeFury();
  tell('CHECKPOINT RESTORED');hud();
 }
@@ -3350,7 +3684,7 @@ function story(index){
  intro=true;
  $('chapter').hidden=false;$('menu').hidden=true;
  $('chapter').firstElementChild.classList.toggle('expo',index>=7);
- $('comic').style.backgroundImage='url('+(index===11?art.summer:index===10?art.works:index===9?art.karen:index===8?art.mia:index===7?art.episode:index===6?art.coffee:art.chapters)+')';
+ $('comic').style.backgroundImage='url('+(index===12?art.wedding:index===11?art.summer:index===10?art.works:index===9?art.karen:index===8?art.mia:index===7?art.episode:index===6?art.coffee:art.chapters)+')';
  $('comic').style.backgroundSize=index>=6?'200% 200%':'200% 300%';
  $('comic').style.aspectRatio=index>=6?'1':'1.5';
  $('comic').style.backgroundPosition=index>=6?'0% 0%':(index%2*100)+'% '+(Math.floor(index/2)*50)+'%';
@@ -3380,14 +3714,22 @@ function stop(title='PAUSED',end=false){
   $('brief').textContent=end?(title==='WIPED OUT'?'Take another run. Your starting gear is restored.':'Finally. A cappuccino. Almost five seconds of peace.'):'Health '+player.hp+'   /   '+spec().name+'   /   '+player.ammo+' left';
   scorecard(end,end&&title!=='WIPED OUT');
   $('choice').hidden=!end;
-  if(end)advance=title==='WIPED OUT'?level:title==='ALL DRY'?-1:level+1;
+  if(end)advance=title==='WIPED OUT'?level:title==='JUST DRENCHED'?-1:level+1;
   if(title==='NO REP'){
     $('venue').value='6';$('brief').textContent='Out of tokens. Try The Daily Grind across the street.';
   }
   if(title==='CAFFEINATED'){
     $('venue').value='7';$('brief').textContent='Episode Two / Mia needs a lift from WeebCon.';credits();
   }
+  if(title==='JUST DRENCHED'){
+    $('brief').textContent='The happy couple escaped. The best man is still buffering.';
+    $('menu').hidden=true;$('ending').hidden=false;
+    $('sip').style.backgroundImage='url('+art.wedding+')';$('sip').style.backgroundPosition='100% 100%';
+    $('credits').textContent='JUST DRENCHED / '+(stats.finishes||0)+' FINISHERS / MIA SNAPPED '+stats.mia.snaps+'X';
+    $('lastLine').textContent='Roxy  /  “Where are we flying?”';window.sfx.ending(291);
+  }
   if(title==='ALL DRY'){
+    $('venue').value='12';
     $('brief').textContent='Flamingo impounded. Two wedding invitations. No plus ones.';
     $('menu').hidden=true;$('ending').hidden=false;
     $('sip').style.backgroundImage='url('+art.summer+')';$('sip').style.backgroundPosition='100% 100%';
@@ -3453,11 +3795,11 @@ function stop(title='PAUSED',end=false){
     }catch{$('saveNote').textContent='Saving unavailable'}
     slotMenu();
   }
-  $('startBtn').textContent=end?(['BAR CLEARED','CLEAN GETAWAY','ENCORE','SOLD OUT','HIGH TIDE','NO REP','CAFFEINATED','MIA RESCUED','OFFLINE','RESIGNED','HIGH PRESSURE'].includes(title)?'NEXT LEVEL':'PLAY AGAIN'):'RESUME';
+  $('startBtn').textContent=end?(['BAR CLEARED','CLEAN GETAWAY','ENCORE','SOLD OUT','HIGH TIDE','NO REP','CAFFEINATED','MIA RESCUED','OFFLINE','RESIGNED','HIGH PRESSURE','ALL DRY'].includes(title)?'NEXT LEVEL':'PLAY AGAIN'):'RESUME';
 }
 $('venue').onchange=()=>{
   slotMenu();$('saveNote').textContent='';advance=-1;$('report').hidden=true;
-  $('brief').textContent=$('venue').value==='11'?'Wet and Wild / B duck, right-click to pop, E slide':$('venue').value==='10'?'Water Works / Grab the BFG straight ahead.':$('venue').value==='9'?'Corporate Culture / Lift E up, X down':$('venue').value==='8'?'Unsubscribed. Find the blue pass in the west wing.':$('venue').value==='7'?'Notice Me, Senpai! Find Mia on the cosplay stage.':$('venue').value==='6'?'Grounds for Divorce. Find the hydrant in the west roastery.':$('venue').value==='5'?'Grab the Super Soaker. Head west to Lockers for blue.':$('venue').value==='4'?'Head west to the tiki bar. Find the washer in pool maintenance.':$('venue').value==='3'?'Find Style west of the fountain. The Balloon Bazooka is in Toys.':$('venue').value==='2'?'Find the blue pass in Wardrobe. Follow the dock signs and hold Tab for the map.':$('venue').value==='1'?'Find the soap store token. Look for the foam cannon.':'Find the blue pass in the pool hall. Grab the pump along the way.';
+  $('brief').textContent=$('venue').value==='12'?'Wedding / C champagne • Hold Q to shake • Right-click cork':$('venue').value==='11'?'Wet and Wild / B duck, right-click to pop, E slide':$('venue').value==='10'?'Water Works / Grab the BFG straight ahead.':$('venue').value==='9'?'Corporate Culture / Lift E up, X down':$('venue').value==='8'?'Unsubscribed. Find the blue pass in the west wing.':$('venue').value==='7'?'Notice Me, Senpai! Find Mia on the cosplay stage.':$('venue').value==='6'?'Grounds for Divorce. Find the hydrant in the west roastery.':$('venue').value==='5'?'Grab the Super Soaker. Head west to Lockers for blue.':$('venue').value==='4'?'Head west to the tiki bar. Find the washer in pool maintenance.':$('venue').value==='3'?'Find Style west of the fountain. The Balloon Bazooka is in Toys.':$('venue').value==='2'?'Find the blue pass in Wardrobe. Follow the dock signs and hold Tab for the map.':$('venue').value==='1'?'Find the soap store token. Look for the foam cannon.':'Find the blue pass in the pool hall. Grab the pump along the way.';
   $('startBtn').textContent='START LEVEL';
 };
 $('startBtn').onclick=event=>{
@@ -3510,6 +3852,7 @@ canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onmousedown=e=>{
   if(!playing||ride||stats.slide)return;
   if(e.button===0 && (locked || fallback)){held=true;fire()}
+  if(e.button===2&&slot===11){cork();return}
   if(e.button===2&&slot===10){for(const a of balloons)if(a.duck)a.lifeLeft=0;return}
   if(e.button===2)focus=true;
 };
@@ -3527,6 +3870,7 @@ document.addEventListener('keydown',e=>{
   if(key==='e'&&!e.repeat)arcade();
   if(key==='escape')stop();
   if(key==='b')select(10);
+  if(key==='c')select(11);
   if(key==='0')select(9);
   if(key==='1'||key==='2'||key==='3'||key==='4'||key==='5'||key==='6'||key==='7'||key==='8'||key==='9')select(Number(key)-1);
   if(key==='r')reload();

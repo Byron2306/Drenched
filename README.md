@@ -69,3 +69,11 @@ Finish Water Works or select venue 12. Pick up the duck at the entrance. B equip
 Find blue at the pirate attraction, red behind the aquarium and gold in the wave pool. The tide meter warns of incoming surges. Shoot electrical beacons before the water rises. Cross the VIP deck on either side slide to expose the Moist Father in phase three.
 
 The park, resort, mansion and pumping plant use timed water zones and impulses. BFG impacts in water displace nearby swimmers. Water Works and Wet & Wild include new event-triggered Roxy and Mia conversations.
+
+## R18 · Till Death Do Us Part
+
+Finish Wet & Wild or select venue 13. Find the bottle in the chapel aisle. C equips Champagne Supernova. Hold left click to spray, right click to bank an explosive cork off walls, or hold Q until the gauge fills and fire an eight-round toast. R refills. Watch your footing on the champagne.
+
+Collect blue in the northwest rose maze, red in the northeast kitchen and gold on the dance floor. Shoot cracked walls to find both secrets. With full Patience, press F and finish a guest near the cake, champagne tower, piano, fountain, table or chandelier. Mia fights alongside Roxy, opens a kitchen shortcut and can rescue her once below 30 HP. When Mia snaps she throws balloons rapidly for ten seconds.
+
+Head up the north aisle to stop Chadwick. Break both speakers marked DJ on Tab when his shield comes up. Sidestep the golf cart when its indicator flashes. The north exit opens once he goes down.
