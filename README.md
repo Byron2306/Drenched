@@ -1,6 +1,15 @@
-# Drenched · R25 Some Assembly Required
+# Drenched · R26 Terms and Conditions
 
-R25 opens at FÜKKEA on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R26 opens at Match HQ on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## Venue 19 · Terms and Conditions
+
+1. Grab the Industrial Fire Hose to the right of the entrance. At either bank, press E on a profile. Cross the atrium and press E on his identical profile. Tab shows the names and highlights your selection. The east bank shuffles on each new run.
+2. A bad match raises Patience and can print an extra suitor. Pick again on the original side to change your selection. Three matches unlock the north factory. Check the south face of the central booth for a spam filter.
+3. Spray the three marked vats. Each replaces its missing clone every nine seconds. Breaking the glass recalls that line's active copy. Dodge the letters or get slowed.
+4. Take the ramp, dodge Cupid's heart volleys and watch for him to swap sides. At half health he upgrades to Premium. Press E at DELETE after soaking him.
+
+The warehouse carries your loadout forward. Each pair and shattered vat saves a checkpoint. The 28 voiced lines include eleven suitor exchanges, the CEO, one call from Mia and a closing exchange. Nearby men build Patience just by talking.
 
 ## Venue 18 · FÜKKEA
 
@@ -14,7 +23,7 @@ The level adds 20 voiced lines and a 48-second instrumental metal loop. The game
 
 ## Main campaign and finale previews
 
-The warehouse ends the current campaign. R26–29 are planned in order as Terms and Conditions, The Ex Factor, Influencer Island and The Manosphere. The two finale previews have separate checkpoints.
+Match HQ ends the current campaign. R27–29 are planned in order as The Ex Factor, Influencer Island and The Manosphere. The two finale previews have separate checkpoints.
 
 - **17 · Off the Rails** — Take the baggage ladder. Use E at a switch to cut power to one roof lane. The striped floor is live. Hold Z through tunnels and take the north hatch. Vent the boiler on the west side within 12 seconds to avoid a burst and an ambush. Dodge tickets and pull the brake.
 - **R30 preview · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal.
@@ -84,7 +93,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R25.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R26.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All twenty venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

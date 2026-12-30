@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -809,6 +809,65 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             page.wait_for_function("document.querySelector('#lastLine').textContent.includes('manager')")
             page.click("#closeEnd")
             print("FUKKEA routes, forklift, hose, collapse, delivery, checkpoint, manager and ending passed")
+            assert page.input_value("#venue")=="20"
+            page.click("#startBtn")
+            page.click("#enter")
+            page.wait_for_function("document.querySelector('#caption').textContent.includes('planter')")
+            page.evaluate("""()=>{
+              const {player:p,update,render,dateUse,keys,saveRun,restoreRun,reset,stepOK,forks,fire,soak}=test;
+              const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+              function at(x,y,dir=-Math.PI/2){Object.assign(p,{x:x+.5,y:y+.5,hp:100,dir});update(.02);render()}
+              function use(x,y){at(x,y+1);dateUse();render()}
+              function resume(){
+                saveRun();const snap=JSON.parse(localStorage.getItem('drenched.r12.20'));
+                reset();restoreRun(snap);render();
+              }
+              function path(x,y){
+                const q=[[p.x|0,p.y|0]],seen=new Set();
+                for(let i=0;i<q.length;i++){
+                  const [u,w]=q[i],id=w*64+u;
+                  if(seen.has(id)||test.map[w]?.[u]!=='.')continue;
+                  seen.add(id);
+                  if(Math.hypot(x-u,y-w)<=1)return true;
+                  if(test.props.some(a=>!a.used&&a.r>.1&&(a.x|0)===u&&(a.y|0)===w))continue;
+                  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+                    if(stepOK({x:u+.5,y:w+.5},u+.5+dx,w+.5+dy))q.push([u+dx,w+dy]);
+                  }
+                }
+                return false;
+              }
+              for(const e of test.enemies)check(test.map[e.y|0][e.x|0]==='.'&&!test.props.some(a=>!a.used&&!a.parcel&&a.x===e.x&&a.y===e.y),'bad spawn '+e.x+' '+e.y);
+
+              keys.add('tab');render();keys.clear();
+              check(!path(28,13)&&path(11,28)&&path(45,28),'lab locked');
+              use(11,44);
+              const right=k=>test.props.find(a=>a.side===1&&a.profile===k).y|0;
+              use(45,right(1));check(test.stats.badDates===1&&!test.stats.matches,'wrong match');
+              use(45,right(0));resume();check(test.stats.matches===1,'save pair');
+              for(let k=1;k<3;k++){use(45,right(k));use(11,44-8*k)}
+              check(test.stats.matches===7&&path(28,13)&&!path(28,4),'lab open');
+              if(!(test.inventory&4096))at(30,50);else{keys.clear();document.dispatchEvent(new KeyboardEvent("keydown",{key:"h"}))}check(test.slot===12,'hose');
+              test.time(test.stats.batch+.1);update(.02);render();
+              const clones=()=>test.enemies.filter(e=>e.copy!==undefined&&e.hp>0);
+              check(clones().length===3,'batch '+clones().length);
+              const n=test.enemies.length;soak(clones()[0],99,4);test.time(test.stats.batch+.1);update(.02);
+              check(clones().length===3&&test.enemies.length===n,'clone recycling');
+              for(const [i,x] of [10,28,46].entries()){
+                at(x,18);for(let j=0;j<26;j++){fire();update(.05)}render();
+                check(test.stats.disabled===(2<<i)-1&&!clones().some(e=>e.copy===i),'vat '+i);
+                if(i===0)resume();
+              }
+              check(path(28,2),'ramp');
+              at(28,9);check(test.arena,'arena');const g=test.guru;g.wait=0;
+              for(let j=0;j<18;j++)update(.05);
+              render();check(test.cups.some(c=>c.kind==='heart'),'volley');
+              soak(g,200,4);update(.05);check(g.phase===2&&g.hp===60,'premium');
+              soak(g,200,4);use(28,2);
+            }""")
+            assert page.inner_text("#heading")=="UNMATCHED"
+            page.wait_for_function("document.querySelector('#lastLine').textContent.includes('dog')")
+            page.click("#closeEnd")
+            print("MATCH HQ pairing, clone recycling, vats, checkpoint, Cupid and deletion passed")
             page.select_option("#venue","17")
         assert page.input_value("#venue")==str(venue)
         page.click("#startBtn")
