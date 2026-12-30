@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -598,6 +598,64 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert page.inner_text("#heading")=="JUST DRENCHED"
     page.wait_for_function("document.querySelector('#lastLine').textContent.includes('best man')")
     print("Wedding routing, champagne, six finishers, Mia, Chadwick and ending passed")
+    assert page.input_value("#venue")=="13"
+    page.click("#closeEnd")
+    page.click("#startBtn")
+    page.click("#enter")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('pressure washer')")
+    page.evaluate("""()=>{
+      const {player:p,props,map,enemies,update,stats,stepOK,airportUse,flightTarget}=test;
+      if(!(test.inventory&2048))throw Error('Wedding carry');
+      for(const a of [...props,...enemies])if(map[a.y|0][a.x|0]!=='.')throw Error('Spawn '+a.x+','+a.y);
+      const can=(x,y)=>test.route({...p,goal:y*64+x})>=0;
+      if(can(9,5)||!can(5,29))throw Error('Security bypass');
+      enemies.forEach(e=>e.stun=100);
+      Object.assign(p,{x:27.5,y:46.5});
+    }""")
+    page.keyboard.press("e")
+    page.evaluate("""()=>{
+      const {player:p,props,update,stats,airportUse,flightTarget}=test;
+      if(!stats.checked||stats.seconds<=0)throw Error('Check in');
+      const pink=props.find(a=>a.luggage===1),wrong=props.find(a=>a.luggage===2);
+      Object.assign(p,{x:wrong.x,y:wrong.y});airportUse();
+      if(stats.bag)throw Error('Wrong bag');
+      const start=pink.x;
+      Object.assign(p,{x:10.5,y:29.5});update(.05);
+      if(p.x<=10.5||start===pink.x)throw Error('Conveyor');
+      Object.assign(p,{x:pink.x,y:pink.y});airportUse();
+      if(!pink.used||flightTarget()!=='A7'||test.route({...p,goal:5*64+9})<0)throw Error('Security access');
+      Object.assign(p,{x:25.5,y:27.5});update(.05);
+      if(p.y>=27.5)throw Error('North belt');
+      Object.assign(p,{x:27.5,y:14.9});airportUse();
+      Object.assign(p,{x:25.5,y:27.5});update(.05);
+      if(p.y<=27.5)throw Error('Reverse belt');
+      Object.assign(p,{x:45.5,y:6.5});update(.05);test.soak(test.guru,500,1);airportUse();
+      if(test.guru.hp!==48||test.arena)throw Error('Gate skip');
+      Object.assign(p,{x:9.5,y:6.5});airportUse();
+      if(flightTarget()!=='B12'||stats.seconds>60)throw Error('Gate change');
+      stats.seconds=.01;update(.03);
+      if(!stats.missed||flightTarget()!=='REBOOK')throw Error('Deadline');
+      Object.assign(p,{x:45.5,y:6.5});airportUse();
+      if(!stats.missed)throw Error('Expired boarding');
+      Object.assign(p,{x:33.5,y:41.5});airportUse();
+      if(stats.missed||stats.delays!==1||!stats.bag||stats.seconds<55)throw Error('Rebooking');
+    }""")
+    page.keyboard.press("Escape")
+    page.reload()
+    page.click("#continue")
+    page.evaluate("""()=>{
+      const {player:p,props,stats,update,soak,guru:g,airportUse,flightTarget}=test;
+      if(flightTarget()!=='B12'||!stats.reverse||stats.delays!==1||!props.find(a=>a.luggage===1).used)throw Error('Flight save');
+      Object.assign(p,{x:45.5,y:12.5});g.wait=0;update(.02);
+      if(!test.arena||!g.wind||stats.reverse)throw Error('Captain telegraph');
+      for(let i=0;i<19;i++)update(.05);
+      if(!test.cups.some(a=>a.kind==='case'))throw Error('Suitcase throw');
+      soak(g,100,1);
+      Object.assign(p,{x:45.5,y:6.5});airportUse();
+    }""")
+    assert page.inner_text("#heading")=="CLEARED FOR TAKEOFF"
+    page.wait_for_function("document.querySelector('#lastLine').textContent.includes('airport')")
+    print("Airport transfer, voices, bags, walkways, security, rebooking, save, captain and boarding passed")
     page.evaluate("""()=>{
       const {player:p,keys,reset,update,fire,render,stepOK,credit}=test;
       for(const v of [4,5,6,7,8,9,11,12]){

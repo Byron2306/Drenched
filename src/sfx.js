@@ -2,7 +2,7 @@
 (() => {
   let ctx, music, effects, ready, active=false, source, offset=0, since=0;
   const buffers={};
-  const files=['squirt','pump','splat','fill','grunt','hurt','backwash','surf','apex','gym','wedding','wild','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet','glass','slap','metal','freeze','shatter',...Array.from({length:317},(_,i)=>'line'+i).filter((_,i)=>i<146||i>149)];
+  const files=['squirt','pump','splat','fill','grunt','hurt','backwash','airport','surf','apex','gym','wedding','wild','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet','glass','slap','metal','freeze','shatter',...Array.from({length:335},(_,i)=>'line'+i).filter((_,i)=>i<146||i>149)];
   const script=["M'lady, may I have this dance?","I'm a gentleman, actually.","This hat is dry clean only!","Name three songs.","You're holding that wrong.","Hey! That's not waterproof!","Come on, give me a smile.","What's your number, sweetheart?","You got my good boot wet!","Sure. Do the sprinkler.","Then hold the door. From outside.","That's a shame.","Name three women who like you.","Still hit you, though.","Should've read the patch notes.","Give me a head start.","Nine one one. Want me to dial?","Great. Now do the socks."];
   script.push(...["I clean up pretty well.","My robe shrank!","I'm with the band.","Not the hair!","You missed a spot.","My glasses are fogging up!","Can I get a selfie?","That's a rental!","Got any spare change?","My towel's soaked!","You're not on the list.","These shades cost a fortune!","Let's test that theory.","Good. Now it fits your ego.","Which one? The wristband?","Relax. It's mostly glue.","Yeah. You were moving.","And yet you still can't read the room.","Sure. Hold still. Say cheese.","So's your personality.","No. But you could use some.","That's literally its job.","Check under absolutely fabulous.","And you still didn't see that coming."]);
   script.push(...["Nice parking. Did you land it?","Oh good. A drive-through car wash.","You brought a towel? Optimist.","Great. Even the soap has a fan club.","Backstage pass? I brought a hose.","Security? Who let you in?","I ordered a drink. I got a side quest.","Look at that. A rinse cycle with legs.","Smile, sweetheart. You’re on splash cam."]);
@@ -20,6 +20,7 @@
   script.push(...["I'm here to file a complaint.","Relax. I'm using the service lift.","I just opened up the floor plan.","Good. Tell them I'm working remotely.","I thought that said free stationery.","Oh, I'm about to circle back.","I am the fucking water cooler.","I'm putting in my two weeks. Of rain.","Karen, I don't even work here!","This meeting could've been an email.","Consider this my exit interview.","I want that in writing.","Tell payroll to deduct it from my bonus.","I'm taking the chair.","I found the executive bathroom.","Paper beats rock. Water beats paperwork.","Roxy? Why are you in their head office?","Please don't flood another building.","Did I just hear a window break?","Security's looking for you on twelve.","That's the shredder. Feed it their files.","The boss wants to circle back.","Roxy, step away from the water cooler.","She's calling in the whole department!","Roxy, are you actually stealing office furniture?","Blue badge first. Try reception.","The glass is cheaper than the doors.","Human Resources. This is Karen.","We need to discuss your attitude.","Mandatory team building!","Your position has been eliminated!","I'll need that in triplicate.","Can you sign for this?","Have you tried turning it off?","No question."]);
   script.push(...["Oh, fuck off. I'm on annual leave.", "That swimsuit needs planning permission.", "He's processing some very big feelings.", "Stairs? In this economy?", "Swallow the whistle, sweetheart.", "The fish have unionised.", "That's a very brave little noodle.", "Blink twice if you need help, birdie.", "I'm calling him a plumber.", "Mia. Who the fuck is getting married?", "Great. Even the water's against me.", "Like, subscribe, and get absolutely soaked.", "Congratulations. You're a grandmother.", "Dibs on the flamingo.", "Right. Who put decaf in the wave machine?", "Four quarters make a whole. You're welcome.", "This is my indoor voice.", "Your warranty's just expired.", "Tell them I'm in a meeting.", "We get one day off, and you flood a whole city.", "That guy's Speedo is hanging on for dear life.", "Why is that duck ticking?", "Roxy, there's a staircase.", "Can you make that lifeguard stop?", "Did you just break the aquarium?", "Here comes a dad with a pool noodle.", "He's riding a giant flamingo.", "Roxy, please don't call him Daddy.", "I got us matching wedding invitations!", "The river's running backwards!", "That drone's livestreaming you.", "Did that duck just have babies?", "Which float are you taking?", "You flooded the coffee stand.", "I said turn it a quarter turn!", "The geyser has a volume knob, you know.", "Check the warranty on that tank.", "Roxy? City Hall's on line two."]);
   script.push(...["Then why's she invited every man I've blocked?","It was fucking fruitcake.","A lady never tells.","Oh, for fuck's sake.","How much time have you got?","Jesus Christ, Mia!","That's my girl.","I'm calling it Champagne Supernova.","It's a wedding. I'm supposed to make a toast.","The bar's open. So's the roof.","I can see why he's single.","I object to the entire fucking playlist.","That's his third career in one speech.","Did he just indicate before running me over?","I think we've lost the deposit.","Where are we flying?","I brought something blue.","Tell the photographer to use landscape.","Roxy, please. It's my sister's special day.","That cake cost twelve thousand rand!","Where the hell were you hiding that hydrant?","Is he seriously recording a podcast?","The priest asked if anyone objects.","I LEARNED IT FROM YOU!","I AM SO FUCKING DONE!","What did you do to that bottle?","Please don't shake it!","There goes the chandelier.","That's my uncle Dennis.","Get those speakers off the dance floor!","He's doing a sales pitch at my sister's wedding!","He's got a fucking golf cart!","My sister says thank you.","Anywhere without a best man.","I found a shortcut through the kitchen.","Hold still, I've got you!","As a high value male, I believe...","Welcome to my live wedding podcast!","Everybody on the dance floor!","Buckle up, ladies!","Please remember to subscribe!"]);
+  script.push(...["Does a pressure washer count as a liquid?","It's under a hundred mils. Per second.","That pink suitcase is mine!","Then why's it got my bloody underwear?","Roxy, that's the wrong carousel.","Good. I've always wanted a divorce from my luggage.","The moving walkway is ending.","So is my fucking patience.","He's filming us, Rox!","Smile, dickhead. You're about to go viral.","They've changed our gate!","Of course they have. I was enjoying the walk.","Final call! Run!","I'm running! My tits are already in business class!","Did we make it?","Yeah. Where's the plane?","I booked us a cruise.","Mia. Why the fuck are we at an airport?"]);
   let broadcastTimer,melting=false;
   function cue(i){
     if(melting){pending.push(i);return}
@@ -61,7 +62,7 @@
   }
   function tick(){
     if(pending.length&&active&&!talking&&ctx.currentTime>=next&&pending[0]>=146&&pending[0]<=149){onAir(pending.shift());return}
-    if(pending.length && active && !talking && ctx.currentTime>=next && buffers['line'+pending[0]])
+    if(pending.length && active && !talking && ctx.currentTime>=next && buffers['line'+pending[0]] && (pending[0]<317||buffers['line'+(pending[0]+1)]))
       talk(0,false,pending.shift());
   }
   let venue=0;
@@ -84,7 +85,7 @@
     caption.textContent='';
   }
   function resetTalk(index){
-    pending.length=0;silence();returnSong=null;song=index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;sequence=[0,0,0];next=0;used.clear();
+    pending.length=0;silence();returnSong=null;song=index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;sequence=[0,0,0];next=0;used.clear();
   }
   function talk(kind,wet=false,solo=0){
     if(!active||talking||ctx.currentTime<next||(!solo&&(!buffers.line17||pending.length)))return false;
@@ -94,7 +95,7 @@
     const first=kind*3;
     const index=solo|| (venue===9?235+kind:venue===8?199+kind:venue===7?175+kind:venue===6?152+kind:venue===5?130+kind:venue===4?109+kind:kind===3?67+venue:venue===3?58+kind:venue===0?first+(wet?2:sequence[kind]%2):18+kind*4+(venue-1)*2+Number(wet));
     const supreme=solo>=171&&solo<=174;
-    const answer=solo>=312?[279,286,287,289,290][solo-312]:
+    const answer=solo>=317?solo+solo%2:solo>=312?[279,286,287,289,290][solo-312]:
       solo===300?299:solo===311?292:solo===310?310:solo===307?307:solo===308?282:
       solo>=294&&solo<=306?solo-18:solo>=257&&solo<=275?solo-19:solo>=219&&solo<=226?solo-16:solo===227?216:solo>=230&&solo<=234?[211,212,210,213,215][solo-230]:solo===193?181:solo===194?182:solo===198?189:supreme?[163,164,165,168][solo-171]:boss?[100,101,102,103][solo-105]:solo===150?145:solo||(venue===9?[218,214,208][kind]:venue===8?184+kind:venue===7?157+kind:venue===6?133+kind:venue===5?113+kind:venue===4?93+kind:kind===3?[63,61,64,61][venue]:venue===3?[54,52,53][kind]:index+(venue?12:9));
     if(!buffers['line'+index]||!buffers['line'+answer])return false;
@@ -107,8 +108,8 @@
       const s=talking=ctx.createBufferSource();
       s.buffer=buffers['line'+i];s.connect(voice);
       if(index===300)melting=true;
-      const roxy=i>=276?i<294:i===answer;
-      const mia=i>=294&&i<=311||i>=257&&i<=275||i>=219&&i<=229||i>=193&&i<=198;
+      const roxy=i>=317?i%2===0:i>=276?i<294:i===answer;
+      const mia=i>=317&&i%2===1||i>=294&&i<=311||i>=257&&i<=275||i>=219&&i<=229||i>=193&&i<=198;
       caption.className=mia?'mia':roxy?'roxy':'';
       caption.textContent=(mia?'MIA':roxy?'ROXY':i>=312?'CHADWICK':i>=230&&i<=234?'KAREN / HR':venue===9?['INTERN','IT SUPPORT','MANAGER'][kind]:venue===8?['WHITE KNIGHT','INFLUENCER','PODCAST BRO','CRYPTO BRO'][kind]:supreme?'SUPREME MOD':venue===7?['SENSEI','PILLOW KNIGHT','PHOTOGRAPHER','LORE MASTER','GOBLIN','MODERATOR'][kind]:i===150?'BARISTA':boss?'THE ALPHA':venue===6?['MANSPLAINER','CRYPTO BRO','LAPTOP NOMAD','PICKUP ARTIST'][kind]:venue===5?['GYM BRO','STREAMER','POWERLIFTER'][kind]:venue===4?['SNORKEL','SUNBLOCK','LIFEGUARD'][kind]:kind===3?'BIG FIZZ':[['FEDORA','GAMER','BIKER'],['BATHROBE','JANITOR','TOWEL GUY'],['GLAM','PAPARAZZO','BOUNCER'],['CLERK','COLOGNE','MALL COP']][venue][kind])+'  /  '+script[i];
       s.onended=()=>{
@@ -132,11 +133,32 @@
       slider.oninput=()=>{bus.gain.value=Number(slider.value)/100};
       slider.oninput();
     }
-    await Promise.all(files.map(async name=>{
-      const path='assets/audio/'+name+(['backwash','surf','apex','gym','wedding','wild','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet'].includes(name)||name.startsWith('line')?'.ogg':'.wav');
-      const res=await fetch(path);
-      buffers[name]=await ctx.decodeAudioData(await res.arrayBuffer());
-    }));
+    // Keep song PCM out of the common effects bank. Bound concurrent decoding
+    // so a reload does not allocate hundreds of conversion buffers at once.
+    const queue=files.filter(name=>!songs.has(name));
+    if(venue>=12)queue.unshift(...queue.splice(queue.indexOf(venue===13?'line317':'line276')));
+    async function worker(){
+      while(queue.length){
+        const name=queue.shift();
+        try{buffers[name]=await decode(name)}catch(error){console.warn(name,error)}
+      }
+    }
+    await Promise.all(Array.from({length:8},worker));
+  }
+  const songs=new Set(['backwash','airport','surf','apex','gym','wedding','wild','works','office','review','elevator','villa','expo','grind','studio','sunset','fury']);
+  async function decode(name){
+    const ogg=songs.has(name)||name==='jet'||name==='geyser'||name.startsWith('line');
+    const path='assets/audio/'+name+(ogg?'.ogg':'.wav');
+    const res=await fetch(path);
+    return ctx.decodeAudioData(await res.arrayBuffer());
+  }
+  const musicCache=new Map();
+  async function soundtrack(name){
+    if(!musicCache.has(name)){
+      if(musicCache.size>=3)musicCache.delete(musicCache.keys().next().value);
+      musicCache.set(name,decode(name).catch(error=>{musicCache.delete(name);console.warn(name,error)}));
+    }
+    return musicCache.get(name);
   }
   function play(name){
     if(name==='slide'){play('fill');play('splat');return}
@@ -206,23 +228,29 @@
     meltdown(){
       silence();next=0;pending.unshift(300);tick();
     },
-    ending(i){
+    async ending(i){
       silence();pending.length=0;
-      if(i===189||i===216||i===247||i===253||i===291){
-        const wedding=i===291,q=wedding?291:i>=238?i+19:i===216?227:198;
-        returnSong=null;active=true;if(wedding)i=309;track(wedding?'wedding':i===247?'wild':i===253?'works':i===216?'office':'villa');
-        if(buffers['line'+q]&&buffers['line'+i]){
-          const ticket=serial;
-          const question=talking=ctx.createBufferSource();question.buffer=buffers['line'+q];
-          question.connect(voice);question.start();
-          document.getElementById('lastLine').textContent=wedding?'Roxy  /  “'+script[q]+'”':i>=216?'Mia  /  “'+script[q]+'”':'Mia  /  “Roxy? Did you just buy a mansion?”';
-          question.onended=()=>{
-            if(serial!==ticket)return;
-            document.getElementById('lastLine').textContent=wedding?'Mia  /  “'+script[i]+'”':i>=216?'Roxy  /  “'+script[i]+'”':'Roxy  /  “Mia, I’m keeping the pool.”';
-            talking=ctx.createBufferSource();talking.buffer=buffers['line'+i];talking.connect(voice);talking.start();
-          };
-          return;
+      // Even a fast checkpoint finish can race the initial audio decode.
+      const ticket=serial;
+      const scene={
+        189:['villa',198,189],216:['office',227,216],247:['wild',266,247],
+        253:['works',272,253],291:['wedding',291,309],331:['airport',331,332,333,334]
+      }[i];
+      if(scene){
+        const [theme,...lines]=scene;
+        returnSong=null;active=true;track(theme);
+        if(lines.some(n=>!buffers['line'+n]))await ready;
+        function exchange(j){
+          if(ticket!==serial||j>=lines.length)return;
+          const n=lines[j],mia=i===291?j===1:j%2===0;
+          const text=i===189?(j?'Mia, I’m keeping the pool.':'Roxy? Did you just buy a mansion?'):script[n];
+          document.getElementById('lastLine').textContent=(mia?'Mia':'Roxy')+'  /  “'+text+'”';
+          const buffer=buffers['line'+n];
+          if(!buffer){setTimeout(()=>exchange(j+1),3200);return}
+          const line=talking=ctx.createBufferSource();line.buffer=buffer;line.connect(voice);
+          line.onended=()=>exchange(j+1);line.start();
         }
+        exchange(0);return;
       }
       if(i===168){returnSong=null;active=true;track('expo')}
       if(i===151){returnSong=null;active=true;track('sunset')}
@@ -233,9 +261,9 @@
     snap,resumeFury,calm,jet,scene,track,tick,quip,mouth,talk,resetTalk,
     init(){ready??=prepare().catch(console.error);ctx?.resume()},
     async playMusic(){
-      active=true;await ready;
-      if(!active||source||!buffers[song])return;
-      source=ctx.createBufferSource();source.loop=true;source.buffer=buffers[song];
+      active=true;const name=song,buffer=await soundtrack(name);
+      if(!active||source||song!==name||!buffer)return;
+      source=ctx.createBufferSource();source.loop=true;source.buffer=buffer;
       source.connect(music);since=ctx.currentTime;source.start(0,offset);
     },
     stopMusic(end){

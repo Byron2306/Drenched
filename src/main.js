@@ -6,15 +6,201 @@ const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 let level=0,map,props,spawns,inventory=1,carry=1,entryGear=1,advance=-1;
 let secrets=[],signs={},mist=0;
 const tile=(x,y)=>map[Math.floor(y)]?.[Math.floor(x)]||'1';
-const levelNames=['THE DIVE','SPIN CYCLE','BACKSTAGE PASS','RETAIL THERAPY','SPLASH DAMAGE','NO REP','THE DAILY GRIND','WEEBCON 2026','UNSUBSCRIBED','CORPORATE CULTURE','WATER WORKS','WET AND WILD','TILL DEATH DO US PART'];
+const levelNames=['THE DIVE','SPIN CYCLE','BACKSTAGE PASS','RETAIL THERAPY','SPLASH DAMAGE','NO REP','THE DAILY GRIND','WEEBCON 2026','UNSUBSCRIBED','CORPORATE CULTURE','WATER WORKS','WET AND WILD','TILL DEATH DO US PART','AIRPORT / FINAL CALL'];
 const objectives=[
  ['POOL / BLUE','ARCADE / RED','LIVE / GOLD','NORTH EXIT'],
  ['SOAP / BLUE','DRYERS / RED','RINSE / GOLD','EAST EXIT'],
  ['WARDROBE','POWER HOUSE','MIX BOOTH','MAIN STAGE'],
  ['STYLE / BLUE','FOOD / RED','TOYS / GOLD','STAFF EXIT'],
- ['TIKI / BLUE','PUMPS / RED','VILLAS / GOLD','VIP STAGE'],['WEST / BLUE','LIFT / RED','STEAM / GOLD','CAFE EXIT'],['ROAST / BLUE','DRIVE / RED','LOFT / GOLD','GO LIVE'],['ARCADE / BLUE','ART / RED','EAST / GOLD','STAGE / MIA'],['WEST / BLUE','STUDIO / RED','SUITE / GOLD','ROOF / FEED'],['BLUE / NE','PAYROLL / NE','SHRED / GOLD','HR'],['BLUE NW','RED NE','GOLD CORE','NORTH'],['PIRATES NW','AQUARIUM NE','GOLD CORE','VIP'],['ROSES NW','CAKE NE','BALLROOM','MARQUEE']
+ ['TIKI / BLUE','PUMPS / RED','VILLAS / GOLD','VIP STAGE'],['WEST / BLUE','LIFT / RED','STEAM / GOLD','CAFE EXIT'],['ROAST / BLUE','DRIVE / RED','LOFT / GOLD','GO LIVE'],['ARCADE / BLUE','ART / RED','EAST / GOLD','STAGE / MIA'],['WEST / BLUE','STUDIO / RED','SUITE / GOLD','ROOF / FEED'],['BLUE / NE','PAYROLL / NE','SHRED / GOLD','HR'],['BLUE NW','RED NE','GOLD CORE','NORTH'],['PIRATES NW','AQUARIUM NE','GOLD CORE','VIP'],['ROSES NW','CAKE NE','BALLROOM','MARQUEE'],['CHECK IN']
 ];
+// Terminal 14. All belts share a fixed grid with the renderer and automap.
+// 1..4 = N E S W, 5..8 = clockwise baggage carousel.
+const belts=new Uint8Array(4096),beltX=[0,0,1,0,-1],beltY=[0,-1,0,1,0];
+function airport(){
+ newVenue(55,55);belts.fill(0);
+ for(const [x,y,label] of [[9,2,'A7'],[45,2,'B12'],[9,7,'A7'],[45,7,'B12'],[11,24,'BAGS'],[24,40,'BAGS'],[30,40,'SHOP'],[27,10,'GATES'],[44,25,'SHOP'],[27,52,'DR 021'],[18,12,'A7'],[36,12,'B12']])
+  signs[y*55+x]=art.boards21[label];
+ room(17,38,37,51);room(9,40,45,46);
+ room(3,25,18,43);room(36,26,51,43);
+ room(20,22,34,39);room(16,28,38,31);room(17,35,37,37);
+ room(22,11,32,22);room(3,8,51,16);
+ room(3,3,15,10);room(39,3,51,10);
+ room(7,16,11,25);room(44,16,47,26);
+ // Three branches into the secure concourse.
+ for(const [x,r] of [[7,11],[22,32],[44,47]])room(x,19,r,19,'X');
+ room(7,31,14,36,'2');room(39,30,42,34,'2');room(46,30,48,37,'2');
+ room(23,41,25,43,'2');room(29,41,31,43,'2');
+ room(16,11,20,12,'2');room(34,11,38,12,'2');
+ const belt=(x,y,r,b,k)=>{for(let j=y;j<=b;j++)belts.fill(k,j*64+x,j*64+r+1)};
+ belt(24,17,26,37,1);belt(28,17,30,37,3);
+ belt(12,9,42,10,4);belt(12,13,42,14,2);
+ belt(8,17,10,24,3);belt(44,17,46,25,1);
+ belt(5,29,15,29,6);belt(16,29,16,37,7);
+ belt(6,38,16,38,8);belt(5,30,5,38,5);
+ for(let i=0;i<10;i++)Object.assign(prop(191+i%4,5,29,.68,0),{luggage:i+1,id:i===0?191:192+i%3});
+ for(const [x,y,id,label] of [[27,45,199,'CHECK IN'],[27,15,206,'REVERSE'],[9,5,199,'A7'],[45,5,199,'B12'],[33,40,199,'REBOOK']])
+  Object.assign(prop(id,x,y,1.1,.26),{terminal:label});
+ for(const [x,y] of [[4,42],[18,40],[36,40],[49,42],[21,22],[33,22],[4,9],[50,9],[17,15],[37,15],[18,49],[36,49]])prop(197,x,y,1.45,.25);
+ for(const [x,y] of [[19,44],[35,44],[6,7],[12,7],[42,7],[48,7],[21,33],[33,33],[21,26],[33,26]])prop(195,x,y,.74,.36);
+ for(const [x,y] of [[20,47],[34,47],[15,40],[13,27],[39,38],[49,28],[10,23],[45,21],[22,11],[32,11],[5,14],[49,14]])Object.assign(prop(64,x,y,.98,.36),{skin:196,durability:3});
+ for(const x of [38,44,50])for(const y of [28,39])Object.assign(prop(64,x,y,1.2,.38),{skin:204,durability:2});
+ for(const x of [22,27,32])prop(203,x,21,.68,.15);
+ for(const [x,y] of [[12,43],[4,32],[21,36],[40,42],[50,33],[27,22],[6,11],[48,12]])prop(17,x,y,.5,.05);
+ pickup(26,47,1);pickup(14,41,2);pickup(44,35,3);
+ if(!(inventory&16))prop(84,17,27,.9,.06);
+ if(!(inventory&32))prop(101,27,32,.9,.06);
+ stash(2,35,-1,0,167);stash(52,32,1,0,166);stash(27,7,0,-1,185);
+ guests([[21,42,0],[34,43,1],[14,44,2],[10,39,0],[4,34,1],[8,27,2],[17,32,0],[20,29,2],[27,35,1],[32,25,0],[39,36,1],[44,31,2],[48,41,0],[27,17,2],[9,13,1],[6,9,0],[15,14,2],[31,12,1],[40,11,0],[47,15,2],[45,9,3]]);
+ Object.assign(player,{x:27.5,y:49.5,dir:-Math.PI/2});
+}
+function terminalZone(x,y){
+ return y<8?(x<20?'GATE A7':x>35?'GATE B12':'LOUNGE'):y<17?'SKYBRIDGE':y<23?'SECURITY':
+  y>=40?'DEPARTURES':x<19?'BAG CLAIM':x>35?'DUTY FREE':'EXPRESS';
+}
+function beltDirection(k){
+ if(k>4)return k-4;
+ return k&&stats.reverse?1+(k+1)%4:k;
+}
+function beltMove(a,dt){
+ const k=belts[cellOf(a)];
+ if(!k)return;
+ const dir=beltDirection(k),step=dt*(k>4?2:2.35);
+ move(a,beltX[dir]*step,beltY[dir]*step,a===player?.18:.17);
+ if(a===player&&k<=4&&player.y<32&&!stats.walked){stats.walked=true;window.sfx.call(323)}
+}
+function rollLuggage(){
+ for(const a of props)if(a.luggage&&!a.used){
+  const t=(clock*2+(a.luggage-1)*4)%40;
+  a.x=5.5+(t<11?t:t<20?11:t<31?31-t:0);
+  a.y=29.5+(t<11?0:t<20?t-11:t<31?9:40-t);
+ }
+}
+function flightTarget(){
+ return stats.missed?'REBOOK':!stats.checked?'CHECK IN':!stats.bag?'PINK CASE':!stats.changed?'A7':'B12';
+}
+function terminalNear(){
+ let best,dist=1.75;
+ for(const a of props){
+  if(a.used||!(a.terminal||a.luggage))continue;
+  const d=Math.hypot(player.x-a.x,player.y-a.y);
+  if(d<dist&&clearLine(player,a)){best=a;dist=d}
+ }
+ return best;
+}
+function airportHint(){
+ const a=terminalNear();
+ if(a?.terminal==='REVERSE')return 'E / REVERSE';
+ if(a?.terminal===flightTarget())return 'E / '+a.terminal;
+ if(a?.luggage&&stats.checked&&!stats.bag)return a.id===191?'E / PINK CASE':'WAIT FOR PINK';
+ if(stats.missed)return 'REBOOK SE / E';
+ if(!stats.checked)return 'CHECK IN SOUTH';
+ if(!stats.bag)return 'PINK BAG WEST / E';
+ if(!stats.changed)return 'GATE A7 NW / E';
+ return guru.hp>0?'B12 NE / CAPTAIN':'BOARD B12 NE / E';
+}
+function bookFlight(){
+ stats.checked=true;stats.missed=false;
+ stats.seconds=stats.limit=[175,125,90][difficulty];
+ if(stats.bag)stats.seconds=stats.limit=[100,75,60][difficulty];
+ tell('BOARDING / '+flightTarget());window.sfx.play('fill');
+}
+function airportUse(){
+ const a=terminalNear();if(!a)return;
+ if(a.terminal==='REVERSE'){
+  stats.reverse=!stats.reverse;tell('WALKWAYS REVERSED');window.sfx.play('metal');
+ }else if((a.terminal==='CHECK IN'&&!stats.checked)||(a.terminal==='REBOOK'&&stats.missed))bookFlight();
+ else if(stats.missed){tell('REBOOK / SOUTH EAST');return}
+ else if(!stats.checked){tell('CHECK IN FIRST');return}
+ else if(a.luggage&&!stats.bag){
+  if(a.id!==191){tell('WRONG CASE');window.sfx.call(321);return}
+  stats.bag=true;a.used=true;room(7,19,11,19);room(22,19,32,19);room(44,19,47,19);
+  window.sfx.call(319);tell('BAG CLAIMED / A7 NW');window.sfx.play('fill');
+ }else if(a.terminal==='A7'&&stats.bag&&!stats.changed){
+  stats.changed=true;stats.seconds=stats.limit=[60,43,32][difficulty];
+  stats.reverse=true;window.sfx.cue(327);tell('GATE CHANGE / B12 EAST');
+ }else if(a.terminal==='B12'){
+  if(!stats.changed){tell('SCAN AT A7 FIRST');return}
+  if(guru.hp>0){tell('SOAK THE CAPTAIN');return}
+  stop('CLEARED FOR TAKEOFF',true);return;
+ }else{tell(airportHint());return}
+ saveRun();
+}
+function airportStep(dt){
+ rollLuggage();beltMove(player,dt);
+ for(const a of enemies)if(a.hp>0&&a!==guru)beltMove(a,dt);
+ if(clock>.15&&!stats.greeted){stats.greeted=true;window.sfx.call(317)}
+ if(!stats.checked||stats.missed)return;
+ const before=stats.seconds;
+ stats.seconds=Math.max(0,before-dt);
+ if(before>15&&stats.seconds<=15)window.sfx.cue(329);
+ if(before<=10&&Math.ceil(before)!==Math.ceil(stats.seconds))window.sfx.play('metal');
+ if(!stats.seconds){
+  stats.missed=true;stats.delays=(stats.delays||0)+1;tell('MISSED IT / REBOOK SE');
+  saveRun();
+ }
+}
+function terminalAI(e,dt,dx,dy,d){
+ e.age+=dt;
+ if(e.type===0){guard(e,dt,dx,dy,d);return}
+ if(e.wind>0){
+  if((e.wind-=dt)>0)return;
+  if(e.type===1){
+   if(dx*cos+dy*sin>.5*d){blind=.43;damage(6);annoy(8)}
+   window.sfx.play('fill');e.side*=-1;
+  }else{shootCup(e,e.aim,'case');window.sfx.play('launch')}
+  e.wait=2.5;
+ }else if(e.wait<=0){
+  e.wind=e.type===1?.85:.65;e.aim=Math.atan2(-dy,-dx);
+  if(e.type===1)window.sfx.call(325);
+ }else{
+  const toward=d>5?1:d<2?-.7:0;
+  move(e,dt*(-dx*toward-dy*.85*e.side)/d,dt*(-dy*toward+dx*.85*e.side)/d,.17);
+ }
+}
+function captain(dt){
+ const e=guru;
+ if(!stats.changed||e.hp<=0||player.x<34||player.y>17){arena=false;return}
+ arena=true;e.age+=dt;e.wait-=dt;
+ if(!clearLine(e,player))return;
+ if(e.wind>0){
+  if((e.wind-=dt)>0)return;
+  for(const n of [-.42,-.21,0,.21,.42])shootCup(e,e.aim+n,'case');
+  e.wait=e.hp>24?2.1:1.4;window.sfx.play('launch');
+ }else if(e.wait<=0){
+  e.aim=Math.atan2(player.y-e.y,player.x-e.x);e.wind=.85;
+  stats.reverse=!stats.reverse;tell('CAPTAIN / BELT FLIP');
+ }else move(e,Math.cos(clock*2)*dt*1.7,0,.24);
+}
+function captainHit(n){
+ if(!arena||guru.hp<=0)return;
+ guru.hp=Math.max(0,guru.hp-n*(rage?2:1));scatter(guru.x,guru.y,.8,12,aqua);
+ if(!guru.hp){stats.kos++;arena=false;cups.length=0;finisher(guru);tell('B12 / PRESS E');}
+}
+function airportMap(x,y,size){
+ for(let j=0;j<55;j++)for(let i=0;i<55;i++){
+  const k=belts[j*64+i];if(!k||map[j][i]!=='.')continue;
+  const px=x+(i+.5)*size,py=y+(j+.5)*size,d=beltDirection(k);
+  box(px-1,py-1,2,2,k>4?orange:aqua);
+  box(px+2*beltX[d]-1,py+2*beltY[d]-1,2,2,paper);
+ }
+ for(const a of props){
+  const label=a.luggage===1?'PINK CASE':a.terminal;
+  if(!label||a.used)continue;
+  const left=x+a.x*size-label.length*3,top=y+a.y*size-4;
+  box(left-2,top-1,label.length*6+4,11,ink);type(label,left,top,label===flightTarget()?'#ffe463':aqua);
+ }
+}
+function boardingHUD(){
+ const n=Math.ceil(stats.seconds||0),warn=n<=15&&stats.checked;
+ type(!stats.checked?'DR 021':stats.missed?'MISSED':(stats.changed?'B12 ':'A7 ')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0'),15,12,warn?orange:paper);
+ if(stats.checked)box(14,21,76*stats.seconds/stats.limit,2,warn?orange:aqua);
+ const k=belts[cellOf(player)];
+ if(k){box(12,68,78,13,ink);type(k>4?'CONVEYOR':'BELT / '+'NESW'[beltDirection(k)-1],15,70,aqua)}
+}
+
 function zone(x,y){
+ if(level===13)return terminalZone(x,y);
  if(level===12)return weddingZone(x,y);
  if(level===11)return y<12?'VIP DECK':y>=40?'ENTRY':y>=33&&y<37?'LAZY RIVER':x<15?'PIRATES':x>=34?'AQUARIUM':y<18?'SERVICE':'WAVE POOL';
  if(level===10)return y<11?'TURBINE':x<13?'INTAKE':x>29?'OUTFLOW':y>34?'TEST BAY':'PUMP HALL';
@@ -1453,11 +1639,11 @@ function bossStep(dt){
 }
 function bossMeter(){
  const left=Math.round(w/2)-85,top=h-33;
- const title=level===12?(guru.phase===1?'CHADWICK / THE SPEECH':guru.phase===2?'SMASH BOTH SPEAKERS':guru.wind>0?'INDICATING / DODGE':'CHADWICK / GOLF CART'):level===11?(guru.phase===3&&clock>=guru.open?'SHIELD / RIDE SLIDE':guru.wind>0?'DODGE / SURF':'THE MOIST FATHER / '+guru.phase):level===10?(clock<guru.vent?'VENTING / SHIELDED':guru.wind>0?(guru.pulse?'RING / FIND COVER':'DODGE / HIGH PRESSURE'):'PRESSURE KING / '+guru.phase):level===9?(guru.mark&&Math.hypot(guru.mark.x-player.x,guru.mark.y-player.y)<1.6?'MOVE / STAMP '+guru.mark.time.toFixed(1):guru.locked?'SOAK THE TEAM':guru.wind>0?'DODGE / RED TAPE':'KAREN / HR '+guru.phase):level===7?(guru.locked?'FIREWALL / RED NODES':guru.wind>0?'DODGE / BAN WAVE':'SUPREME MOD / '+guru.phase):guru.locked?(guru.phase===3?'SIDESTEP / SPIN':'ON AIR / DODGE WAVES'):activeTower?'SHIELD / '+(guru.phase===2?'WEST':'EAST')+' SPEAKER':guru.wind>0?'DODGE / '+guru.attack:(level===6?'PODCAST KING / ':'THE ALPHA / PHASE ')+guru.phase;
+ const title=level===13?(guru.wind>0?'BELT FLIP / DODGE':'CAPTAIN / EXCESS BAGGAGE'):level===12?(guru.phase===1?'CHADWICK / THE SPEECH':guru.phase===2?'SMASH BOTH SPEAKERS':guru.wind>0?'INDICATING / DODGE':'CHADWICK / GOLF CART'):level===11?(guru.phase===3&&clock>=guru.open?'SHIELD / RIDE SLIDE':guru.wind>0?'DODGE / SURF':'THE MOIST FATHER / '+guru.phase):level===10?(clock<guru.vent?'VENTING / SHIELDED':guru.wind>0?(guru.pulse?'RING / FIND COVER':'DODGE / HIGH PRESSURE'):'PRESSURE KING / '+guru.phase):level===9?(guru.mark&&Math.hypot(guru.mark.x-player.x,guru.mark.y-player.y)<1.6?'MOVE / STAMP '+guru.mark.time.toFixed(1):guru.locked?'SOAK THE TEAM':guru.wind>0?'DODGE / RED TAPE':'KAREN / HR '+guru.phase):level===7?(guru.locked?'FIREWALL / RED NODES':guru.wind>0?'DODGE / BAN WAVE':'SUPREME MOD / '+guru.phase):guru.locked?(guru.phase===3?'SIDESTEP / SPIN':'ON AIR / DODGE WAVES'):activeTower?'SHIELD / '+(guru.phase===2?'WEST':'EAST')+' SPEAKER':guru.wind>0?'DODGE / '+guru.attack:(level===6?'PODCAST KING / ':'THE ALPHA / PHASE ')+guru.phase;
  panel(left,top,170,25,activeTower?aqua:orange);
  type(title,left+7,top+5,paper);
  box(left+6,top+16,158,4,'#503344');
- box(left+6,top+16,158*(activeTower?activeTower.power/9:guru.hp/(3*phaseHP)),4,activeTower?aqua:'#ff4477');
+ box(left+6,top+16,158*(level===13?guru.hp/48:activeTower?activeTower.power/9:guru.hp/(3*phaseHP)),4,activeTower?aqua:'#ff4477');
  for(const n of [1,2])if(!activeTower)box(left+6+Math.round(n*158/3),top+16,2,4,ink);
 }
 // Each venue uses its own completion condition. Cards still drive legacy gates.
@@ -1474,7 +1660,7 @@ const challenges={
  8:['DISH'],9:['CCTV'],11:['RIDE']
 };
 function layoutChallenge(){
- if(jobs[level])return;
+ if(jobs[level]||level===13)return;
  const pocket={4:[15,22,0,-1],5:[15,33,0,1],6:[14,31,0,-1],7:[20,18,0,-1],
   8:[15,24,-1,0],9:[59,19,1,0],11:[19,28,-1,0],12:[32,41,1,0]}[level];
  stash(...pocket,[56,37,101,109,84,149,0,166,167][level-4]);
@@ -1530,6 +1716,7 @@ function challengeStep(dt){
  }
 }
 function currentHint(){
+ if(level===13)return airportHint();
  if(jobs[level])return jobHint();
  if(level===12)return weddingHint();
  if(level===11)return parkHint();
@@ -1929,6 +2116,7 @@ function findLoot(){
  }
 }
 function earlyGoal(){
+ if(level===13)return;
  for(const p of props){
   if(p.used||Math.hypot(player.x-p.x,player.y-p.y)>.89)continue;
   if(p.id===25 && (level===12?stats.remixed:cards===7)){
@@ -1969,10 +2157,10 @@ function setupLevel(index){
  if(index===2){
    backstage();pickup(11,18,1);pickup(6,8,2);stash(32,13,-1,0,17);
  }else{
-   if(index===12)wedding();else if(index===11)wetWild();else if(index===10)works();else if(index===9)corporate();else if(index===8)villa();else if(index===7)convention();else if(index===6)grind();else if(index===5)gym();else if(index===4)resort();else if(index===3)mall();else if(index)spin();else openDive();
+   if(index===13)airport();else if(index===12)wedding();else if(index===11)wetWild();else if(index===10)works();else if(index===9)corporate();else if(index===8)villa();else if(index===7)convention();else if(index===6)grind();else if(index===5)gym();else if(index===4)resort();else if(index===3)mall();else if(index)spin();else openDive();
    routeText=objectives[index][0];routeTime=4;
  }
- outside=[30,32,Infinity,Infinity,0,Infinity,32,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity][level];
+ outside=[30,32,Infinity,Infinity,0,Infinity,32,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity][level];
  if(level===1)spawns.push([13.5,36.5,1],[25.5,33.5,2]);
  scenery();layoutJob();layoutChallenge();
  dress();buildHeights();
@@ -2230,6 +2418,22 @@ async function prepare(){
   art.people.push(Array.from({length:8},(_,row)=>[0,1,2,3].map(col=>row<4?frameAt(guest18,[[0,112,217,336][col],row*112,[112,217,336,448][col],(row+1)*112]):frameAt(party18,weddingFrames[row-4][col]))));
   art.bottle=bottle18;art.wedding=wedding18.src;
   art.estate=Array.from({length:9},(_,i)=>texture(cut(walls18,i%3*128,(i/3|0)*128,128,128)));
+  const [crew21,cases,terminal,apron]=await Promise.all(['crew21.png','props21.png','terminal21.jpg','walls21.png'].map(load));
+  art.terminal=terminal.src;
+  // Bake the departure signage once so the wall renderer only samples pixels.
+  art.boards21={};
+  for(const [headline,detail] of [['A7','DR 021'],['B12','DR 021'],['BAGS','< WEST'],['GATES','A7   B12'],['SHOP','EAST >'],['DR 021','CHECK IN']]){
+    const g=surface(256,256);
+    g.fillStyle='#18223d';g.fillRect(0,0,256,256);
+    for(let y=0;y<256;y+=8){g.fillStyle='#10162b';g.fillRect(0,y,256,2)}
+    g.fillStyle='#ffba39';g.fillRect(0,42,256,8);g.fillRect(0,192,256,8);
+    g.font='900 76px monospace';g.textAlign='center';g.fillText(headline,128,124,228);
+    g.font='bold 35px monospace';g.fillStyle='#c5faff';g.fillText(detail,128,169,220);
+    art.boards21[headline]=new Uint32Array(g.getImageData(0,0,256,256).data.buffer);
+  }
+  art.people.push([0,1,2,3].map(row=>[0,1,2,3].map(col=>cut(crew21,col*112,row*112,112,112))));
+  for(let i=0;i<16;i++)art.props[191+i]=cut(cases,i%4*112,(i>>2)*112,112,112);
+  art.air=Array.from({length:9},(_,i)=>texture(cut(apron,i%3*128,(i/3|0)*128,128,128)));
   const smash=await load('smash.png'),rows9=[0,105,215,343,448];
   art.smash=rows9.slice(0,4).map((y,j)=>[0,1,2,3].map(i=>cut(smash,112*i,y,112,rows9[j+1]-y)));
 }
@@ -2425,6 +2629,7 @@ function clearLine(a,b){
   return true;
 }
 function soak(e,amount,weapon){
+  if(level===13&&e===guru){captainHit(amount);return}
   if(level===12&&e===guru){chadHit(amount*(rage?2:1));return}
   if(level===11&&e===guru){moistHit(amount*(rage?2:1));return}
   if(level===11&&e.type===2&&e.hp>0&&(e.ring??4)>0&&!rage&&weapon!==3&&weapon!==9){
@@ -2499,20 +2704,22 @@ function reset(){
   if(level===10){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='PRESSURE KING'}
   if(level===9){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='KAREN / HR'}
   stats={r20:true,shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
+  if(level===13){stats.seconds=0;stats.reverse=false}
   if(level===12)Object.assign(stats,{mia:{x:23,y:43.5,type:7,hp:100,age:0,side:1,foam:0,stuck:0,next:0,meter:0,fury:0,snaps:0,throwAt:0},remix:1,pressure:0,vx:0,vy:0,slicks:[]});
   chain=chainUntil=blind=clouds.length=drops.length=0;
   dressCover();
   slot=swap=bannerTime=0;tanks=[12,6,4,2,60,40,72,1,8,1,3,48];
   props.forEach(p=>p.used=false);
   enemies.length=cups.length=balloons.length=bursts.length=0;
-  spawns.forEach(([x,y,type])=>enemies.push({x,y,type,foam:0,rush:0,crash:0,hp:level===12?[7,6,5,5,7,phaseHP*3][type]:level===11?[4,6,6,5,9,phaseHP*3][type]:level>=9?[5,7,8,phaseHP*3][type]:level===8?[10,6,7,5][type]:level===7?[6,7,5,6,4,7,phaseHP*3][type]:type===4?phaseHP*3:type===3?5:[[4,3,7],[5,4,8],[5,4,9],[6,5,10],[5,6,11],[7,5,12],[6,5,7]][level][type],age:0,wind:0,wait:1,stun:0,dead:0}));
+  spawns.forEach(([x,y,type])=>enemies.push({x,y,type,foam:0,rush:0,crash:0,hp:level===13?[6,5,9,48][type]:level===12?[7,6,5,5,7,phaseHP*3][type]:level===11?[4,6,6,5,9,phaseHP*3][type]:level>=9?[5,7,8,phaseHP*3][type]:level===8?[10,6,7,5][type]:level===7?[6,7,5,6,4,7,phaseHP*3][type]:type===4?phaseHP*3:type===3?5:[[4,3,7],[5,4,8],[5,4,9],[6,5,10],[5,6,11],[7,5,12],[6,5,7]][level][type],age:0,wind:0,wait:1,stun:0,dead:0}));
   if(level===4||level===6||level===7||level>=9){
-    guru=level===8?null:enemies.find(e=>e.type===(level>=11?5:level>=9?3:level===7?6:4));
+    guru=level===8?null:enemies.find(e=>e.type===(level===13?3:level>=11?5:level>=9?3:level===7?6:4));
     Object.assign(guru,{phase:1,volley:0});
   }
   enemies.forEach((e,i)=>e.side=i%2?1:-1);startJob();
   zoom=cooldown=refill=hit=hurt=step=flash=0;
   sway=lift=stride=clock=0;sprayDrops.length=0;
+  if(level===13)rollLuggage();
   restart=false;
   hud();
 }
@@ -2538,7 +2745,7 @@ function move(a,dx,dy,r){
   function clear(x,y){
     return stepOK(a,x,y)&&tile(x-r,y-r)==='.' && tile(x+r,y-r)==='.' &&
       tile(x-r,y+r)==='.' && tile(x+r,y+r)==='.' &&
-      !props.some(p=>!p.used&&(p.id<66||p.id>67)&&(p.x-x)**2+(p.y-y)**2<(r+p.r)**2) &&
+      !props.some(p=>!p.used&&!p.luggage&&(p.id<66||p.id>67)&&(p.x-x)**2+(p.y-y)**2<(r+p.r)**2) &&
       !enemies.some(e=>e!==a && e.hp>0 && (e.x-x)**2+(e.y-y)**2<(r+.17)**2);
   }
   if(clear(a.x+dx,a.y))a.x+=dx;
@@ -2608,6 +2815,7 @@ function drawBalloon(b){
     if(x<0||x>=w||depth[x|0]<b.z)return;
     const size=scale*.39;
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(b.age*12)*.28);
+    if(b.kind==='case'){ctx.rotate(b.age*6);ctx.drawImage(art.props[192],-size*.5,-size*.5,size,size);ctx.restore();return}
     if(b.kind==='ban'){
       ctx.rotate(b.age*6);const r=Math.min(24,size*.36);
       ctx.fillStyle='#c22bff';ctx.fillRect(-r,-r,r*2,r*2);
@@ -2889,6 +3097,7 @@ function update(dt){
     reception(dt);
   }
   pumpMotion(dt,f||side);
+  if(level===13)airportStep(dt);
   zoom+=(Number(focus)-zoom)*Math.min(1,dt*15);
   grin-=dt;routeTime-=dt;bannerTime-=dt;swap=Math.max(0,swap-dt);cooldown-=dt;flash-=dt;hit-=dt;hurt-=dt;
   if(refill>0 && (refill-=dt)<=0){player.ammo=spec().size;refill=0}
@@ -2911,7 +3120,7 @@ function update(dt){
         e.balance=clock+3;e.stun=.9;e.crash=.9;shove(e);scatter(e.x,e.y,.12,8,aqua);
       }
     }
-    if(e===guru){if(level===12)chad(dt);else if(level===11)moist(dt);else if(level===10)tankBoss(dt);else if(level===9)humanResources(dt);else if(level===7)admin(dt);else if(level===6)broadcast(dt);else bossStep(dt);continue}
+    if(e===guru){if(level===13)captain(dt);else if(level===12)chad(dt);else if(level===11)moist(dt);else if(level===10)tankBoss(dt);else if(level===9)humanResources(dt);else if(level===7)admin(dt);else if(level===6)broadcast(dt);else bossStep(dt);continue}
     gymFloor(e,dt);e.foam-=dt;
     e.stun-=dt;e.wait-=dt;
     const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy)||.001;
@@ -2945,6 +3154,7 @@ function update(dt){
     const ranged=level>0&&e.type===1;
     const reach=ranged?3.7:heavy?1.06:dash?1.47:.82;
     if(e.foam>0){e.wind=0;move(e,-dx/d*dt*.21,-dy/d*dt*.21,.17);continue}
+    if(level===13){terminalAI(e,dt,dx,dy,d);continue}
     if(level===12){weddingAI(e,dt,dx,dy,d);continue}
     if(level===11){parkAI(e,dt,dx,dy,d);continue}
     if(level===10){pressureAI(e,dt,dx,dy,d);continue}
@@ -3174,6 +3384,15 @@ function dress(){
   const fallback=level===1?[a.tiles,a.grid,a.tubes,a.wash,2]:[a.slab,a.roof,a.tubes,a.bay,3];
   for(let y=0;y<map.length;y++)for(let x=0;x<map[y].length;x++){
     const i=y*64+x;
+    if(level===13){
+      const b=a.air,k=belts[i],claim=x<19&&y>24&&y<40;
+      floors[i]=k?b[k>4?2:1]:claim?a.slab:y<8?a.carpet:b[0];
+      ceilings[i]=(x+y)%3?b[8]:a.tubes;
+      const accent=(x+y)%5;
+      walls[i]=claim?b[7]:x>35&&y>=26&&y<40?b[6]:y<=16?b[accent?3:4]:
+        accent===0?b[5]:accent===1?b[4]:y>=38?a.tower[3]:b[3];
+      continue;
+    }
     if(level===12){
       const b=a.estate,z=weddingZone(x,y),dance=z==='BALLROOM'||z==='MARQUEE';
       floors[i]=z==='MAZE'?b[2]:dance&&x>17&&x<31?b[1]:z==='KITCHEN'?b[7]:Math.abs(x-24)<=1||z==='SUITE'?b[0]:a.marble;
@@ -3364,6 +3583,14 @@ function buildHeights(){
   deck(13,2,35,6,1.06);
   deck(17,38,31,46,-.22);
  }
+ if(level===13){
+  deck(0,0,54,16,1.2);climb(7,11,17,5,1.2);climb(22,32,17,6,1.2,true);climb(44,47,17,5,1.2);
+  deck(3,25,18,38,-.22);
+  for(let y=0;y<55;y++)for(let x=0;x<55;x++){
+   const c=y*64+x;roofZ[c]=y<=16?4.6:y>=40?3.75:x<19?2.25:3;
+   if(belts[c])floors[c]=art.air[belts[c]>4?2:1];
+  }
+ }
  for(let i=0;i<4096;i++)roofZ[i]=Math.max(roofZ[i],baseZ[i]+1.6);
 }
 function zAt(x,y){
@@ -3406,6 +3633,9 @@ function sectorView(){
     const tex=band?floors[c]:ceilings[c],water=band&&(level===10&&waterCell(ix,iy)||level===4&&tex===art.tropic[1]||
       level===11&&tex===art.park[0]||level===8&&tex===art.decor[1]);
     const belt=band&&level===5&&tex===art.gymTiles[2],spot=band&&dancing&&litTile(ix,iy);
+    const beltCode=band&&level===13?belts[c]:0;
+    const direction=beltCode?beltDirection(beltCode):0;
+    const scroll=direction?Math.floor(clock*256*(beltCode>4?2:2.35)):0;
     const disco=band&&level===12&&tex===art.estate[1]&&((ix+iy+(clock/.46875|0))&1);
     const num=(eye-(band?baseZ[c]+grade*(player.y-iy):roof))*focal;
     const offset=band?grade*dy*focal:0;
@@ -3416,8 +3646,12 @@ function sectorView(){
      screenZ[i]=sky?1e5:t;
      if(sky){pixels[i]=panorama[clamp((panorama===art.sea?335:383)-Math.floor((horizon-j)*245/focal),0,383)*1536+az];continue}
      const u=((player.x+t*dx)*256)&255,v=((player.y+t*dy)*256)&255;
-     const k=Math.max(85,Math.floor(252/(1+.085*t)));
-     if(water)pixels[i]=shade(tex[((u+(level===11&&iy>=33?surge:clock*20))&255)+(((v+clock*49)&255)<<8)],k);
+     const k=Math.max(level===13?110:85,Math.floor(252/(1+.085*t)));
+     if(direction){
+      const bx=direction===1?u:direction===2?v:direction===3?255-u:255-v;
+      const by=direction===1?v:direction===2?255-u:direction===3?255-v:u;
+      pixels[i]=shade(tex[bx+(((by+scroll)&255)<<8)],k);
+     }else if(water)pixels[i]=shade(tex[((u+(level===11&&iy>=33?surge:clock*20))&255)+(((v+clock*49)&255)<<8)],k);
      else if(belt)pixels[i]=iy===9&&clock%5<1.65?0xffeddddd:shade(tex[u+(((v-(iy===9?0:clock*422))&255)<<8)],k);
      else if(spot)pixels[i]=((u|v)&240)===240?0xffeeffff:0xffac27ff;
      else if(disco)pixels[i]=shade(tex[u+(v<<8)],k*.68|0);
@@ -3433,12 +3667,14 @@ function sectorView(){
    if(!solid&&lintel===top&&lip===bottom)continue;
    const key='BRG'.indexOf(m),placard=level===2?backSigns[iy*37+ix]:undefined;
    const tex=solid?(m==='X'?art.shutter:m==='S'?art.secret:art.doors[key]||signs[iy*map[0].length+ix]||art.directions[placard]||walls[c]):level===10?art.plant[5]:art.wood;
-   const u=side?wy:wx,col=((side?dx>0:dy<0?1:-1)*u*256)&255;
-   const k=Math.max(78,Math.min(256,Math.floor((side?226:255)/(1+.075*d)+Math.max(0,flash)*300)));
+   const u=side?wy:wx;
+   const wide=level===13&&solid&&tex===art.air[3];
+   const col=((side?dx>0:dy<0?1:-1)*u*(wide?64:256))&255;
+   const k=Math.max(wide?246:level===13?153:78,Math.min(256,Math.floor((side?226:255)/(1+.075*d)+Math.max(0,flash)*300)));
    for(let j=top,i=j*w+x;j<bottom;j++,i+=w){
     if(j>=lintel&&j<lip)continue;
     const height=eye+(horizon-j)*d/focal;
-    const v=solid?Math.floor((1-(height-floor)/Math.min(roof-floor,2.25))*256)&255:Math.floor((z-height)*256)&255;
+    const v=solid?Math.floor((1-(height-floor)/(level===13&&roof-floor>2.4?roof-floor:Math.min(roof-floor,2.25)))*256)&255:Math.floor((z-height)*256)&255;
     if(solid&&roof===40&&height>floor+1.45){
      if(az<0)az=Math.floor((Math.atan2(dy,dx)/(2*Math.PI)+1)*1536)%1536;
      pixels[i]=panorama[clamp((panorama===art.sea?335:383)-Math.floor((horizon-j)*245/focal),0,383)*1536+az];screenZ[i]=1e5;continue;
@@ -3503,7 +3739,7 @@ function sprite(a){
   }else{
     const pose=level===6&&a===guru&&a.hp>0?(a.rush>0?2:a.wind>0?1:0):a.hp<=0 || (a.stun>0&&a.crash<=0)?3:a.wind>0||a.rush>0?2:(a.age*5|0)%2;
     img=a.drone?art.props[134]:a.node?art.props[129]:art.people[level][a===guru&&level===12&&a.phase===3?6:a.type][a===stats.mia?(clock<a.fury?3:clock<a.throwAt?2:(a.age*6|0)%2):pose];sw=img.width;
-    dh=scale*(level===12?[1.18,1.12,1.08,1.1,1.15,a.phase===3?1.75:1.32,1.3,1.09][a.type]:level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type])*(1+.013*Math.sin(a.age*14));
+    dh=scale*(level===13?[1.12,1.09,1.24,1.48][a.type]:level===12?[1.18,1.12,1.08,1.1,1.15,a.phase===3?1.75:1.32,1.3,1.09][a.type]:level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type])*(1+.013*Math.sin(a.age*14));
   }
   const dw=dh*sw/img.height,left=cx-dw/2;
   const end=Math.min(w,Math.ceil(left+dw));
@@ -3564,6 +3800,11 @@ function sprite(a){
     if(a.hp>0&&!frozen(a)&&level===8){
       const tag=clock<a.ward?'COVERED':clock<a.guardUntil?'GUARD':a.type===1&&a.wind>0&&!a.called?'LIVE':a.drone?'AD':'';
       if(tag)type(tag,Math.round(cx-tag.length*3),Math.round(foot-dh-12),'#ff94e3');
+    }
+    if(level===13&&d<10&&(a.terminal||a.luggage===1||a.wind>0&&a.type===1)){
+      const tag=a.terminal||(a.luggage?'PINK CASE':'LOOK AWAY');
+      const px=Math.round(cx-tag.length*3),py=Math.max(4,Math.round(foot-dh)-13);
+      box(px-2,py-2,tag.length*6+4,12,ink);type(tag,px,py,a.luggage?'#ff67ac':'#ffe566');
     }
     if(level===9&&d<8&&(a.lift||a.durability&&(a.shred||a.security)||a.team&&a.hp>0)){
       const tag=a.lift?'LIFT':a.shred?'SHRED':a.security?'ALARM':'TEAM';
@@ -3647,6 +3888,7 @@ const alphabet={
   Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],
   U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],
   Z:[31,1,2,4,8,16,31],J:[7,2,2,2,2,18,12],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],
+  ':':[0,4,4,0,4,4,0],'-':[0,0,0,31,0,0,0],
   '+':[0,4,4,31,4,4,0],'~':[4,4,14,14,31,31,14]
 };
 const ink='#100f22',paper='#fff4d2',orange='#ff963c',aqua='#60f5ff';
@@ -3753,6 +3995,7 @@ function floorPlan(){
       box(px-2,py-2,label.length*6+4,12,ink);type(label,px,py,'#ffdf56');
     }
   }
+  if(level===13)airportMap(x,y,size);
   if(level===12){
     const [tx,ty,label]=!stats.cutFeed?[4,16,'LIVE']:!stats.remixed?[24,19,'DJ']:!arena?[40,12,'STAGE']:[24,2,'EXIT'];
     const left=x+tx*size-label.length*3,top=y+ty*size;
@@ -3800,14 +4043,15 @@ function overlay(){
   meter(9,false);meter(w-95,true);
   type('TAB / MAP',15,42,aqua);
   panel(9,8,88,17,orange);
-  if(jobs[level]){
+  if(level===13)boardingHUD();
+  else if(jobs[level]){
     type(jobs[level],14,13,paper);
     if(level===1&&stats.wash>0)box(13,21,80*stats.wash/10,2,aqua);
   }else if(level===12){
     type(arena?'SHOWTIME':stats.remixed?'OFF AIR':stats.onAir?'MIA ON AIR':stats.cutFeed?'DJ BOOTH':'LIVE FEED',15,13,paper);
     if(stats.onAir&&!stats.remixed)box(14,21,78*stats.hold/9,2,aqua);
   }else type(challenges[level][0],15,13,paper);
-  if(!jobs[level]&&level!==12)for(let i=0;i<3;i++){
+  if(!jobs[level]&&level<12)for(let i=0;i<3;i++){
     box(47+15*i,11,12,11,cards&(1<<i)?passColors[i]:'#343143');
     type('123'[i],51+15*i,13,cards&(1<<i)?ink:passColors[i]);
   }
@@ -4160,7 +4404,8 @@ const chapterText=[
  ['EPISODE TWO / 21:30','Mia traced the stream to head office. HR needs a signed complaint. Roxy brought a pump. Spray every camera on each floor to release the lift. Smash both shredders in Records. E up, X down.'],
  ['EPISODE TWO / 22:12','HR has cut off the water. Mia found the emergency override. Pick up the Big Fucking Geyser, aim through the glass and fire. Close the west and east valves with E. Each sends water into the other wing. Climb the central ramp to vent the turbine gate.'],
  ['EPISODE THREE / 09:00','Mia bought two tickets. Roxy brought a ticking duck. Press B to equip it and right-click to detonate. Ride the slides with E. Ride the south and northwest slides and smash the east aquarium glass.'],
- ['EPISODE THREE / 16:00','Mia’s sister is getting married. Chadwick has the mic. Grab the champagne, hold Q to shake, then fire. Right-click to bounce a cork. Shoot the LIVE rig in the rose maze. Press E at the DJ booth and cover Mia on the dance floor. Follow the pink squares for a 2.5x boost.']
+ ['EPISODE THREE / 16:00','Mia’s sister is getting married. Chadwick has the mic. Grab the champagne, hold Q to shake, then fire. Right-click to bounce a cork. Shoot the LIVE rig in the rose maze. Press E at the DJ booth and cover Mia on the dance floor. Follow the pink squares for a 2.5x boost.'],
+ ['EPISODE THREE / 18:45','Mia booked a surprise trip. Press E to check in, grab the pink case off the west carousel and scan at A7. Ride the arrows or reverse them at the skybridge switch. Missed boarding? Rebook southeast. Tab marks your target.']
 ];
 function readSlot(index){
  try{
@@ -4188,9 +4433,9 @@ function restoreRun(r){
  patience=r.patience;rage=r.rage||0;meltdowns=r.meltdowns;chain=r.chain;chainUntil=r.chainUntil;
  boosted=r.boosted;cacheOpen=r.cacheOpen;secrets=r.secrets;arena=r.arena;
  cover.splice(0,cover.length,...props.filter(p=>p.durability!==undefined));
- guru=level===8?null:enemies.find(e=>e.type===(level>=11?5:level>=9?3:level===7?6:4));activeTower=props.find(p=>p.tower&&p.x===r.phase);
+ guru=level===8?null:enemies.find(e=>e.type===(level===13?3:level>=11?5:level>=9?3:level===7?6:4));activeTower=props.find(p=>p.tower&&p.x===r.phase);
  refreshCover();routeTime=0;
- if(arena&&guru.hp>0)window.sfx.track(level===12?'wedding':level>=9?'review':level>=6?'studio':'apex');
+ if(arena&&guru.hp>0)window.sfx.track(level===13?'airport':level===12?'wedding':level>=9?'review':level>=6?'studio':'apex');
  if(rage)window.sfx.resumeFury();
  tell('CHECKPOINT RESTORED');hud();
 }
@@ -4212,8 +4457,8 @@ function story(index){
  intro=true;
  $('chapter').hidden=false;$('menu').hidden=true;
  $('chapter').firstElementChild.classList.toggle('expo',index>=7);
- $('comic').style.backgroundImage='url('+(index===12?art.wedding:index===11?art.summer:index===10?art.works:index===9?art.karen:index===8?art.mia:index===7?art.episode:index===6?art.coffee:art.chapters)+')';
- $('comic').style.backgroundSize=index>=6?'200% 200%':'200% 300%';
+ $('comic').style.backgroundImage='url('+(index===13?art.terminal:index===12?art.wedding:index===11?art.summer:index===10?art.works:index===9?art.karen:index===8?art.mia:index===7?art.episode:index===6?art.coffee:art.chapters)+')';
+ $('comic').style.backgroundSize=index===13?'cover':index>=6?'200% 200%':'200% 300%';
  $('comic').style.aspectRatio=index>=6?'1':'1.5';
  $('comic').style.backgroundPosition=index>=6?'0% 0%':(index%2*100)+'% '+(Math.floor(index/2)*50)+'%';
  $('time').textContent=chapterText[index][0];
@@ -4242,14 +4487,22 @@ function stop(title='PAUSED',end=false){
   $('brief').textContent=end?(title==='WIPED OUT'?'Take another run. Your starting gear is restored.':'Finally. A cappuccino. Almost five seconds of peace.'):'Health '+player.hp+'   /   '+spec().name+'   /   '+player.ammo+' left';
   scorecard(end,end&&title!=='WIPED OUT');
   $('choice').hidden=!end;
-  if(end)advance=title==='WIPED OUT'?level:title==='JUST DRENCHED'?-1:level+1;
+  if(end)advance=title==='WIPED OUT'?level:title==='CLEARED FOR TAKEOFF'?-1:level+1;
   if(title==='NO REP'){
     $('venue').value='6';$('brief').textContent='Leg day survived. Try The Daily Grind across the street.';
   }
   if(title==='CAFFEINATED'){
     $('venue').value='7';$('brief').textContent='Episode Two / Mia needs a lift from WeebCon.';credits();
   }
+  $('sip').style.backgroundSize=level===13?'cover':'';
+  if(title==='CLEARED FOR TAKEOFF'){
+    $('brief').textContent='Gate B12 / '+Math.ceil(stats.seconds)+' seconds left / '+(stats.delays||0)+' missed departures';
+    $('menu').hidden=true;$('ending').hidden=false;
+    $('sip').style.backgroundImage='url('+art.terminal+')';
+    $('credits').textContent='DR 021 / BOARDING COMPLETE';window.sfx.ending(331);
+  }
   if(title==='JUST DRENCHED'){
+    $('venue').value='13';
     $('brief').textContent='The happy couple escaped. The best man is still buffering.';
     $('menu').hidden=true;$('ending').hidden=false;
     $('sip').style.backgroundImage='url('+art.wedding+')';$('sip').style.backgroundPosition='100% 100%';
@@ -4323,11 +4576,11 @@ function stop(title='PAUSED',end=false){
     }catch{$('saveNote').textContent='Saving unavailable'}
     slotMenu();
   }
-  $('startBtn').textContent=end?(['BAR CLEARED','CLEAN GETAWAY','ENCORE','SOLD OUT','HIGH TIDE','NO REP','CAFFEINATED','MIA RESCUED','OFFLINE','RESIGNED','HIGH PRESSURE','ALL DRY'].includes(title)?'NEXT LEVEL':'PLAY AGAIN'):'RESUME';
+  $('startBtn').textContent=end?(['BAR CLEARED','CLEAN GETAWAY','ENCORE','SOLD OUT','HIGH TIDE','NO REP','CAFFEINATED','MIA RESCUED','OFFLINE','RESIGNED','HIGH PRESSURE','ALL DRY','JUST DRENCHED'].includes(title)?'NEXT LEVEL':'PLAY AGAIN'):'RESUME';
 }
 $('venue').onchange=()=>{
   slotMenu();$('saveNote').textContent='';advance=-1;$('report').hidden=true;
-  $('brief').textContent=$('venue').value==='12'?'Wedding / C champagne • Hold Q to shake • Right-click cork':$('venue').value==='11'?'Wet and Wild / B duck, right-click to pop, E slide':$('venue').value==='10'?'Water Works / Grab the BFG straight ahead.':$('venue').value==='9'?'Corporate Culture / Lift E up, X down':$('venue').value==='8'?'Unsubscribed. Smash the three dishes in any order.':$('venue').value==='7'?'Notice Me, Senpai! Find Mia on the cosplay stage.':$('venue').value==='6'?'Grounds for Divorce. Find the hydrant in the west roastery.':$('venue').value==='5'?'Grab the Super Soaker. Sprint through the west marker with Shift.':$('venue').value==='4'?'Head west to the tiki bar. Find the washer in pool maintenance.':$('venue').value==='3'?'Trip either alarm with E, then climb to Toys.':$('venue').value==='2'?'Restore power northeast. E operates the sound desk.':$('venue').value==='1'?'Start the northwest washer with E.':'Soak the stage crew. Tab marks your targets.';
+  $('brief').textContent=$('venue').value==='13'?'Final Call / E check in • Tab flight map':$('venue').value==='12'?'Wedding / C champagne • Hold Q to shake • Right-click cork':$('venue').value==='11'?'Wet and Wild / B duck, right-click to pop, E slide':$('venue').value==='10'?'Water Works / Grab the BFG straight ahead.':$('venue').value==='9'?'Corporate Culture / Lift E up, X down':$('venue').value==='8'?'Unsubscribed. Smash the three dishes in any order.':$('venue').value==='7'?'Notice Me, Senpai! Find Mia on the cosplay stage.':$('venue').value==='6'?'Grounds for Divorce. Find the hydrant in the west roastery.':$('venue').value==='5'?'Grab the Super Soaker. Sprint through the west marker with Shift.':$('venue').value==='4'?'Head west to the tiki bar. Find the washer in pool maintenance.':$('venue').value==='3'?'Trip either alarm with E, then climb to Toys.':$('venue').value==='2'?'Restore power northeast. E operates the sound desk.':$('venue').value==='1'?'Start the northwest washer with E.':'Soak the stage crew. Tab marks your targets.';
   $('startBtn').textContent='START LEVEL';
 };
 $('startBtn').onclick=event=>{
@@ -4396,6 +4649,7 @@ document.addEventListener('keydown',e=>{
   if(key==='tab')e.preventDefault();
   if(key==='e'&&!e.repeat&&level===11&&nearSlide()){keys.delete(key);startSlide(nearSlide());return}
   if(key==='e'&&jobs[level]&&nearbyStation()){keys.delete(key);if(!e.repeat)stationUse();return}
+  if(key==='e'&&level===13){keys.delete(key);if(!e.repeat)airportUse();return}
   if(key==='e'&&level===12){keys.delete(key);if(!e.repeat)takeDeck();return}
   if(key==='e'&&!e.repeat)arcade();
   if(key==='escape')stop();

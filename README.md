@@ -1,8 +1,25 @@
-# Drenched · R20 After Hours
+# Drenched · R21 Final Call
 
-R20 opens at Splash Damage on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R21 opens at Airport on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
 
-## Eight new challenges
+## Airport · Final Call
+
+Venue 14 follows the wedding. Use **E** at the blue check-in kiosk. Your flight clock starts there. **Tab** highlights your current objective in yellow. The clock runs while you read the map. Press **Esc** to pause and save.
+
+1. Go west to baggage claim. Intercept the pink suitcase with E. The carousel moves the cases, Roxy and enemies. Follow the pink case on the map if you lose sight of it.
+2. Security opens across three routes. Take the west stairs, ride the centre incline or cut through duty free. Blue arrows show actual travel direction. Press E at the skybridge switch to reverse the travelators.
+3. Scan at A7 in the northwest. When the flight moves to B12, take the upper eastbound belt. The captain flips the belts before throwing a fan of suitcases. Dodge the spread, soak him and press E at the northeast gate.
+4. A missed departure locks boarding. Rebook at the southeast machine near check-in. You keep your luggage, cleared security and combat progress. Three cracked panels hide extra weapons.
+
+| Difficulty | Check-in to A7 | Gate change to B12 | Rebook with luggage |
+| --- | ---: | ---: | ---: |
+| Just Browsing | 175 s | 60 s | 100 s |
+| Bad Day | 125 s | 43 s | 75 s |
+| Absolutely Fucking Not | 90 s | 32 s | 60 s |
+
+The neck-pillow sprinter charges in a straight line. Bait him into luggage carts. Turn away when a vlogger winds up his flash. Baggage handlers aim at your last position, so strafe after they wind up. F3 toggles the FPS counter.
+
+## R20 challenges
 
 Each of these maps has three secrets. Shoot the cracked panels to open hidden rooms. At WeebCon one secret requires winning Star Panic instead. The scorecard counts the secrets for the current venue.
 
@@ -27,8 +44,8 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R20.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R21.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
-All thirteen venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
+All fourteen venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
 The browser suite runs combat encounters, saves, boss transitions and objective logic. The R20 route check walks the grid using height constraints with destructible obstructions treated as removable. It checks all eight new secret doors with live shots and pickups. These scripted checks do not model a complete human playthrough.
