@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={exUse,dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -868,6 +868,62 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             page.wait_for_function("document.querySelector('#lastLine').textContent.includes('dog')")
             page.click("#closeEnd")
             print("MATCH HQ pairing, clone recycling, vats, checkpoint, Cupid and deletion passed")
+            assert page.input_value("#venue")=="21"
+            page.click("#startBtn")
+            page.click("#enter")
+            page.wait_for_function("document.querySelector('#caption').textContent.includes('epoxy')")
+            page.evaluate("""()=>{
+              const {player:p,update,render,exUse,keys,saveRun,restoreRun,reset,stepOK,forks,fire,soak}=test;
+              const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+              function at(x,y,dir=-Math.PI/2){Object.assign(p,{x:x+.5,y:y+.5,hp:100,dir});update(.02);render()}
+              function use(x,y){at(x,y+1);exUse();render()}
+              function resume(){
+                saveRun();const snap=JSON.parse(localStorage.getItem('drenched.r12.21'));
+                reset();restoreRun(snap);render();
+              }
+              function path(x,y){
+                const q=[[p.x|0,p.y|0]],seen=new Set();
+                for(let i=0;i<q.length;i++){
+                  const [u,w]=q[i],id=w*64+u;
+                  if(seen.has(id)||test.map[w]?.[u]!=='.')continue;
+                  seen.add(id);
+                  if(Math.hypot(x-u,y-w)<=1)return true;
+                  if(test.props.some(a=>!a.used&&a.r>.1&&(a.x|0)===u&&(a.y|0)===w))continue;
+                  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+                    if(stepOK({x:u+.5,y:w+.5},u+.5+dx,w+.5+dy))q.push([u+dx,w+dy]);
+                  }
+                }
+                return false;
+              }
+              for(const e of test.enemies)check(test.map[e.y|0][e.x|0]==='.'&&!test.props.some(a=>!a.used&&!a.parcel&&a.x===e.x&&a.y===e.y),'bad spawn '+e.x+' '+e.y);
+
+
+              check(!path(30,4)&&path(5,32)&&path(50,22),'three branches');
+              keys.add('tab');render();keys.clear();
+              const e=test.enemies;
+              at(32,53);
+              soak(e[0],90,4);check(e[0].hp===42,'amp shield');
+              for(const x of [18,42]){
+                at(x,50);for(let j=0;j<9;j++)update(.05);fire();render();
+              }
+              check(test.stats.broken===2,'amps');
+              soak(e[0],90,4);resume();check(!e[0].hp,'saved');
+              at(46,29);soak(e[2],99,4);check(e[2].hp===40,'fakes');
+              use(50,22);check(!e[2].hidden,'proof');soak(e[2],99,4);
+              at(14,30);soak(e[1],90,4);check(e[1].hp===48,'laundry');
+              use(5,32);check(e[1].open>0,'spin');soak(e[1],99,4);
+              resume();check(test.stats.order.join()==='0,2,1'&&path(30,4),'order and ramp');
+              use(23,12);use(37,12);check(test.stats.muted===2,'mute');
+              at(30,14);const g=test.guru;g.wait=0;
+              for(let j=0;j<25;j++)update(.05);
+              render();check(test.cups.some(c=>c.kind==='vinylEx'),'replay');
+              for(const hp of [80,40,0]){soak(g,999,4);update(.05);render();check(g.hp===hp,'phase '+hp)}
+              use(30,4);
+            }""")
+            assert page.inner_text("#heading")=="GOOD BOY"
+            page.wait_for_function("document.querySelector('#lastLine').textContent.includes('Biscuit')")
+            page.click("#closeEnd")
+            print("EX FACTOR routes, shields, order, phones, phases and Biscuit passed")
             page.select_option("#venue","17")
         assert page.input_value("#venue")==str(venue)
         page.click("#startBtn")

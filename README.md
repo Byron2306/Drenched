@@ -1,6 +1,17 @@
-# Drenched · R26 Terms and Conditions
+# Drenched · R27 The Ex Factor
 
-R26 opens at Match HQ on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R27 opens in the rehearsal studio on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## Venue 20 · The Ex Factor
+
+Julian has Biscuit. You can clear the first three rooms in any order. Each win saves your progress and determines the order Julian borrows their attacks in the penthouse.
+
+- **South studio** — Spray both amps to cut Ash's feedback shield. Grab the hose to your right if you arrived without one.
+- **West flat** — Laundry slows you down. Press E at the washer to start an eight-second spin cycle and soak Dean.
+- **East darkroom** — Marcus hides behind doubles. Use either camera with E to expose him for seven seconds. Repeat as needed.
+- **Penthouse** — Climb the north ramp after the three fights. Mute the two red phones with E to narrow Julian's volleys. Step clear of the red target before it goes off. After the fight, press E beside Biscuit.
+
+Three secret stashes, a new instrumental metal loop and fourteen exchanges. Ash and Marcus speak. Dean and Julian send texts. Roxy answers all four aloud. The previous Match HQ completion unlocks Continue Campaign in the same browser storage.
 
 ## Venue 19 · Terms and Conditions
 
@@ -23,7 +34,7 @@ The level adds 20 voiced lines and a 48-second instrumental metal loop. The game
 
 ## Main campaign and finale previews
 
-Match HQ ends the current campaign. R27–29 are planned in order as The Ex Factor, Influencer Island and The Manosphere. The two finale previews have separate checkpoints.
+The Ex Factor ends the current campaign. Influencer Island and The Manosphere are planned next. The two finale previews have separate checkpoints.
 
 - **17 · Off the Rails** — Take the baggage ladder. Use E at a switch to cut power to one roof lane. The striped floor is live. Hold Z through tunnels and take the north hatch. Vent the boiler on the west side within 12 seconds to avoid a burst and an ambush. Dodge tickets and pull the brake.
 - **R30 preview · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal.
@@ -93,7 +104,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R26.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R27.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All twenty venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
