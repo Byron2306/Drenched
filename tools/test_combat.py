@@ -839,6 +839,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
               for(const e of test.enemies)check(test.map[e.y|0][e.x|0]==='.'&&!test.props.some(a=>!a.used&&!a.parcel&&a.x===e.x&&a.y===e.y),'bad spawn '+e.x+' '+e.y);
 
               keys.add('tab');render();keys.clear();
+              check(test.enemies.length===19,'opening roster');
+              check(test.props.every(a=>test.map[a.y|0][a.x|0]==='.'),'scenery embedded in wall');
+              check(new Set(test.props.map(a=>a.y*64+a.x)).size===test.props.length,'overlapping scenery');
               check(!path(28,13)&&path(11,28)&&path(45,28),'lab locked');
               use(11,44);
               const right=k=>test.props.find(a=>a.side===1&&a.profile===k).y|0;
@@ -900,6 +903,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
 
               check(!path(30,4)&&path(5,32)&&path(50,22),'three branches');
               keys.add('tab');render();keys.clear();
+              check(test.enemies.length===15,'opening roster');
+              check(test.props.every(a=>test.map[a.y|0][a.x|0]==='.'),'scenery embedded in wall');
+              check(new Set(test.props.map(a=>a.y*64+a.x)).size===test.props.length,'overlapping scenery');
               const e=test.enemies;
               at(32,53);
               soak(e[0],90,4);check(e[0].hp===42,'amp shield');
@@ -956,6 +962,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
 
 
               const E=test.enemies;
+              check(test.enemies.length===20,'opening roster');
+              check(test.props.every(a=>test.map[a.y|0][a.x|0]==='.'),'scenery embedded in wall');
+              check(new Set(test.props.map(a=>a.y*64+a.x)).size===test.props.length,'overlapping scenery');
               check(test.inventory&4096,'R27 hose carry');
               function poll(x,y,side){
                 use(x,y);check(test.stats.cast,'vote');
@@ -966,6 +975,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
               keys.add('tab');render();keys.clear();
               check(path(10,50)&&path(46,50)&&!path(28,37),'beach gates');
               poll(30,55,1);soak(E[0],100,4);check(E[0].hp===28,'immunity');
+              const crew=E.find(a=>a.extra);
+              soak(crew,50,4);check(crew.hp<=0&&E[0].hp===28&&test.stats.round===0,'crew immunity leak');
               use(46,50);check(!test.stats.progress,'order');
               use(10,50);test.stats.left=.01;update(.05);check(test.stats.retakes===1&&!test.stats.progress,'retake');
               test.stats.event=0;update(.05);check(test.stats.target,'bomb');

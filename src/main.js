@@ -152,6 +152,127 @@ function conAI(e,dt){
  }
 }
 
+// Use solid scenery for sight lines and leave the marked trial lanes clear.
+function furnish(id,h,points,r=.32){
+ for(const [x,y] of points)prop(id,x,y,h,r);
+}
+function backlot(){
+ // Shoreline, lifeguard stations, outdoor broadcast pits.
+ for(const x of [13,39]){
+  room(x,47,x+2,48,'3');room(x+2,48,x+2,49,'3');
+  room(x+1,33,x+2,34,'3');
+ }
+ room(22,38,23,40,'3');room(33,31,34,33,'3');
+ room(12,21,14,22,'3');room(36,23,38,24,'3');
+ room(23,6,24,7,'3');room(32,6,33,7,'3');
+ furnish(395,3.8,[[22,52],[34,52],[8,50],[47,52],[13,45],[43,45],[11,24],[42,25],[31,18]]);
+ furnish(396,1.04,[[20,55],[35,54],[22,51],[33,51],[16,49],[38,49],[25,38],[32,38],[28,31],[24,18],[32,19],[13,25],[41,22]]);
+ furnish(397,2.25,[[16,55],[40,55],[9,46],[46,46],[17,23],[34,23]],.49);
+ furnish(398,2.05,[[23,45],[33,45],[18,31],[37,31],[9,33],[46,34]],.46);
+ furnish(399,1.05,[[16,19],[32,26],[44,21],[22,24]]);
+ furnish(400,3.25,[[18,46],[37,47],[40,18]]);
+ furnish(401,1.08,[[22,54],[35,51],[18,37],[32,35],[42,36],[16,9],[35,10]]);
+ furnish(402,1.67,[[24,53],[32,49],[13,38],[42,34],[22,21],[30,10],[38,9]]);
+ furnish(403,3.9,[[16,4],[40,4],[22,9],[35,9],[24,44],[32,44],[19,27],[35,27]]);
+ furnish(404,2.5,[[19,5],[37,5],[24,10],[32,10],[23,31],[31,31]]);
+ furnish(405,1.66,[[24,56],[37,52],[14,52],[42,51],[23,25],[32,18]]);
+ furnish(406,.81,[[31,54],[22,48],[30,35],[39,37],[19,9],[33,5],[26,5]]);
+ for(const y of [46,52])furnish(407,1.55,[[12,y],[44,y]]);
+ for(const x of [15,18,21,35,38,41])furnish(407,1.55,[[x,11]]);
+ for(const x of [9,17,37,43])furnish(407,1.55,[[x,36]]);
+ furnish(407,1.55,[[19,19],[23,17],[31,17],[38,19]]);
+ // Recess the monitors into the villa's wings.
+ for(const x of [10,38]){
+  room(x,39,x+2,39,'3');
+  furnish(411,2.35,[[x,40],[x+4,32]]);
+  furnish(412,1.25,[[x+2,38],[x+3,40]]);
+ }
+}
+function memoryRooms(){
+ // Studio doglegs, a cramped kitchenette, divided portrait galleries.
+ room(23,53,25,53,'3');room(36,46,38,46,'3');
+ room(5,35,7,35,'3');room(14,24,15,26,'3');
+ room(47,31,49,31,'3');room(52,25,54,25,'3');
+ room(24,26,26,26,'3');room(34,33,36,33,'3');
+ furnish(419,1.5,[[32,45],[27,43]]);
+ furnish(420,1.2,[[24,52],[33,52],[39,50],[22,46],[32,48],[19,56],[25,32]]);
+ furnish(421,1.7,[[20,52],[40,48],[17,21]]);
+ furnish(422,1.16,[[27,50],[37,54],[6,28],[14,36],[11,21],[34,28]]);
+ furnish(423,2.25,[[4,22],[4,26],[12,20],[9,36],[17,32],[24,30],[36,25]]);
+ furnish(424,1.59,[[8,23],[13,26],[11,33],[17,35],[5,38]]);
+ furnish(354,.58,[[7,30],[12,38],[16,25],[9,25]]);
+ for(const x of [43,55]){
+  furnish(425,2.8,[[x,24],[x,34]]);
+  furnish(426,2.1,[[x,21],[x,37]]);
+ }
+ furnish(426,2.02,[[48,26],[52,32],[24,22],[36,36],[26,9],[35,9],[23,4],[37,4]]);
+ furnish(425,2.56,[[25,43],[35,43],[27,4],[33,4]]);
+ for(const x of [22,38])furnish(413,2.08,[[x,54],[x,44],[x,10],[x,15]]);
+ for(const x of [27,33])furnish(411,2.35,[[x,35],[x,25],[x,15]]);
+}
+function headquarters(){
+ room(13,39,14,40,'3');room(42,34,43,35,'3');
+ room(23,29,24,30,'3');room(32,29,33,30,'3');
+ room(7,15,8,16,'3');room(48,15,49,16,'3');
+ for(const x of [23,33]){
+  furnish(411,2.76,[[x,52],[x,41],[x,32],[x,6]]);
+  furnish(414,1.28,[[x,47],[x,35]]);
+  furnish(413,2.2,[[x,45],[x,38],[x,27]]);
+ }
+ for(const x of [6,50]){
+  furnish(412,1.32,[[x,30],[x,37],[x,43]]);
+  furnish(411,2.4,[[x,34],[x,40]]);
+ }
+ for(const x of [14,42]){
+  furnish(414,1.3,[[x,46],[x,37],[x,29]]);
+  furnish(413,2.22,[[x,44],[x,33]]);
+  furnish(412,1.19,[[x,49],[x,31]]);
+ }
+ for(const x of [6,15,21,35,41,50]){
+  furnish(416,2.82,[[x,14],[x,19]]);
+  furnish(417,2.45,[[x,11]]);
+  furnish(418,1.27,[[x+1,17]]);
+ }
+ furnish(415,1.45,[[8,20],[12,22],[25,17],[31,17],[44,20],[48,22],[24,13],[32,13]]);
+ furnish(416,2,[[19,7],[37,7],[25,3],[31,3]]);
+}
+// Keep the four scripted opponents first. Extras can't inherit a contestant's
+// immunity, advance a vote or trigger an ex's story on death.
+const production=[
+ [22,50,0],[34,50,1],[9,52,2],[42,47,0],[30,47,2],
+ [11,35,0],[20,38,1],[31,34,2],[44,37,1],
+ [17,26,1],[26,19,0],[33,21,2],[40,23,0],
+ [21,8,0],[36,8,1],[30,6,2]
+];
+const entourage=[
+ [24,49,0],[36,51,1],[28,46,2],
+ [10,24,1],[16,31,2],[8,37,0],
+ [46,23,0],[54,32,1],[48,36,2],
+ [26,12,0],[34,12,2]
+];
+function supportStep(e,dt){
+ const tv=level===22,k=tv?tvZone(player.y):exZone(player.x,player.y);
+ e.stun-=dt;e.foam-=dt;
+ if(e.section!==k||e.stun>0||e.foam>0||tv&&stats.live==='poll')return;
+ if(frozen(e)){iceStep(e,dt);return}
+ const dx=player.x-e.x,dy=player.y-e.y,d=Math.max(.01,Math.hypot(dx,dy));
+ if(d>12||!clearLine(e,player)){e.wind=0;pursue(e,dt);return}
+ e.goal=cellOf(player);e.until=clock+1.8;e.wait-=dt;
+ if(e.wind>0){
+  if((e.wind-=dt)<=0){
+   shootCup(e,e.aim,tv?['tvDrone','shake','coconut'][e.type]:e.type===1?'pizza':'vinylEx');
+   if(e.type===2)shootCup(e,e.aim+e.side*.23,tv?'like':'vinylEx');
+   e.wait=3+e.type*.52;
+  }
+ }else if(d>6+e.type)pursue(e,dt);
+ else if(e.wait<=0){e.wind=.8;e.aim=Math.atan2(dy,dx)}
+ else{
+  e.age+=dt;
+  const advance=d<2?-1:0,strafe=e.side*Math.cos(e.age*1.4);
+  move(e,(advance*dx-strafe*dy)*dt/d,(advance*dy+strafe*dx)*dt/d,.17);
+ }
+}
+
 // Influencer Island. All audience events run on the simulation clock.
 const tvNames=['JAX','BRODY','ZEN','MAX HYPE'];
 const tvHP=[28,36,32,126];
@@ -188,7 +309,7 @@ function island(){
  landmark(374,28,4,'CUT',1.93);
  for(const [x,y] of [[8,52],[47,48],[13,32],[39,38],[17,25],[34,17],[17,7],[39,7]])prop(17,x,y,.5,.05);
  stash(4,51,-1,0,166);stash(51,34,1,0,185);stash(7,21,-1,0,167);
- guests([[28,50,0],[28,37,1],[27,18,2],[28,8,3]]);
+ backlot();guests([[28,50,0],[28,37,1],[27,18,2],[28,8,3],...production]);
  Object.assign(player,{x:28.5,y:58.5,dir:-Math.PI/2});
  if(!(inventory&4096))prop(328,30,57,.83,.05);
  pickup(26,57,1);
@@ -424,7 +545,7 @@ function exHouse(){
  prop(362,30,2,1.85,.45);
  for(const [x,y] of [[19,53],[40,53],[16,30],[8,39],[43,31],[55,23],[30,29],[20,10],[40,10]])prop(17,x,y,.5,.05);
  stash(15,49,-1,0,185);stash(2,29,-1,0,166);stash(58,33,1,0,167);
- guests([[30,52,0],[8,29,1],[51,29,2],[30,9,3]]);
+ memoryRooms();guests([[30,52,0],[8,29,1],[51,29,2],[30,9,3],...entourage]);
  Object.assign(player,{x:30.5,y:56.5,dir:-Math.PI/2});
  if(!(inventory&4096))prop(328,32,53,.85,.05);
  pickup(28,53,1);
@@ -588,7 +709,7 @@ function dating(){
  }
  for(const [x,y] of [[7,34],[49,34],[25,21],[31,21],[14,16],[42,16],[16,5],[40,5]])prop(17,x,y,.56,.06);
  stash(3,38,-1,0,185);stash(53,17,1,0,167);
- guests([[28,49,0],[17,48,1],[41,47,2],[9,39,0],[12,30,1],[47,39,1],[43,29,2],[29,29,0],
+ headquarters();guests([[14,35,1],[43,32,0],[24,46,2],[35,44,1],[15,12,1],[40,16,0],[28,49,0],[17,48,1],[41,47,2],[9,39,0],[12,30,1],[47,39,1],[43,29,2],[29,29,0],
   [8,19,1],[45,20,0],[25,18,2],[32,16,1],[28,6,3]]);
  Object.assign(player,{x:28.5,y:55.5,dir:-Math.PI/2});
  pickup(25,52,1);if(!(inventory&16))prop(84,31,52,.8,.06);
@@ -767,7 +888,7 @@ function warehouse(){
  for(const [x,y] of [[7,48],[32,36],[48,24],[17,22],[8,4],[33,4]])prop(17,x,y,.54,.06);
  stash(52,52,1,0,185);stash(53,20,1,0,166);
  guests([[19,50,0],[30,47,1],[8,46,2],[11,38,1],[21,37,0],[31,39,2],[44,48,0],[49,41,1],[43,36,2],[48,28,1],[40,23,0],[36,23,2],[32,21,1],[27,23,0],[23,19,1],[16,18,2],[16,9,1],[28,8,2],[21,7,3]]);
- arrive(28,57);pickup(27,53,3);
+ arrive(28,57);pickup(29,53,3);
 }
 function storeHint(){
  const a=nearEnd();
@@ -4180,6 +4301,7 @@ async function prepare(){
   art.people.push(atlas(cast28,[0,128,255,383,512]));
   atlas(kit28,[0,128,256,384,512]).flat().forEach((p,i)=>art.props[363+i]=p);
   art.tvComic=intro28.src;
+  art.setGate=['VILLA','LAGOON','LIVE'].map((label,i)=>texture(cut(tiles28,128,256,128,128),label,['#ff8fd6','#54ffef','#fff584'][i]));
   art.tvTiles=Array.from({length:16},(_,i)=>texture(cut(tiles28,i%4*128,(i>>2)*128,128,128)));
   seaCtx.drawImage(sky28,0,0,1536,384);art.tvSky=wrapSky(seaCtx);
   const [boss29,kit29,tiles29,intro29]=await Promise.all(['conBoss.png','conKit.png','conTiles.png','con.jpg'].map(load));
@@ -4187,6 +4309,20 @@ async function prepare(){
   atlas(kit29,[0,128,256,384,512]).flat().forEach((p,i)=>art.props[379+i]=p);
   art.conComic=intro29.src;
   art.conTiles=Array.from({length:16},(_,i)=>texture(cut(tiles29,i%4*128,(i>>2)*128,128,128)));
+  const sets=await Promise.all(['backlot.png','interiors.png'].map(load));
+  sets.forEach((image,j)=>atlas(image,[0,128,256,384,512]).flat().forEach((p,i)=>art.props[395+j*16+i]=p));
+  // Cache bottom padding once. Ignore isolated flecks along atlas edges.
+  const seen=new Set();
+  for(const img of [...art.props,...art.people.flat(2)]){
+    if(!img?.getContext||seen.has(img))continue;
+    seen.add(img);
+    const w=img.width,h=img.height,data=img.getContext('2d').getImageData(0,0,w,h).data;
+    for(let y=h-1;y>=0;y--){
+      let count=0;
+      for(let x=0;x<w;x++)if(data[4*(y*w+x)+3]>96)count++;
+      if(count>=Math.max(2,w*.025)){img.baseGap=h-1-y;break}
+    }
+  }
   const smash=await load('smash.png'),rows9=[0,105,215,343,448];
   art.smash=rows9.slice(0,4).map((y,j)=>[0,1,2,3].map(i=>cut(smash,112*i,y,112,rows9[j+1]-y)));
 }
@@ -4383,8 +4519,8 @@ function clearLine(a,b){
 }
 function soak(e,amount,weapon){
   if(level===23&&e===guru)return apexHit(amount);
-  if(level===22)return tvHit(e,amount);
-  if(level===21)return exHit(e,amount);
+  if(level===22&&!e.extra)return tvHit(e,amount);
+  if(level===21&&!e.extra)return exHit(e,amount);
   if(level>=16&&e===guru){
    if(!arena||e.hp<=0)return;
    const minHP=level===20&&e.phase===1?60:level===19&&e.phase===1?65:level===18?[0,80,40,0][e.phase]:0;
@@ -4499,6 +4635,11 @@ function reset(){
     guru=level===8?null:enemies.find(e=>e.type===(level>=13?3:level>=11?5:level>=9?3:level===7?6:4));
     Object.assign(guru,{phase:1,volley:0});
   }
+  if(level===21||level===22)enemies.slice(4).forEach((e,i)=>{
+    e.extra=true;e.hp=3+e.type;e.wait=1.2+i%4*.55;
+    e.section=level===22?tvZone(e.y):exZone(e.x,e.y);
+    if(level===21)e.origin=[2,0,20,7][e.section];
+  });
   if(level===23)enemies.forEach((e,i)=>{
     if(e!==guru){e.hall=Math.floor(i/7);e.origin=delegates[e.hall][i%7];e.wait+=i%3*.55}
   });
@@ -4529,8 +4670,8 @@ function trace(dx,dy){
 }
 function move(a,dx,dy,r){
   function clear(x,y){
-    if(level===22&&a!==player&&a.type!==undefined&&tvZone(y)!==a.type)return false;
-    if(level===21&&a!==player&&a.type!==undefined&&exZone(x,y)!==a.type)return false;
+    if(level===22&&a!==player&&a.type!==undefined&&tvZone(y)!==(a.section??a.type))return false;
+    if(level===21&&a!==player&&a.type!==undefined&&exZone(x,y)!==(a.section??a.type))return false;
     if(level>=14&&a!==player&&(player.x-x)**2+(player.y-y)**2<.115)return false;
     return stepOK(a,x,y)&&tile(x-r,y-r)==='.' && tile(x+r,y-r)==='.' &&
       tile(x-r,y+r)==='.' && tile(x+r,y+r)==='.' &&
@@ -4936,7 +5077,7 @@ function update(dt){
       continue;
     }
     if(level===23){conAI(e,dt);continue}
-    if(level===21||level===22)continue;
+    if(level===21||level===22){if(e.extra)supportStep(e,dt);continue}
     if(e.node||level===9&&floorAt(e)!==floorAt(player))continue;
     if(level>=8&&e!==guru){
       if(frozen(e)){iceStep(e,dt);continue}
@@ -5218,7 +5359,11 @@ function dress(){
     if(level===22){
       const b=a.tvTiles,r=tvZone(y);
       floors[i]=b[r===0?(x>24&&x<32?3:2):r===1?6:r===2?(x<22||x>33?14:15):10];
-      walls[i]=b[[0,4,12,8][r]+Number((x+y)%4===0)];
+      walls[i]=b[r===0?((x+2*y)%5===0?1:0):r===1?((x%6===0&&y%3===0)?4:5):r===2?((x+y)%5===0?13:0):8+Number(x%4===0)];
+      if(r===1&&(y===36||x===27||x===28))floors[i]=b[3];
+      if(r===0&&y<49&&x>=24&&x<=32)floors[i]=b[2];
+      if(r===0&&y>=53&&(x<27||x>29))floors[i]=b[2];
+      if(r===2&&y>=21&&y<=24&&x>=23&&x<=31)floors[i]=b[14];
       ceilings[i]=b[r===1?7:11];continue;
     }
     if(level===21){
@@ -5510,15 +5655,20 @@ function buildHeights(){
   for(let i=0;i<4096;i++)if(slopeZ[i])floors[i]=art.shop[12];
  }
  if(level===20){
-  roofZ.fill(3.2);deck(0,0,56,11,1.12);climb(24,32,12,5,1.12,true);
+  roofZ.fill(3.2);
+  for(let y=26;y<=51;y++)for(let x=17;x<=39;x++)roofZ[y*64+x]=4.45;
+  deck(0,0,56,11,1.12);climb(24,32,12,5,1.12,true);
  }
  if(level===21){
-  roofZ.fill(3.25);deck(0,0,60,18,1.1);climb(27,33,19,5,1.1,true);
+  roofZ.fill(3.25);
+  for(let y=19;y<41;y++)for(let x=3;x<=19;x++)roofZ[y*64+x]=2.38;
+  deck(0,0,60,18,1.1);climb(27,33,19,5,1.1,true);
   deck(16,42,44,46,.62);climb(16,44,47,3,.62,true);
   for(let y=39;y<=41;y++)for(let x=27;x<=33;x++){const i=y*64+x;baseZ[i]=(y-39)*.62/3;slopeZ[i]=.62/3}
  }
  if(level===22){
   for(let i=0;i<4096;i++)roofZ[i]=tvZone(i>>6)===1?3.2:40;
+  for(let y=30;y<=42;y++)for(let x=24;x<=31;x++)roofZ[y*64+x]=4.1;
   deck(0,0,57,14,1.2);climb(25,31,15,6,1.2,true);
  }
  if(level===23){
@@ -5549,6 +5699,7 @@ function sectorView(){
  if(stats.dive)eye=.64+1.2*(1-stats.dive.t)+1.75*Math.sin(Math.PI*stats.dive.t);
  else if(level===15)eye+=stats.rideHeight||0;
  const panorama=level===22?art.tvSky:level===18?art.pitSky:level===16?art.railSky:level===17?art.graveSky:level===15?art.festSky:level===14?art.storm:[4,8,11,12].includes(level)?art.sea:art.sky;
+ const skyRow=level===22?301:level>=14?248:panorama===art.sea?335:383;
  const surge=level===11?Math.cos(clock*.7)*180:0;
  const pulse=level===15?Math.floor(festBeat()):0;
  const dancing=level===12&&stats.onAir&&!stats.remixed;
@@ -5584,7 +5735,7 @@ function sectorView(){
     for(let j=start,i=j*w+x;j<end;j++,i+=w){
      const t=num/(j-horizon+offset||1e-8);
      screenZ[i]=sky?1e5:t;
-     if(sky){pixels[i]=panorama[clamp((level>=14?248:panorama===art.sea?335:383)-Math.floor((horizon-j)*245/focal),0,383)*1536+az];continue}
+     if(sky){pixels[i]=panorama[clamp(skyRow-Math.floor((horizon-j)*245/focal),0,383)*1536+az];continue}
      const u=((player.x+t*dx)*256)&255,v=((player.y+t*dy)*256)&255;
      const k=Math.max(level>=13?110:85,Math.floor(252/(1+.085*t)));
      if(level===18&&tex===art.abyss[6]){
@@ -5604,20 +5755,29 @@ function sectorView(){
    if(side){ix+=sx;ax+=tx}else{iy+=sy;ay+=ty}
    const m=map[iy][ix],next=iy*64+ix;
    const solid=m!=='.',z=baseZ[next]+slopeZ[next]*(wy-iy)+(level===14?.4*seaDepth(ix,iy):0);
-   const lintel=solid?bottom:clamp(Math.ceil(horizon+(eye-roofZ[next])*focal/d),top,bottom);
+   const lintel=solid?bottom:roofZ[next]===40?top:clamp(Math.ceil(horizon+(eye-roofZ[next])*focal/d),top,bottom);
    const lip=solid?bottom:clamp(Math.ceil(horizon+(eye-z)*focal/d),lintel,bottom);
    if(!solid&&lintel===top&&lip===bottom)continue;
    const key='BRG'.indexOf(m),placard=level===2?backSigns[iy*37+ix]:undefined;
-   const tex=solid?(m==='X'?(level===19&&(ix===29||ix===38)&&iy<30?art.shop[8]:art.shutter):m==='S'?art.secret:art.doors[key]||signs[iy*map[0].length+ix]||art.directions[placard]||walls[c]):level===14&&seaDepth(ix,iy)?art.ship[7]:level===15?art.fest[14]:level===10?art.plant[5]:art.wood;
+   const tex=solid?(m==='X'?(level===22?art.setGate[iy===43?0:iy===29?1:2]:level===19&&(ix===29||ix===38)&&iy<30?art.shop[8]:art.shutter):m==='S'?art.secret:art.doors[key]||signs[iy*map[0].length+ix]||art.directions[placard]||walls[c]):level===14&&seaDepth(ix,iy)?art.ship[7]:level===15?art.fest[14]:level===10?art.plant[5]:level===22?art.tvTiles[3]:art.wood;
    const u=side?wy:wx;
    const wide=level===14&&solid&&tex===art.ship[8]||level===13&&solid&&tex===art.air[3];
-   const col=((side?dx>0:dy<0?1:-1)*u*(wide?64:256))&255;
+   const facing=(side?dx>0:dy<0)?1:-1;
+   const col=Math.floor(facing*u*(wide?64:256))&255;
    const k=Math.max(wide?246:level===22?225:level===21?205:level>=13?153:78,Math.min(256,Math.floor((side?226:255)/(1+.075*d)+Math.max(0,flash)*300)));
    // At an outdoor entrance the high ceiling marks sky. Limit the
    // doorway fascia and adjoining facade to the indoor roofline.
    let skyline=Infinity;
    if(roof===40){
     skyline=solid?floor+(onTrain?.28:level===18?2.6:1.45):roofZ[next]+.24;
+    if(solid&&level===22){
+     // The facade wraps around both entrances. Keep the waterfront low
+     // enough to see the sea without changing the collision perimeter.
+     if(m==='X')skyline=floor+2.25;
+     else if(iy>=29&&iy<=43&&ix>=5&&ix<=50)skyline=3.44;
+     else if(iy<13)skyline=floor+3.4;
+     else if(m!=='S'&&m!=='X'&&m!=='3'&&(iy>=44||iy>15&&iy<29))skyline=floor+.38;
+    }
     if(solid&&(level===4||level===6)){
      const indoor=roofZ[next]!==40?next:side?next+sx:next+sy*64;
      if(roofZ[indoor]!==40&&roofZ[indoor]>1.8)skyline=roofZ[indoor]+.24;
@@ -5629,7 +5789,7 @@ function sectorView(){
     const v=solid?Math.floor((1-(height-floor)/(level===13&&roof-floor>2.4?roof-floor:Math.min(roof-floor,2.25)))*256)&255:Math.floor((z-height)*256)&255;
     if(height>skyline){
      if(az<0)az=Math.floor((Math.atan2(dy,dx)/(2*Math.PI)+1)*1536+drift)%1536;
-     pixels[i]=panorama[clamp((level>=14?248:panorama===art.sea?335:383)-Math.floor((horizon-j)*245/focal),0,383)*1536+az];screenZ[i]=1e5;continue;
+     pixels[i]=panorama[clamp(skyRow-Math.floor((horizon-j)*245/focal),0,383)*1536+az];screenZ[i]=1e5;continue;
     }
     pixels[i]=!solid&&j===lip?0xff6ae6ff:shade(tex[col+(v<<8)],k);screenZ[i]=d;
    }
@@ -5690,10 +5850,15 @@ function sprite(a){
     img=level===10&&a.station?art.valves[Number(!!(cards&a.bit))]:level>=9&&a.skin?art.props[a.id>=66?(level===12?189:161):a.skin]:a.skin?art.props[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.props[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.props[a.id]; sw=img.width; dh=scale*a.h;if(a.id===314||a.id===297)dh*=1+.05*Math.sin(clock*6);if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);
   }else{
     const pose=level===6&&a===guru&&a.hp>0?(a.rush>0?2:a.wind>0?1:0):a.hp<=0 || (a.stun>0&&a.crash<=0)?3:a.wind>0||a.rush>0?2:(a.age*5|0)%2;
-    img=a.drone?art.props[134]:a.node?art.props[129]:art.people[a.origin??level][a===guru&&level===12&&a.phase===3?6:a.type][a===stats.mia?(clock<a.fury?3:clock<a.throwAt?2:(a.age*6|0)%2):pose];sw=img.width;
+    img=a.extra&&level===22?art.props[408+a.type]:a.drone?art.props[134]:a.node?art.props[129]:art.people[a.origin??level][a===guru&&level===12&&a.phase===3?6:a.type][a===stats.mia?(clock<a.fury?3:clock<a.throwAt?2:(a.age*6|0)%2):pose];sw=img.width;
     dh=scale*(level===23&&a===guru?2.4:level===20&&a===guru?2.1:level===19&&a===guru?1.93:level===18?[1.45,1.28,1.05,2.65][a.type]:level>=13?[1.12,1.09,1.24,1.48][a.type]:level===12?[1.18,1.12,1.08,1.1,1.15,a.phase===3?1.75:1.32,1.3,1.09][a.type]:level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type])*(1+.013*Math.sin(a.age*14));
   }
+  // A canvas can have transparent rows beneath the soles. Keep the
+  // original scale for every animation frame and align its visible base.
   const dw=dh*sw/img.height,left=cx-dw/2;
+  const drawY=foot-dh+dh*(img.baseGap||0)/img.height;
+  // Give fixed crew portraits a small wind-up before a projectile.
+  const lean=a.extra&&level===22&&a.wind>0?a.side*.11*Math.sin(a.wind*3.9):0;
   const end=Math.min(w,Math.ceil(left+dw));
   let x=Math.max(0,Math.floor(left));
   if(x>=end || foot<0 || foot-dh>h)return;
@@ -5713,7 +5878,7 @@ function sprite(a){
     if(x<=from)continue;
     ctx.save();if(sectors)clipSector(from,x,d,foot);ctx.beginPath();ctx.rect(from,0,x-from,a.hp>0&&!a.drone?Math.min(h,foot-immersion*scale):h);ctx.clip();
     ctx.fillStyle='#0c04179c';ctx.beginPath();
-    ctx.ellipse(cx,foot-2,dw*.39,dh*.046,0,0,Math.PI*2);ctx.fill();
+    ctx.ellipse(cx,foot-Math.min(1,dh*.012),dw*.39,dh*.055,0,0,Math.PI*2);ctx.fill();
 
     if(level===15&&a.row!==undefined&&d<2)ctx.globalAlpha=clamp((d-.75)*.8,.18,1);
     if(clock<a.shield)ctx.globalAlpha=.63;
@@ -5742,7 +5907,9 @@ function sprite(a){
       const t=clamp(1-(a.fall-clock)/.48,0,1);
       ctx.translate(cx,foot);ctx.rotate(a.sign*1.37*t*t);ctx.translate(-cx,-foot);
     }
-    ctx.drawImage(img,sx,0,sw,img.height,left,foot-dh,dw,dh);
+    if(lean){ctx.save();ctx.translate(cx,foot);ctx.rotate(lean);ctx.translate(-cx,-foot)}
+    ctx.drawImage(img,sx,0,sw,img.height,left,drawY,dw,dh);
+    if(lean)ctx.restore();
     if(level===7&&a.type===1&&a.hp>0&&(a.pillow??5)>0){
       box(cx-12,foot-dh-6,24,4,ink);box(cx-11,foot-dh-5,22*(a.pillow??5)/5,2,'#ff6dc0');
     }
@@ -6351,7 +6518,14 @@ function render(){
         if(z>.1&&x>=0&&x<w&&y>=0&&y<h&&screenZ[(y|0)*w+(x|0)]>=z-.03)box(x,y,4,4,i%2?'#ff3151':paper);
       }
     }
-  }else objects.push(...props,...enemies);
+  }else{
+    for(const a of props){
+      if(a.used)continue;
+      const dx=a.x-player.x,dy=a.y-player.y,d=dx*cos+dy*sin;
+      if(d>.1&&Math.abs(dy*cos-dx*sin)<d*w/(2*focal)+a.h*2+1)objects.push(a);
+    }
+    objects.push(...enemies);
+  }
   if(level===15)for(const f of fans){
     if(Math.abs(f.y-player.y)>16||Math.hypot(f.x-player.x,f.y-player.y)<.85)continue;
     objects.push(f);

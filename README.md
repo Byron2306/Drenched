@@ -1,6 +1,14 @@
-# Drenched · R29 The Manosphere
+# Drenched · R29.1 Set Dressing
 
-R29 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.1 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.1 · Return to venues 19–21
+
+Choose **Start Level** for the redesigned maps. Continue keeps the geometry and cast of an existing checkpoint. The new renderer applies to both.
+
+- **Terms and Conditions** has 19 opening enemies, a double-height lobby, bank booths and reinforced lab wings.
+- **The Ex Factor** has four exes and 11 supporting enemies. The flat, recording stage, portrait galleries and penthouse each have different cover.
+- **Influencer Island** has four contestants and 16 crew enemies. Crew can be soaked during trials even while a contestant has immunity. The voting phase gives you a breather.
 
 ## Venue 22 · The Manosphere
 
@@ -125,7 +133,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.1.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
