@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={tvUse,exUse,dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={conUse,tvUse,exUse,dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -990,6 +990,63 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             page.wait_for_function("document.querySelector('#lastLine').textContent.includes('clap')")
             page.click("#closeEnd")
             print("ISLAND votes, trials, retakes, checkpoint, sabotage, stage and finale passed")
+            assert page.input_value("#venue")=="23"
+            page.click("#startBtn")
+            page.click("#enter")
+            page.wait_for_function("document.querySelector('#caption').textContent.includes('podcast')")
+            page.evaluate("""()=>{
+              const {player:p,update,render,conUse,keys,saveRun,restoreRun,reset,stepOK,forks,fire,soak}=test;
+              const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+              function at(x,y,dir=-Math.PI/2){Object.assign(p,{x:x+.5,y:y+.5,hp:100,dir});update(.02);render()}
+              function use(x,y){at(x,y+1);conUse();render()}
+              function resume(){
+                saveRun();const snap=JSON.parse(localStorage.getItem('drenched.r12.23'));
+                reset();restoreRun(snap);render();
+              }
+              function path(x,y){
+                const q=[[p.x|0,p.y|0]],seen=new Set();
+                for(let i=0;i<q.length;i++){
+                  const [u,w]=q[i],id=w*64+u;
+                  if(seen.has(id)||test.map[w]?.[u]!=='.')continue;
+                  seen.add(id);
+                  if(Math.hypot(x-u,y-w)<=1)return true;
+                  if(test.props.some(a=>!a.used&&a.r>.1&&(a.x|0)===u&&(a.y|0)===w))continue;
+                  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+                    if(stepOK({x:u+.5,y:w+.5},u+.5+dx,w+.5+dy))q.push([u+dx,w+dy]);
+                  }
+                }
+                return false;
+              }
+              for(const e of test.enemies)check(test.map[e.y|0][e.x|0]==='.'&&!test.props.some(a=>!a.used&&!a.parcel&&a.x===e.x&&a.y===e.y),'bad spawn '+e.x+' '+e.y);
+
+
+
+              const E=test.enemies;
+
+              check(E.length===22&&new Set(E.slice(0,21).map(e=>e.origin)).size===21,'roster');
+              check(test.secrets.length===3&&!path(30,4),'locked stage');
+              use(30,30);check(!test.stats.mics,'live power lock');
+              function spray(x,y){
+                at(x,y+2);for(let j=0;j<16;j++)update(.05);fire();render();
+              }
+              for(const [i,x,y,u,v] of [[2,24,41,30,30],[1,55,36,49,25],[0,5,36,11,25]]){
+                check(path(x,y)&&path(u,v),'route '+i);spray(x,y);
+                check(test.stats.power&1<<i,'power '+i);use(u,v);resume();
+                check(test.stats.mics&1<<i,'mic '+i);
+                check(!E.some(e=>e.hall===i&&e.hp>0),'panel '+i);
+              }
+              check(path(30,4),'stage ramp');
+              at(30,12);check(test.arena,'keynote');
+              spray(21,10);spray(39,10);check(!test.stats.towers,'PA');
+              const g=test.guru;
+              for(const phase of [2,3]){soak(g,50,1);update(.05);render();check(g.phase===phase,'phase '+phase)}
+              soak(g,200,1);check(!g.hp&&test.stats.kos===22,'boss');
+              use(30,4);
+            }""")
+            assert page.inner_text("#heading")=="DEPLATFORMED"
+            page.wait_for_function("document.querySelector('#lastLine').textContent.includes('cemetery')")
+            page.click("#closeEnd")
+            print("MANOSPHERE roster, routes, power, microphones, saves, PA, boss and exit passed")
             page.select_option("#venue","17")
         assert page.input_value("#venue")==str(venue)
         page.click("#startBtn")

@@ -8,7 +8,7 @@ paths=[str(f.relative_to(root)) for d in ['pixel','audio'] for f in sorted((root
 # when the browser parses dialogue and non-ASCII venue names.
 assets=['<script>const embedded={};</script>']
 for path in paths:
-    assets.append('<script>embedded['+json.dumps(path)+']="'+uri(path)+'";</script>')
+    assets.append('<script>embedded['+json.dumps(path)+']="'+uri(path)+'";document.currentScript.remove();</script>')
 html=(root/'index.html').read_text()
 css=(root/'src/style.css').read_text().replace('../assets/pixel/title.png',uri('assets/pixel/title.png'))
 html=html.replace('<link rel="stylesheet" href="src/style.css">','<style>'+css+'</style>')

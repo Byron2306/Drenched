@@ -1,6 +1,16 @@
-# Drenched · R28 Influencer Island
+# Drenched · R29 The Manosphere
 
-R28 opens on the beach on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## Venue 22 · The Manosphere
+
+One delegate from each of the 21 preceding campaign venues has a seat. The two finale previews are outside that roster. Registration leads to VIP in the south, Iron in the west and Tech in the east. Take them in any order.
+
+- Lure delegates into a red feedback strike, then sprint clear. Each hall has its own projectile, plus chargers and microphone volleys.
+- Spray **POWER** for a three-second stun. Press E at that hall’s **MIC** to knock out the remaining panel, restore health and save. Look for three hidden stashes.
+- Take the north ramp to Apex. Shoot the two **PA** stacks to stop feedback and damage him. His microphone fan widens twice. Press E at the skull lift after he goes down.
+
+The offline build includes the original convention track and 14 recorded heckles. Roxy’s new replies play as timed captions. Her existing Patience outbursts retain their audio.
 
 ## Venue 21 · Influencer Island
 
@@ -45,7 +55,7 @@ The level adds 20 voiced lines and a 48-second instrumental metal loop. The game
 
 ## Main campaign and finale previews
 
-Influencer Island ends the current campaign. The Manosphere is next. The two finale previews have separate checkpoints.
+Influencer Island leads into The Manosphere, the current campaign endpoint. The two finale previews have separate checkpoints.
 
 - **17 · Off the Rails** — Take the baggage ladder. Use E at a switch to cut power to one roof lane. The striped floor is live. Hold Z through tunnels and take the north hatch. Vent the boiler on the west side within 12 seconds to avoid a burst and an ambush. Dodge tickets and pull the brake.
 - **R30 preview · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal.
@@ -115,8 +125,8 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R28.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
-All twenty venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
+All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
 The browser suite runs combat encounters, saves, boss transitions and objective logic. The R20 route check walks the grid using height constraints with destructible obstructions treated as removable. It checks all eight new secret doors with live shots and pickups. These scripted checks do not model a complete human playthrough.
