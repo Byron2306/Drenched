@@ -1,0 +1,385 @@
+"""Run with python tools/test_combat.py after installing Playwright Chromium."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
+    game = Path(folder) / "game.html"
+    subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
+    game.write_text(game.read_text().replace("prepare().then(",
+        "window.test={board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    page = browser.new_page()
+    page.goto(game.as_uri())
+    page.select_option("#venue", "3")
+    page.click("#startBtn")
+    page.click("#enter")
+    hit, dodge, direct, miss, blocked = page.evaluate("""()=>{
+ const {player:p,enemies,cups,guard,toss,sodaStep}=test;
+ enemies.length=0;
+ const dt=1/60;
+ function setup(){
+ Object.assign(p,{x:16.5,y:17.5,hp:100,dir:0});
+ return {x:20.5,y:17.5,wind:0,wait:0,stun:0,age:0,crash:0,rush:0};
+ }
+ function charge(dodge){
+ const e=setup();
+ p.x=14.5;e.x=18.5;for(let i=0;i<120;i++){
+ guard(e,dt,e.x-p.x,e.y-p.y,Math.hypot(e.x-p.x,e.y-p.y));
+ if(i===15&&dodge)p.y=18.8;
+ if(e.wait>0)break;
+ }
+ return [p.hp,e.crash,e.x,e.y];
+ }
+ function soda(dodge,wall){
+ const e=setup();
+ if(wall){e.x=16.5;e.y=14.5;p.x=12.5;p.y=14.5}
+ for(let i=0;i<48;i++)toss(e,dt,e.x-p.x,0,4);
+ if(dodge)p.y+=1.25;
+ for(let i=0;i<160;i++)sodaStep(dt);
+ return [p.hp,cups.length];
+ }
+ return [charge(false),charge(true),soda(false,false),soda(true,false),soda(false,true)];
+ }""")
+    assert hit[0] == 78 and dodge[0] == 100 and dodge[1] > 1
+    assert direct == [87, 0] and miss == blocked == [100, 0]
+    for venue in range(4):
+        result = page.evaluate("""venue=>{
+          const {reset,cover,player,enemies,fire,update,move}=test;
+          document.getElementById('venue').value=venue;
+          reset();
+          const bad=cover.some(p=>test.map[p.y|0][p.x|0]!=='.'||[...test.props,...enemies]
+            .some(a=>a!==p&&a.x===p.x&&a.y===p.y));
+          enemies.length=0;
+          const p=cover[0];
+          Object.assign(player,{x:p.x,y:p.y+1.2,dir:-Math.PI/2});
+          fire();
+          const cracked=p.durability;
+          for(let i=0;i<13;i++)update(1/60);
+          fire();
+          const broken=p.durability;
+          for(let i=0;i<14;i++)move(player,0,-.08,.18);
+          const passed=Math.abs(player.y-p.y)<.2;
+          const counts=[test.stats.shots,test.stats.broken,test.stats.hits];
+          reset();
+          return [bad,cracked,broken,passed,counts,test.stats.shots,cover.length];
+        }""", venue)
+        assert result == [False, 1, 0, True, [2, 1, 0], 0, 8], (venue,result)
+    result = page.evaluate("""()=>{
+      const {player,enemies,fire,update,route}=test;
+      // The atrium's west pillar forces a detour to its far side.
+      const step=route({x:12.5,y:14.5,goal:14*64+15});
+      const e=enemies[0];
+      enemies.length=1;
+      Object.assign(player,{x:18.5,y:17.5,dir:0});
+      Object.assign(e,{x:20.5,y:17.5,hp:1});
+      fire();
+      return [Math.floor(step/64),test.stats.hits,test.stats.shots,test.stats.best];
+    }""")
+    assert result == [13,1,1,1], result
+    print("Cover, collision removal, resets, routing and hit accounting passed")
+    result = page.evaluate("""()=>{
+      const {player,enemies,cover,fire,update,reset}=test;
+      reset();
+      const p=cover[0],e=enemies[0];
+      enemies.length=1;
+      Object.assign(player,{x:p.x,y:p.y+1.5,dir:-Math.PI/2});
+      Object.assign(e,{x:p.x,y:p.y-1,hp:5});
+      const states=[];
+      for(let i=0;i<3;i++){
+        fire();
+        states.push([p.durability,e.hp]);
+        for(let j=0;j<13;j++)update(1/60);
+      }
+      return states;
+    }""")
+    assert result == [[1,5],[0,5],[0,4]], result
+    page.goto(game.as_uri())
+    page.select_option("#venue", "4")
+    page.click("#startBtn")
+    page.click("#enter")
+    status = page.evaluate("""()=>{
+      const {player:p,enemies,update}=test;
+      for(const e of enemies)if(e!==test.guru)e.stun=1000;
+      function visit(id){
+        const a=test.props.find(p=>p.id===id);
+        Object.assign(p,{x:a.x+.23,y:a.y});update(.03);
+      }
+      for(const id of [27,84,28,29])visit(id);
+      update(.03);
+      const early=test.arena;
+      Object.assign(p,{x:22.5,y:13.4});update(.03);
+      const phases=[];
+      for(let i=0;i<3;i++){
+        test.hurtBoss(999,3);const hp=test.guru.hp;
+        if(test.tower){
+          test.hurtBoss(999,3);
+          if(test.guru.hp!==hp)throw Error('Shield breached');
+          test.hitTower(10);
+        }
+        phases.push(hp);
+      }
+      visit(25);
+      return [early,test.arena,test.slot,phases,document.getElementById('heading').textContent];
+    }""")
+    assert status == [False,True,4,[120,60,0],"HIGH TIDE"], status
+    print("Washer, stage trigger, shield thresholds and resort exit passed")
+    assert page.input_value("#venue") == "5"
+    page.click("#startBtn")
+    page.click("#enter")
+    page.evaluate("""()=>{
+      test.enemies.forEach(e=>e.stun=100);
+      if(!(test.inventory&16))throw Error('Lost campaign washer');
+      Object.assign(test.player,{x:20.5,y:24.5});test.update(.03);
+      test.annoy(100);
+    }""")
+    page.keyboard.press("f")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('FUCKING DONE')",timeout=5000)
+    page.keyboard.down("Space")
+    page.wait_for_function("test.stats.shots>=5")
+    page.keyboard.up("Space")
+    assert page.evaluate("test.rage>0&&test.slot===5&&test.player.ammo===40")
+    page.keyboard.press("Escape")
+    page.reload()
+    page.click("#continue")
+    assert page.evaluate("test.rage>0&&test.slot===5&&test.inventory===49")
+    page.evaluate("""()=>{
+      for(let i=0;i<185;i++)test.update(.05);
+      if(test.rage)throw Error('Rage timer');
+      for(const id of [27,28,29,25]){
+        const a=test.props.find(p=>p.id===id);
+        Object.assign(test.player,{x:a.x+.25,y:a.y});test.update(.03);
+      }
+    }""")
+    assert page.inner_text("#heading") == "NO REP"
+    print("No Rep, gear transfer, rage, checkpoint reload and café exit passed")
+    assert page.input_value("#venue") == "6"
+    page.click("#startBtn")
+    page.click("#enter")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('cleaned')")
+    page.keyboard.press("f")
+    result=page.evaluate('''()=>{
+      const {player:p,enemies,update,cover,guru:g,broadcast,hitKing}=test;
+      for(const e of enemies)if(e!==g)e.stun=100;
+      function visit(id){
+        const a=test.props.find(p=>p.id===id);
+        Object.assign(p,{x:a.x+.24,y:a.y});update(.03)
+      }
+      visit(109);
+      test.soak(enemies[0],99,6);
+      if(!test.stats.finishes)throw Error('Missing finisher');
+      test.crumble(cover[0],2);
+      if(test.stats.broken<3)throw Error('Chain reaction');
+      visit(27);visit(28);visit(29);
+      Object.assign(p,{x:22.5,y:11.5});update(.03);
+      const result=[test.slot,test.arena];
+      for(let i=0;i<3;i++){
+        const before=g.hp;
+        hitKing(999);if(g.hp!==before)throw Error('Shield');
+        for(let n=0;n<120&&g.locked;n++)broadcast(.05);
+        if(i===0&&!test.cups.some(c=>c.kind==='wave'))throw Error('No waves');
+        if(i===1&&!enemies.some(e=>e.follower))throw Error('No followers');
+        if(i===2&&g.stun<=0)throw Error('No desk crash');
+        hitKing(999);result.push(g.hp);
+      }
+      visit(25);return result;
+    }''')
+    assert result == [6,True,120,60,0], result
+    page.wait_for_selector("#ending:not([hidden])")
+    page.wait_for_function("document.querySelector('#lastLine').textContent.includes('cappuccino')")
+    page.click("#closeEnd")
+    assert page.inner_text("#heading") == "CAFFEINATED"
+    print("Hydrant, finishers, destruction, Podcast King and coffee passed")
+    assert page.input_value("#venue")=="7"
+    page.click("#startBtn")
+    page.click("#enter")
+    page.evaluate("""()=>{
+      test.enemies.forEach(e=>e.stun=100);
+      window.visit=id=>{const a=test.props.find(p=>p.id===id);Object.assign(test.player,{x:a.x+.23,y:a.y});test.update(.03)};
+      visit(130)
+    }""")
+    page.wait_for_timeout(480)
+    page.keyboard.down("Space")
+    page.wait_for_function("!!test.stats.turret",timeout=3000)
+    page.keyboard.up("Space")
+    page.evaluate("Object.assign(test.player,{x:8.5,y:19.6})")
+    page.keyboard.press("e")
+    for _ in range(6):
+        page.click("#board .lit",timeout=1800)
+    assert page.evaluate("test.map[17][8]==='.'&&test.props.find(a=>a.id===122&&a.x===8.5).used")
+    page.click("#leaveCab")
+    page.evaluate("""()=>{
+      visit(27);visit(28);visit(29);
+      Object.assign(test.player,{x:24.5,y:12.5});
+      test.update(.03);test.adminHit(999);test.adminHit(999);
+    }""")
+    assert page.evaluate("test.guru.locked&&test.guru.hp===120")
+    page.keyboard.press("Escape")
+    page.reload()
+    page.click("#continue")
+    status=page.evaluate("""()=>{
+      const nodes=test.enemies.filter(e=>e.node);
+      nodes.forEach(e=>test.soak(e,99,0));
+      test.admin(.03);test.adminHit(999);
+      const types=test.enemies.filter(e=>e.guest&&!e.node).map(e=>e.type);
+      test.adminHit(999);
+      Object.assign(test.player,{x:24.5,y:2.5});test.update(.03);
+      return [nodes.length,types,test.guru.hp];
+    }""")
+    assert status==[2,[0,1,2,3,4,5],0],status
+    assert page.inner_text("#heading")=="MIA RESCUED"
+    print("WeebCon, sprinkler, VIP, firewall reload, admin summons and Mia rescue passed")
+    page.click("#closeEnd")
+    assert page.input_value("#venue")=="8"
+    page.click("#startBtn")
+    page.click("#enter")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('pressure washer')")
+    result=page.evaluate("""()=>{
+      const {player:p,enemies,soak,villaAI,update,frozen,iceStep}=test;
+      enemies.forEach(e=>e.stun=100);
+      window.visit=id=>{const a=test.props.find(p=>p.id===id);Object.assign(p,{x:a.x+.24,y:a.y});update(.03)};
+      visit(27);visit(149);
+      const [fan,knight,crypto]=enemies;
+      Object.assign(p,{x:23.5,y:40.5,dir:-Math.PI/2,pitch:0});
+      Object.assign(fan,{x:23.5,y:37.5});
+      Object.assign(knight,{x:24.5,y:37.5});
+      soak(fan,3,0);
+      if(fan.hp!==6||knight.hp>=10)throw Error("White Knight failed");
+      soak(knight,1,8);soak(fan,2,0);
+      if(!frozen(knight)||fan.hp!==4)throw Error("Ice failed to break protection");
+      soak(fan,1,8);soak(knight,2,1);
+      if(knight.hp>0||fan.hp>0||test.stats.shattered!==2)throw Error("Ice chain");
+      crypto.wind=.01;villaAI(crypto,.02,-2,-2,2.83);
+      if(!enemies.some(e=>e.drone))throw Error("No drone");
+      Object.assign(crypto,{x:23.5,y:38});
+      soak(crypto,1,8);soak(crypto,1,4);iceStep(crypto,.04);
+      if(crypto.y>=38)throw Error("No washer launch");
+      const influencer=enemies.find(e=>e.type===1&&e.hp>0);
+      const count=enemies.length;
+      influencer.wind=.01;villaAI(influencer,.02,2,2,2.83);
+      if(enemies.length<=count)throw Error("No reinforcements");
+      visit(28);visit(29);visit(25);
+      if(document.querySelector('#heading').textContent==='OFFLINE')throw Error('Early exit');
+      test.crumble(test.cover.find(o=>o.relay),8);update(.03);
+      return [test.slot,test.stats.offline];
+    }""")
+    assert result==[8,1],result
+    page.keyboard.press("Escape")
+    page.reload()
+    page.click("#continue")
+    assert page.evaluate("test.stats.offline===1&&test.slot===8&&!test.guru")
+    page.evaluate("""()=>{
+      test.cover.filter(p=>p.relay&&p.durability).forEach(p=>test.crumble(p,8));
+      Object.assign(test.player,{x:23.5,y:1.5});test.update(.03)
+    }""")
+    assert page.inner_text("#heading")=="OFFLINE"
+    page.wait_for_function("document.querySelector('#lastLine').textContent.includes('keeping the pool')")
+    print("Mia, White Knight, drones, livestream, freeze combos, rooftop checkpoint and ending passed")
+    page.click("#closeEnd")
+    assert page.input_value("#venue")=="9"
+    page.click("#startBtn")
+    page.click("#enter")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('head office')")
+    page.evaluate("""()=>{
+      const {player:p,props,update,board,travel,enemies}=test;
+      enemies.forEach(e=>e.stun=100);
+      window.go=(x,y)=>{Object.assign(p,{x,y,dir:-Math.PI/2,pitch:0});update(.03)};
+      window.claim=id=>{const a=props.find(p=>p.id===id);go(a.x,a.y)};
+      window.rideLift=n=>{board(n);travel(3.1);update(.03)};
+      for(const a of [...props,...enemies])if(test.map[a.y|0][a.x|0]!=='.')throw Error('Blocked spawn '+a.x+' '+a.y);
+      go(15.5,26.5);board(1);if(test.ride)throw Error('Unlocked reception');
+      const glass=props.find(a=>a.pane&&a.x===15.5);
+      go(15.5,13.3);test.move(p,0,-.2,.18);
+      if(p.y!==13.3)throw Error('Walked through glass');
+      test.fire();if(glass.durability!==1)throw Error('Glass hit');
+      test.crumble(glass,1);test.move(p,0,-.2,.18);
+      if(p.y>=13.3)throw Error('Blocked passage');
+      claim(27);go(15.5,26.5);
+    }""")
+    page.keyboard.press("e")
+    page.wait_for_function("!test.ride&&test.player.x===46.5")
+    page.evaluate("""()=>{
+      rideLift(-1);if(test.player.x!==15.5)throw Error('Down');
+      rideLift(1);claim(28);go(46.5,26.5);rideLift(1);
+      claim(29);go(15.5,56.5);
+      test.crumble(test.cover.find(a=>a.shred),5);
+      test.board(1);if(test.ride)throw Error('Unlocked HR');
+    }""")
+    page.keyboard.press("Escape")
+    page.reload()
+    page.click("#continue")
+    page.evaluate("""()=>{
+      const {player:p,soak,update,guru:b,cover,props}=test;
+      if(test.stats.files!==1||test.stats.panes!==1)throw Error('Checkpoint');
+      cover.filter(a=>a.shred||a.pane).forEach(a=>test.crumble(a,5));
+      test.board(1);test.travel(3.1);
+      soak(b,200,1);if(b.hp!==180)throw Error('Early damage');
+      Object.assign(p,{x:46.5,y:40.5});update(.03);
+      soak(b,200,1);b.wait=0;update(.03);
+      if(!b.mark||b.hp!==120)throw Error('No stamp');
+      soak(b,200,1);soak(b,200,1);
+      const team=test.enemies.filter(e=>e.team);
+      if(team.length!==4||!b.locked||b.hp!==60)throw Error('Team shield');
+      team.forEach(e=>soak(e,100,1));update(.03);soak(b,200,1);
+      Object.assign(p,{x:46.5,y:34.5});update(.03)
+    }""")
+    assert page.inner_text("#heading")=="RESIGNED"
+    page.wait_for_function("document.querySelector('#lastLine').textContent.includes('taking the chair')")
+    print("Tower, lift permissions, glass, records checkpoint, HR phases and resignation passed")
+    page.click("#closeEnd")
+    assert page.input_value("#venue")=="10"
+    page.click("#startBtn")
+    page.click("#enter")
+    page.evaluate("""()=>{
+      const {player:p,move,fire,update,props,enemies}=test;
+      if(test.slot!==0)throw Error("Weapon not earned");
+      for(let i=0;i<22;i++){move(p,0,-.103,.18);update(.03)}
+      if(test.slot!==9)throw Error("BFG pickup");
+      fire();for(let i=0;i<37;i++)update(.03);
+      if(test.stats.panes!==5||test.stats.kos!==5||p.ammo!==0)throw Error("BFG impact");
+      for(const a of [...props,...enemies])if(test.map[a.y|0][a.x|0]!=='.')throw Error("Blocked spawn");
+      const reachable=()=>{
+        const seen=new Set(),queue=[[21,38]];
+        while(queue.length){
+          const [x,y]=queue.pop(),n=y*64+x;
+          if(seen.has(n)||test.map[y][x]!=='.')continue;
+          seen.add(n);queue.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+        }
+        return (x,y)=>seen.has((y|0)*64+(x|0));
+      };
+      for(const id of [28,27,29]){
+        const a=props.find(q=>q.id===id),can=reachable();
+        if(can(21,2)||!can(a.x,a.y))throw Error("Broken lock "+id);
+        Object.assign(p,{x:a.x,y:a.y});update(.02);
+      }
+      if(!reachable()(21,2))throw Error("Unreachable exit");
+    }""")
+    page.keyboard.press('1')
+    page.keyboard.press('0')
+    page.keyboard.press('Escape')
+    page.reload()
+    page.click("#continue")
+    page.evaluate("""()=>{
+      const {player:p,update,guru:b,soak}=test;
+      if(test.slot!==9||test.stats.panes!==5)throw Error("BFG checkpoint");
+      Object.assign(p,{x:21.5,y:6.5});update(.03);
+      for(let phase=1;phase<=3;phase++){
+        if(b.phase!==phase||!test.arena)throw Error("Boss phase");
+        soak(b,100,9);
+        if(phase<3){
+          soak(b,100,9);
+          if(b.hp!==(3-phase)*60)throw Error("Vent shield");
+          for(let i=0;i<48;i++)update(.03);
+        }
+      }
+      Object.assign(p,{x:21.5,y:2.5});update(.03);
+    }""")
+    assert page.inner_text("#heading")=="HIGH PRESSURE"
+    print("BFG charge, five-target burst, three locks, checkpoint and Pressure King passed")
+    browser.close()
+    print("Charge, dodge, crash stun and soda collision tests passed")

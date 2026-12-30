@@ -1,98 +1,225 @@
-// SFX and music using WebAudio; prefers standalone WAVs in assets/sfx/, falls back to procedural synthesis
-(function(){
-  const SFX = {};
-  let ctx = null;
-  const buffers = {};
-  let menuLoop = null, levelLoop = null;
-  let menuMusicSource = null, levelMusicSource = null;
-
-  function ensureCtx(){ if(!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); } }
-
-  function createNoiseBuffer(durationSec=1){ ensureCtx(); const len = Math.floor(ctx.sampleRate * durationSec); const buf = ctx.createBuffer(1, len, ctx.sampleRate); const data = buf.getChannelData(0); for(let i=0;i<len;i++) data[i] = (Math.random()*2-1) * (1 - i/len); return buf; }
-
-  function playNoiseAt(time, dur, opts={filterFreq:1000, gain:0.5, type:'white'}){
-    ensureCtx(); const src = ctx.createBufferSource(); src.buffer = createNoiseBuffer(dur);
-    const bi = ctx.createBiquadFilter(); bi.type = 'bandpass'; bi.frequency.value = opts.filterFreq || 1000; bi.Q.value = opts.q||0.8;
-    const g = ctx.createGain(); g.gain.value = opts.gain || 0.5;
-    src.connect(bi).connect(g).connect(ctx.destination);
-    src.start(time); src.stop(time + dur + 0.02);
+// Decode once, start audio from the Start gesture, suspend on pause.
+(() => {
+  let ctx, music, effects, ready, active=false, source, offset=0, since=0;
+  const buffers={};
+  const files=['squirt','pump','splat','fill','grunt','hurt','backwash','surf','apex','gym','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet','glass','slap','metal','freeze','shatter',...Array.from({length:238},(_,i)=>'line'+i).filter((_,i)=>i<146||i>149)];
+  const script=["M'lady, may I have this dance?","I'm a gentleman, actually.","This hat is dry clean only!","Name three songs.","You're holding that wrong.","Hey! That's not waterproof!","Come on, give me a smile.","What's your number, sweetheart?","You got my good boot wet!","Sure. Do the sprinkler.","Then hold the door. From outside.","That's a shame.","Name three women who like you.","Still hit you, though.","Should've read the patch notes.","Give me a head start.","Nine one one. Want me to dial?","Great. Now do the socks."];
+  script.push(...["I clean up pretty well.","My robe shrank!","I'm with the band.","Not the hair!","You missed a spot.","My glasses are fogging up!","Can I get a selfie?","That's a rental!","Got any spare change?","My towel's soaked!","You're not on the list.","These shades cost a fortune!","Let's test that theory.","Good. Now it fits your ego.","Which one? The wristband?","Relax. It's mostly glue.","Yeah. You were moving.","And yet you still can't read the room.","Sure. Hold still. Say cheese.","So's your personality.","No. But you could use some.","That's literally its job.","Check under absolutely fabulous.","And you still didn't see that coming."]);
+  script.push(...["Nice parking. Did you land it?","Oh good. A drive-through car wash.","You brought a towel? Optimist.","Great. Even the soap has a fan club.","Backstage pass? I brought a hose.","Security? Who let you in?","I ordered a drink. I got a side quest.","Look at that. A rinse cycle with legs.","Smile, sweetheart. You’re on splash cam."]);
+  script.push(...["I came for shoes. Why am I armed?","No thanks. I’m allergic to desperate.","Do you validate parking?","I’d like to return this man.","Oh, this comes in my size.","Attention shoppers. Flash flood.","Cleanup on aisle everywhere.","Can I see your receipt?","Free sample, gorgeous?","Ma’am, no running in the mall!"]);
+  script.push(...["I said no ice, genius.","That wall had right of way.","Is that your idea of a mixer?","Aw, he comes with free refills.","Nice flash. Shame about the exposure.","I can still smell your personality.","Want a large?","Catch, sweetheart!","Free refills!","You gonna finish that?"]);
+  script.push(...["Put it on his tab.","Blue pass. Still no free drinks.","Oh, so this is where they hide the good stuff.","Last call, gentlemen.","I am way too sober for this.","Oops. Delicate cycle.","One token. Can I wash his mouth out?","Found the missing socks.","Look at that. A whole load of idiots.","I’m hanging on by a thread here.","Relax. It was a cover band.","I’m with the band. Against their wishes.","So that’s what the roadies were hiding.","Thank you, good night. Get a towel.","My ears are ringing. So’s my fist.","You break it, you buy it. He’s paying.","Store credit? I want cash.","Ooh, the employee discount.","Buy one, get two drenched.","Where the hell’s customer service?"]);
+  script.push(...["All inclusive? Does that include a restraining order?","I said poolside. Not drool side.","That’s a flotation device, not a personality.","Try factor fifty. For your ego.","Oh good. A lifeguard. Save yourself.","Oh, baby. This one has a motor.","I’m about to exfoliate your entire business model.","Now that’s a deep clean.","I found the minibar. It’s mostly chlorine.","Your seminar could’ve been an email.","Is this the part where you sell me a course?","Alpha male? Honey, you’re a beta test.","Refunds are available at the bottom of the pool.","Best vacation ever.","Welcome to the apex mindset!","Pain is a subscription!","Buy my platinum package!","My brand! It’s dissolving!","Need a pool buddy?","Let me do your back.","No splashing in my pool!"]);
+  script.push(...["I asked for a double espresso. I got leg day.","Spot you? I’m trying to avoid you.","Great. Now your followers can watch you drown in shame.","Cute shield. Does it come in adult sizes?","Two guns. Zero patience.","Protein powder. Just add water.","I found the emergency snacks.","Finally. A key to the locker room.","Oh, you want a drop set?","I’m counting that as cardio.","THAT’S IT! I’M FUCKING DONE!","I WANTED ONE FUCKING COFFEE!","Congratulations! You made this EVERYBODY’S problem!","OH, FOR FUCK’S SAKE! MOVE!","I SAID, LEAVE ME THE FUCK ALONE!","HOW’S THAT FOR A FUCKING WARM-UP?","NO! MORE! FUCKING! REPS!","SOMEBODY GET ME MY GODDAMN COFFEE!","Hey, can you spot me?","Say hi to my followers!","Try getting through this!"]);
+  script.push(...["Actually, I know how coffee works.","Great. A pyramid scheme with a loyalty card.","Try putting it in rice.","Read the room, Romeo.","A fucking cappuccino, Derek!","Two mics. Still nothing to say.","Oh look. A spin doctor.","And that's a wrap, dickhead.","Oh my God. That's fucking beautiful.","City water. My taxes at work.","I found the good beans.","That's one way to clear a table.","You cleaned WHAT?","Let me explain what women actually want.","Smash that subscribe button!","We're losing sponsors! Spin the desk!","Can we edit that out?","Sorry, we've just cleaned the machine.","One cappuccino for Roxy!","Actually, espresso is about pressure.","Have you heard of Bean Coin?","Hey, I'm working here!","Are you a parking ticket?","You know, you'd look prettier if you smiled."]);
+  script.push(...["I don't care what your power level is.","Your waifu deserves better.","Consider this your beach episode.","Skip cutscene. Skip. Skip!","Switch to decaf, sweetheart.","Congratulations. You've unlocked personal hygiene.","Good! Fucking ban me!","Oh, for fuck's sake. There's a second floor?","Admin privileges? Meet water damage.","Holy sprinkler. Forgive me for what I'm about to do.","I was gone for one coffee.","Mia! Get in the car. We're leaving.","VIP? Very irritating people.","One more panel and I'm going to snap.","You have violated the rules of this server!","Activating the firewall!","Admin privileges! Everyone, get her!","My warranty!","Behold my ultimate technique!","She's limited edition!","Hold still! Just one photo!","In the original manga...","I can taste the colours!","You're on timeout!"]);
+  script.push(...["Of course not.","I brought the fucking hydrant.","You wanted a cold bitch? Congratulations.","Nobody asked you, Sir Lancelot.","Like, share, and get the hell out of my way.","Now that's a cold open.","How's your liquid asset?","I'm putting your career on ice.","Mia, I'm keeping the pool.","Tell them to check their spam folder.","I found the minibar. Send help.","Try defrosting your personality.","Roxy, please tell me you didn't bring the pressure washer.","Oh, thank God.","Blue pass. Check the studio freezer.","He's live! Stop him before he calls his friends!","The gold pass opens the roof. Kill the feed!","Roxy? Did you just buy a mansion?","Stand back! I'll protect you!","Chat, are we seeing this?","Let's give the boys a boost!","My drones pay for themselves!"]);
+  function call(...ids){
+    for(const i of ids)if(!used.has(i)){pending.push(i);used.add(i)}
   }
-
-  SFX.init = function(){ ensureCtx(); if(ctx.state === 'suspended') ctx.resume(); };
-
-  // load sample WAV files from assets/sfx
-  SFX.loadSamples = async function(){ try{ ensureCtx(); const names = ['shot','reload','grunt','hurt','menu_loop','level_loop']; for(const n of names){ try{ const resp = await fetch('assets/sfx/' + n + '.wav'); if(!resp.ok) continue; const ab = await resp.arrayBuffer(); const buf = await ctx.decodeAudioData(ab); buffers[n] = buf; }catch(e){} } }catch(e){} };
-
-  function playBuffer(buf, when=0, opts={gain:1, loop:false}){
-    if(!buf) return null;
-    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = !!opts.loop;
-    const g = ctx.createGain(); g.gain.value = opts.gain || 1.0;
-    src.connect(g).connect(ctx.destination);
-    src.start(ctx.currentTime + when);
-    return src;
+  script.push(...["I'm here to file a complaint.","Relax. I'm using the service lift.","I just opened up the floor plan.","Good. Tell them I'm working remotely.","I thought that said free stationery.","Oh, I'm about to circle back.","I am the fucking water cooler.","I'm putting in my two weeks. Of rain.","Karen, I don't even work here!","This meeting could've been an email.","Consider this my exit interview.","I want that in writing.","Tell payroll to deduct it from my bonus.","I'm taking the chair.","I found the executive bathroom.","Paper beats rock. Water beats paperwork.","Roxy? Why are you in their head office?","Please don't flood another building.","Did I just hear a window break?","Security's looking for you on twelve.","That's the shredder. Feed it their files.","The boss wants to circle back.","Roxy, step away from the water cooler.","She's calling in the whole department!","Roxy, are you actually stealing office furniture?","Blue badge first. Try reception.","The glass is cheaper than the doors.","Human Resources. This is Karen.","We need to discuss your attitude.","Mandatory team building!","Your position has been eliminated!","I'll need that in triplicate.","Can you sign for this?","Have you tried turning it off?","No question."]);
+  let broadcastTimer;
+  function cue(i){
+    if(returnSong&&((i>=146&&i<=149)||i>=171)){pending.push(i);return}
+    pending.length=0;silence();next=0;pending.push(i);tick();
   }
-
-  SFX.play = function(name){ ensureCtx(); const now = ctx.currentTime;
-    if(name==='shot'){
-      if(buffers['shot']){ playBuffer(buffers['shot']); return; }
-      playNoiseAt(now, 0.12, {filterFreq:1200, gain:0.6, q:1});
-      const o = ctx.createOscillator(); const g = ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(1500, now); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.3, now+0.01); g.gain.exponentialRampToValueAtTime(0.001, now+0.12); o.connect(g).connect(ctx.destination); o.start(now); o.stop(now+0.14);
-    } else if(name==='reload'){
-      if(buffers['reload']){ playBuffer(buffers['reload']); return; }
-      const dur = 0.9; const buf = createNoiseBuffer(dur);
-      const src = ctx.createBufferSource(); src.buffer = buf;
-      const f = ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(400, now); f.frequency.linearRampToValueAtTime(2400, now+dur);
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.25, now+0.15); g.gain.linearRampToValueAtTime(0.05, now+dur);
-      src.connect(f).connect(g).connect(ctx.destination); src.start(now); src.stop(now+dur+0.05);
-    } else if(name==='grunt'){
-      if(buffers['grunt']){ playBuffer(buffers['grunt']); return; }
-      const o = ctx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(120, now);
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.6, now+0.02); g.gain.exponentialRampToValueAtTime(0.001, now+0.28);
-      const bi = ctx.createBiquadFilter(); bi.type='lowpass'; bi.frequency.value = 800;
-      o.connect(bi).connect(g).connect(ctx.destination); o.start(now); o.stop(now+0.32);
-      playNoiseAt(now, 0.18, {filterFreq:700, gain:0.2});
-    } else if(name==='hurt'){
-      if(buffers['hurt']){ playBuffer(buffers['hurt']); return; }
-      const o = ctx.createOscillator(); o.type='sawtooth'; const g = ctx.createGain(); const nowt = now;
-      const lfo = ctx.createOscillator(); lfo.type='sine'; lfo.frequency.value = 6;
-      const lfoGain = ctx.createGain(); lfoGain.gain.value = 12; lfo.connect(lfoGain);
-      const freqParam = o.frequency; lfoGain.connect(freqParam);
-      o.frequency.setValueAtTime(600, nowt);
-      g.gain.setValueAtTime(0.001, nowt); g.gain.exponentialRampToValueAtTime(0.8, nowt+0.02); g.gain.exponentialRampToValueAtTime(0.001, nowt+0.4);
-      const hp = ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value = 200;
-      o.connect(hp).connect(g).connect(ctx.destination); lfo.start(nowt); o.start(nowt); o.stop(nowt+0.45); lfo.stop(nowt+0.45);
+  function onAir(i){
+    caption.className='live';caption.textContent='ON AIR / DEREK  •  '+script[i];
+    document.getElementById('air').hidden=false;
+    play('metal');next=ctx.currentTime+2.75;
+    pending.unshift(i-9);
+    broadcastTimer=setTimeout(()=>{document.getElementById('air').hidden=true},2650);
+  }
+  const pending=[];
+  let returnSong=null;
+  function snap(n){
+    pending.length=0;silence();next=0;
+    pending.push(122+[0,1,5,6,7,2,3,4][n%8]);
+    resumeFury();tick();
+  }
+  function resumeFury(){returnSong=song;track('fury')}
+  function calm(){
+    if(!returnSong)return;
+    const name=returnSong;returnSong=null;track(name);
+  }
+  function scene(stage){
+    if(returnSong){pending.push(105+stage);return}
+    pending.length=0;silence();next=0;
+    pending.push(105+stage);
+  }
+  function quip(id){
+    const index=42+id;
+    if(used.has(index)||pending.some(i=>i>=171)||pending.some(i=>i>=137&&i<=150))return;
+    used.add(index);
+    // Give a fresh reaction priority over older location chatter.
+    if(index>=71&&!(pending[0]>=122))pending.unshift(index);else pending.push(index);
+    if(pending.length>2)pending.pop();
+  }
+  function tick(){
+    if(pending.length&&active&&!talking&&ctx.currentTime>=next&&pending[0]>=146&&pending[0]<=149){onAir(pending.shift());return}
+    if(pending.length && active && !talking && ctx.currentTime>=next && buffers['line'+pending[0]])
+      talk(0,false,pending.shift());
+  }
+  let venue=0;
+  let voice,duck,talking,serial=0,sequence=[0,0,0],next=0,used=new Set();
+  let sampleAt=0;
+  function mouth(){
+    if(!talking)return 0;
+    const b=talking.buffer, data=b.getChannelData(0);
+    const start=Math.floor((ctx.currentTime-sampleAt)*b.sampleRate);
+    if(start<0)return 0;
+    let power=0;
+    for(let i=start;i<Math.min(data.length,start+1024);i+=4)power+=data[i]*data[i];
+    return power>3.1?2:power>.052?1:0;
+  }
+  const caption=document.getElementById('caption');
+  function silence(){
+    serial++;clearTimeout(broadcastTimer);document.getElementById('air').hidden=true;
+    if(talking){talking.onended=null;talking.stop();talking=null}
+    if(duck)duck.gain.setTargetAtTime(1,ctx.currentTime,.11);
+    caption.textContent='';
+  }
+  function resetTalk(index){
+    pending.length=0;silence();returnSong=null;song=index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;sequence=[0,0,0];next=0;used.clear();
+  }
+  function talk(kind,wet=false,solo=0){
+    if(!active||talking||ctx.currentTime<next||(!solo&&(!buffers.line17||pending.length)))return false;
+    if(venue===10&&!solo)return false;
+    if(venue>=4&&!solo&&(wet||kind>(venue===8?3:venue===7?5:venue===6?3:2)))return false;
+    const boss=solo>=105&&solo<=108;
+    const first=kind*3;
+    const index=solo|| (venue===9?235+kind:venue===8?199+kind:venue===7?175+kind:venue===6?152+kind:venue===5?130+kind:venue===4?109+kind:kind===3?67+venue:venue===3?58+kind:venue===0?first+(wet?2:sequence[kind]%2):18+kind*4+(venue-1)*2+Number(wet));
+    const supreme=solo>=171&&solo<=174;
+    const answer=solo>=219&&solo<=226?solo-16:solo===227?216:solo>=230&&solo<=234?[211,212,210,213,215][solo-230]:solo===193?181:solo===194?182:solo===198?189:supreme?[163,164,165,168][solo-171]:boss?[100,101,102,103][solo-105]:solo===150?145:solo||(venue===9?[218,214,208][kind]:venue===8?184+kind:venue===7?157+kind:venue===6?133+kind:venue===5?113+kind:venue===4?93+kind:kind===3?[63,61,64,61][venue]:venue===3?[54,52,53][kind]:index+(venue?12:9));
+    if(!buffers['line'+index]||!buffers['line'+answer])return false;
+    if(!solo&&used.has(index))return false;
+    used.add(index);
+    if(!wet&&!solo&&kind<3)sequence[kind]++;
+    const ticket=++serial;
+    duck.gain.setTargetAtTime(.48,ctx.currentTime,.04);
+    function speak(i){
+      const s=talking=ctx.createBufferSource();
+      s.buffer=buffers['line'+i];s.connect(voice);
+      const roxy=i===answer;
+      const mia=i>=219&&i<=229||i>=193&&i<=198;
+      caption.className=mia?'mia':roxy?'roxy':'';
+      caption.textContent=(mia?'MIA':roxy?'ROXY':i>=230&&i<=234?'KAREN / HR':venue===9?['INTERN','IT SUPPORT','MANAGER'][kind]:venue===8?['WHITE KNIGHT','INFLUENCER','PODCAST BRO','CRYPTO BRO'][kind]:supreme?'SUPREME MOD':venue===7?['SENSEI','PILLOW KNIGHT','PHOTOGRAPHER','LORE MASTER','GOBLIN','MODERATOR'][kind]:i===150?'BARISTA':boss?'THE ALPHA':venue===6?['MANSPLAINER','CRYPTO BRO','LAPTOP NOMAD','PICKUP ARTIST'][kind]:venue===5?['GYM BRO','STREAMER','POWERLIFTER'][kind]:venue===4?['SNORKEL','SUNBLOCK','LIFEGUARD'][kind]:kind===3?'BIG FIZZ':[['FEDORA','GAMER','BIKER'],['BATHROBE','JANITOR','TOWEL GUY'],['GLAM','PAPARAZZO','BOUNCER'],['CLERK','COLOGNE','MALL COP']][venue][kind])+'  /  '+script[i];
+      s.onended=()=>{
+        if(ticket!==serial)return;
+        talking=null;
+        if(!roxy)speak(answer);
+        else{next=ctx.currentTime+.65;silence()}
+      };
+      sampleAt=ctx.currentTime+(roxy?.12:0);s.start(sampleAt);
     }
+    speak(index);return true;
+  }
+  async function prepare(){
+    ctx=new AudioContext();
+    music=ctx.createGain(); effects=ctx.createGain();
+    voice=ctx.createGain();duck=ctx.createGain();voice.connect(ctx.destination);music.connect(duck).connect(ctx.destination); effects.connect(ctx.destination);
+    for(const [id,bus] of [['voices',voice],['music',music],['effects',effects]]){
+      const slider=document.getElementById(id);
+      slider.oninput=()=>{bus.gain.value=Number(slider.value)/100};
+      slider.oninput();
+    }
+    await Promise.all(files.map(async name=>{
+      const path='assets/audio/'+name+(['backwash','surf','apex','gym','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet'].includes(name)||name.startsWith('line')?'.ogg':'.wav');
+      const res=await fetch(path);
+      buffers[name]=await ctx.decodeAudioData(await res.arrayBuffer());
+    }));
+  }
+  function play(name){
+    if(name==='launch'||name==='burst'){
+      const pop=name==='burst',s=ctx.createBufferSource();
+      if(!active||!buffers.splat)return;
+      s.buffer=buffers[pop?'splat':'pump'];s.playbackRate.value=pop?.54:.62;
+      s.connect(effects);s.start();if(pop)play('splat');
+      const osc=ctx.createOscillator(),env=ctx.createGain(),now=ctx.currentTime;
+      osc.frequency.setValueAtTime(pop?170:350,now);
+      osc.frequency.exponentialRampToValueAtTime(43,now+.29);
+      env.gain.setValueAtTime(.38,now);env.gain.exponentialRampToValueAtTime(.001,now+.32);
+      osc.connect(env).connect(effects);osc.start();osc.stop(now+.34);return;
+    }
+    if(name==='foam'){play('fill');play('splat');return}
+    if(!active || !buffers[name])return;
+    const src=ctx.createBufferSource(), level=ctx.createGain();
+    src.buffer=buffers[name];
+    src.playbackRate.value=({pump:.78,fill:.6,grunt:.85}[name]||1)*(.955+Math.random()*.09);
+    level.gain.value={splat:.6,hurt:.48,grunt:.38,pump:1.25}[name]||1;
+    src.connect(level).connect(effects);src.start();
+    // Add a short filtered spray tail behind the trigger.
+    if(name==='squirt'||name==='pump'||name==='splat'){
+      const dur=name==='pump'?.29:.115, t=ctx.currentTime;
+      const hiss=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),env=ctx.createGain();
+      hiss.buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*dur),ctx.sampleRate);
+      const a=hiss.buffer.getChannelData(0);
+      for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+      filter.type='bandpass';filter.frequency.setValueAtTime(name==='pump'?1900:4800,t);
+      filter.frequency.exponentialRampToValueAtTime(580,t+dur);
+      env.gain.setValueAtTime(name==='pump'?.55:.24,t);
+      env.gain.exponentialRampToValueAtTime(.002,t+dur);
+      hiss.connect(filter).connect(env).connect(effects);hiss.start();
+    }
+  }
+  let song='backwash',motor;
+  function track(name){
+    if(returnSong&&name!=='fury'){returnSong=name;return}
+    if(song===name)return;
+    song=name;offset=0;
+    if(source){source.stop();source=null}
+    if(active)window.sfx.playMusic();
+  }
+  function jet(on){
+    if(!on&&motor){motor.stop();motor=null}
+    if(!on||motor||!active||!buffers.jet)return;
+    const gain=ctx.createGain();gain.gain.value=.31;
+    motor=ctx.createBufferSource();motor.buffer=buffers.jet;
+    motor.loop=true;motor.loopStart=.42;motor.loopEnd=3.55;
+    motor.connect(gain).connect(effects);motor.start();
+  }
+  window.sfx={call,cue,
+    ending(i){
+      silence();pending.length=0;
+      if(i===189||i===216){
+        const q=i===216?227:198;
+        returnSong=null;active=true;track(i===216?'office':'villa');
+        if(buffers['line'+q]&&buffers['line'+i]){
+          const ticket=serial;
+          const question=talking=ctx.createBufferSource();question.buffer=buffers['line'+q];
+          question.connect(voice);question.start();
+          document.getElementById('lastLine').textContent=i===216?'Mia  /  “'+script[q]+'”':'Mia  /  “Roxy? Did you just buy a mansion?”';
+          question.onended=()=>{
+            if(serial!==ticket)return;
+            document.getElementById('lastLine').textContent=i===216?'Roxy  /  “'+script[i]+'”':'Roxy  /  “Mia, I’m keeping the pool.”';
+            talking=ctx.createBufferSource();talking.buffer=buffers['line'+i];talking.connect(voice);talking.start();
+          };
+          return;
+        }
+      }
+      if(i===168){returnSong=null;active=true;track('expo')}
+      if(i===151){returnSong=null;active=true;track('sunset')}
+      if(i===156&&source){source.stop();source=null}
+      if(!buffers['line'+i])return;
+      talking=ctx.createBufferSource();talking.buffer=buffers['line'+i];talking.connect(voice);talking.start();
+    },
+    snap,resumeFury,calm,jet,scene,track,tick,quip,mouth,talk,resetTalk,
+    init(){ready??=prepare().catch(console.error);ctx?.resume()},
+    async playMusic(){
+      active=true;await ready;
+      if(!active||source||!buffers[song])return;
+      source=ctx.createBufferSource();source.loop=true;source.buffer=buffers[song];
+      source.connect(music);since=ctx.currentTime;source.start(0,offset);
+    },
+    stopMusic(end){
+      active=false;jet(false);
+      if(end)silence();
+      else ctx?.suspend();
+      if(source){
+        offset=(offset+ctx.currentTime-since)%source.buffer.duration;
+        source.stop();source=null;
+      }
+    },
+    play
   };
-
-  // music: prefer loop samples if present
-  function startMenuMusic(){ ensureCtx(); stopMenuMusic(); const period = 4.0;
-    if(buffers['menu_loop']){ menuMusicSource = playBuffer(buffers['menu_loop'], 0, {gain:0.8, loop:true}); return; }
-    menuLoop = setInterval(()=>{
-      const base = ctx.createOscillator(); const g = ctx.createGain(); base.type='triangle'; base.frequency.value = 110; g.gain.value = 0.08; base.connect(g).connect(ctx.destination); base.start(ctx.currentTime); base.stop(ctx.currentTime+period);
-      const notes = [440, 523.25, 659.25, 587.33];
-      notes.forEach((n,i)=>{ const o = ctx.createOscillator(); const gg = ctx.createGain(); o.type='square'; o.frequency.value = n; gg.gain.value = 0.0; o.connect(gg).connect(ctx.destination); const start = ctx.currentTime + i*0.15; gg.gain.setValueAtTime(0.0001, start); gg.gain.exponentialRampToValueAtTime(0.08, start+0.08); gg.gain.exponentialRampToValueAtTime(0.001, start+0.5); o.start(start); o.stop(start+0.6); });
-    }, period*1000);
-  }
-  function stopMenuMusic(){ if(menuLoop){ clearInterval(menuLoop); menuLoop = null; } }
-
-  function startLevelMusic(){ ensureCtx(); stopLevelMusic();
-    if(buffers['level_loop']){ levelMusicSource = playBuffer(buffers['level_loop'], 0, {gain:0.85, loop:true}); return; }
-    levelLoop = setInterval(()=>{
-      const now = ctx.currentTime;
-      const bass = ctx.createOscillator(); bass.type='sawtooth'; bass.frequency.value = 55; const gb = ctx.createGain(); gb.gain.value = 0.06; bass.connect(gb).connect(ctx.destination); bass.start(now); bass.stop(now+2.4);
-      const leadNotes = [330, 392, 440, 494, 523]; leadNotes.forEach((n,i)=>{ const o = ctx.createOscillator(); const gg = ctx.createGain(); o.type='sine'; o.frequency.value = n; gg.gain.value = 0.0; o.connect(gg).connect(ctx.destination); const s = now + 0.2 + i*0.25; gg.gain.setValueAtTime(0.001, s); gg.gain.exponentialRampToValueAtTime(0.09, s+0.06); gg.gain.exponentialRampToValueAtTime(0.001, s+0.5); o.start(s); o.stop(s+0.6); });
-    }, 2500);
-  }
-  function stopLevelMusic(){ if(levelLoop){ clearInterval(levelLoop); levelLoop = null; } }
-
-  function stopMusicSources(){ try{ if(menuMusicSource){ try{ menuMusicSource.disconnect(); }catch(e){} menuMusicSource = null; } if(levelMusicSource){ try{ levelMusicSource.disconnect(); }catch(e){} levelMusicSource = null; } }catch(e){}
-  }
-
-  SFX.playMusic = function(name){ ensureCtx(); if(name==='menu'){ startMenuMusic(); } else if(name==='level'){ startLevelMusic(); } };
-  SFX.stopMusic = function(name){ ensureCtx(); if(name==='menu'){ stopMenuMusic(); } else if(name==='level'){ stopLevelMusic(); } else { stopMenuMusic(); stopLevelMusic(); } stopMusicSources(); };
-
-  // auto-load samples when initialized (non-blocking)
-  try{ SFX.init(); SFX.loadSamples(); }catch(e){}
-
-  window.sfx = SFX;
 })();

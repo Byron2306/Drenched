@@ -44,3 +44,20 @@ Texture usage map (proposed):
 Notes:
 - The web prototype loads textures from the project root; run via a local HTTP server to avoid browser image restrictions.
 - Tell me if you'd prefer different texture assignments (e.g., use `wallwood.png` for wooden rooms).
+
+## R15 · Corporate Culture
+
+Choose venue 10 or finish Unsubscribed. Head northeast for the first badge and return to the south lift. Press E to ascend and X to descend. Hold Tab for a map of your floor.
+
+* Reception — Find blue. Try the west side for the pump.
+* Operations — Find payroll. Break glazed partitions and desks to open firing lanes. Spray alarm beacons before they alert the floor.
+* Records — Destroy both shredders marked X and collect gold.
+* Human Resources — Breach the boardroom. Move out of the stamp ring and soak the summoned team to drop Karen’s shield.
+
+Build an offline copy with `python tools/standalone.py Drenched-R15.html`. The browser regression suite runs with `python tools/test_combat.py` and Playwright Chromium. Set `CHROMIUM` to use another Chromium executable.
+
+## R16 · Water Works
+
+Choose venue 11 or finish Corporate Culture. Walk forward to pick up the Big Fucking Geyser. Press 0 to reselect it. Click once to charge, keep aiming through the half-second windup, and press R to refill after firing. The blast breaks the test bay glass and clears nearby projectiles. Solid walls block the splash.
+
+Collect northwest blue, northeast red and central gold in any order. Head north and dodge the Pressure King’s volleys while the tank vents.
