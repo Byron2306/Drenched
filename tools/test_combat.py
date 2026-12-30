@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -656,6 +656,55 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert page.inner_text("#heading")=="CLEARED FOR TAKEOFF"
     page.wait_for_function("document.querySelector('#lastLine').textContent.includes('airport')")
     print("Airport transfer, voices, bags, walkways, security, rebooking, save, captain and boarding passed")
+    assert page.input_value("#venue")=="14"
+    page.click("#closeEnd")
+    page.click("#startBtn")
+    page.click("#enter")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('upgraded')")
+    page.evaluate("""()=>{
+      const {player:p,stats:s,update,keys,props,map,enemies,shipUse,render,shipStep}=test;
+      if(!(test.inventory&2048))throw Error('Airport carry');
+      for(const a of [...props,...enemies])if(map[a.y|0][a.x|0]!=='.')throw Error('Ship spawn '+a.x+','+a.y);
+      const can=(x,y)=>test.route({...p,goal:y*64+x})>=0;
+      if(!can(6,26)||!can(32,26)||!can(19,21)||can(7,11))throw Error('Bulkhead');
+      for(const e of enemies)e.stun=100;
+      keys.clear();Object.assign(p,{x:19.5,y:55.5});
+      for(let i=0;i<22;i++)update(.05);
+      const x=p.x;keys.add('z');update(.05);keys.clear();
+      if(Math.abs(p.x-x)>.01||s.flood[0]<=.18)throw Error('Brace / leak');
+      Object.assign(p,{x:32.5,y:27.5});shipUse();render();
+      let old=s.flood[1];update(.05);
+      if(s.seals!==2||old<=s.flood[1])throw Error('Seal');
+      Object.assign(p,{x:19.5,y:22.5});shipUse();
+      if(s.pump)throw Error('Early pump');
+      Object.assign(p,{x:6.5,y:27.5});shipUse();
+      Object.assign(p,{x:19.5,y:22.5});shipUse();
+      if(!s.pump||!can(7,11)||!can(31,11)||test.zAt(19,11)<1)throw Error('Bow');
+      keys.add('tab');render();keys.clear();
+      for(let i=0;i<90;i++)update(.05);
+      if(s.flood.some(Boolean))throw Error('Drain');
+    }""")
+    page.keyboard.press("Escape")
+    page.reload()
+    page.click("#continue")
+    page.evaluate("""()=>{
+      const {player:p,stats:s,shipUse,render,update,soak,guru:g}=test;
+      if(!s.pump||test.map[18][19]!=='.')throw Error('Ship checkpoint');
+      Object.assign(p,{x:19.5,y:13.5});update(.05);g.wait=0;update(.05);
+      if(!test.arena||!g.wind)throw Error('Admiral');
+      g.wind=.01;update(.05);render();
+      if(!test.cups.some(c=>c.kind==='lobster'))throw Error('Lobster');
+      Object.assign(p,{x:7.5,y:12.5});s.roll=1;shipUse();
+      if(s.launched)throw Error('Unsafe launch');
+      s.roll=0;shipUse();
+      if(!s.launched)throw Error('Crew');
+      Object.assign(p,{x:31.5,y:12.5});shipUse();
+      if(!g.hp)throw Error('Early escape');
+      soak(g,99,1);shipUse();
+    }""")
+    assert page.inner_text("#heading")=="SHIP HAPPENS"
+    page.wait_for_function("document.querySelector('#lastLine').textContent.includes('Say the words')")
+    print("Ship route, roll, brace, leaks, pump, reload, lobster volley, two launches and finale passed")
     page.evaluate("""()=>{
       const {player:p,keys,reset,update,fire,render,stepOK,credit}=test;
       for(const v of [4,5,6,7,8,9,11,12]){

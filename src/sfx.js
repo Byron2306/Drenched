@@ -2,7 +2,7 @@
 (() => {
   let ctx, music, effects, ready, active=false, source, offset=0, since=0;
   const buffers={};
-  const files=['squirt','pump','splat','fill','grunt','hurt','backwash','airport','surf','apex','gym','wedding','wild','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet','glass','slap','metal','freeze','shatter',...Array.from({length:335},(_,i)=>'line'+i).filter((_,i)=>i<146||i>149)];
+  const files=['squirt','pump','splat','fill','grunt','hurt','backwash','cruise','airport','surf','apex','gym','wedding','wild','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet','glass','slap','metal','freeze','shatter',...Array.from({length:355},(_,i)=>'line'+i).filter((_,i)=>i<146||i>149)];
   const script=["M'lady, may I have this dance?","I'm a gentleman, actually.","This hat is dry clean only!","Name three songs.","You're holding that wrong.","Hey! That's not waterproof!","Come on, give me a smile.","What's your number, sweetheart?","You got my good boot wet!","Sure. Do the sprinkler.","Then hold the door. From outside.","That's a shame.","Name three women who like you.","Still hit you, though.","Should've read the patch notes.","Give me a head start.","Nine one one. Want me to dial?","Great. Now do the socks."];
   script.push(...["I clean up pretty well.","My robe shrank!","I'm with the band.","Not the hair!","You missed a spot.","My glasses are fogging up!","Can I get a selfie?","That's a rental!","Got any spare change?","My towel's soaked!","You're not on the list.","These shades cost a fortune!","Let's test that theory.","Good. Now it fits your ego.","Which one? The wristband?","Relax. It's mostly glue.","Yeah. You were moving.","And yet you still can't read the room.","Sure. Hold still. Say cheese.","So's your personality.","No. But you could use some.","That's literally its job.","Check under absolutely fabulous.","And you still didn't see that coming."]);
   script.push(...["Nice parking. Did you land it?","Oh good. A drive-through car wash.","You brought a towel? Optimist.","Great. Even the soap has a fan club.","Backstage pass? I brought a hose.","Security? Who let you in?","I ordered a drink. I got a side quest.","Look at that. A rinse cycle with legs.","Smile, sweetheart. You’re on splash cam."]);
@@ -21,6 +21,7 @@
   script.push(...["Oh, fuck off. I'm on annual leave.", "That swimsuit needs planning permission.", "He's processing some very big feelings.", "Stairs? In this economy?", "Swallow the whistle, sweetheart.", "The fish have unionised.", "That's a very brave little noodle.", "Blink twice if you need help, birdie.", "I'm calling him a plumber.", "Mia. Who the fuck is getting married?", "Great. Even the water's against me.", "Like, subscribe, and get absolutely soaked.", "Congratulations. You're a grandmother.", "Dibs on the flamingo.", "Right. Who put decaf in the wave machine?", "Four quarters make a whole. You're welcome.", "This is my indoor voice.", "Your warranty's just expired.", "Tell them I'm in a meeting.", "We get one day off, and you flood a whole city.", "That guy's Speedo is hanging on for dear life.", "Why is that duck ticking?", "Roxy, there's a staircase.", "Can you make that lifeguard stop?", "Did you just break the aquarium?", "Here comes a dad with a pool noodle.", "He's riding a giant flamingo.", "Roxy, please don't call him Daddy.", "I got us matching wedding invitations!", "The river's running backwards!", "That drone's livestreaming you.", "Did that duck just have babies?", "Which float are you taking?", "You flooded the coffee stand.", "I said turn it a quarter turn!", "The geyser has a volume knob, you know.", "Check the warranty on that tank.", "Roxy? City Hall's on line two."]);
   script.push(...["Then why's she invited every man I've blocked?","It was fucking fruitcake.","A lady never tells.","Oh, for fuck's sake.","How much time have you got?","Jesus Christ, Mia!","That's my girl.","I'm calling it Champagne Supernova.","It's a wedding. I'm supposed to make a toast.","The bar's open. So's the roof.","I can see why he's single.","I object to the entire fucking playlist.","That's his third career in one speech.","Did he just indicate before running me over?","I think we've lost the deposit.","Where are we flying?","I brought something blue.","Tell the photographer to use landscape.","Roxy, please. It's my sister's special day.","That cake cost twelve thousand rand!","Where the hell were you hiding that hydrant?","Is he seriously recording a podcast?","The priest asked if anyone objects.","I LEARNED IT FROM YOU!","I AM SO FUCKING DONE!","What did you do to that bottle?","Please don't shake it!","There goes the chandelier.","That's my uncle Dennis.","Get those speakers off the dance floor!","He's doing a sales pitch at my sister's wedding!","He's got a fucking golf cart!","My sister says thank you.","Anywhere without a best man.","I found a shortcut through the kitchen.","Hold still, I've got you!","As a high value male, I believe...","Welcome to my live wedding podcast!","Everybody on the dance floor!","Buckle up, ladies!","Please remember to subscribe!"]);
   script.push(...["Does a pressure washer count as a liquid?","It's under a hundred mils. Per second.","That pink suitcase is mine!","Then why's it got my bloody underwear?","Roxy, that's the wrong carousel.","Good. I've always wanted a divorce from my luggage.","The moving walkway is ending.","So is my fucking patience.","He's filming us, Rox!","Smile, dickhead. You're about to go viral.","They've changed our gate!","Of course they have. I was enjoying the walk.","Final call! Run!","I'm running! My tits are already in business class!","Did we make it?","Yeah. Where's the plane?","I booked us a cruise.","Mia. Why the fuck are we at an airport?"]);
+  script.push(...["Roxy! We got upgraded!","Mia. That's a fucking lifeboat.","They said the drinks were bottomless.","So's the bloody boat.","Is that man wearing a duck?","Finally. A man with emotional support.","My cabin's got a sea view!","Mine's got the actual fucking sea.","Should I plug the hole with a towel?","Use the bloke who sold us the cruise.","The buffet's sliding past!","Grab the prawns. Fuck the luggage.","He says he's the admiral.","Of what? The fucking bath?","Pull both handles when we're level!","I've been unbalanced since check-in.","Do we tip the crew?","We just tipped the entire ship.","I've booked us a music festival.","On land, Mia. Say the words."]);
   let broadcastTimer,melting=false;
   function cue(i){
     if(melting){pending.push(i);return}
@@ -85,7 +86,7 @@
     caption.textContent='';
   }
   function resetTalk(index){
-    pending.length=0;silence();returnSong=null;song=index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;sequence=[0,0,0];next=0;used.clear();
+    pending.length=0;silence();returnSong=null;song=index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;sequence=[0,0,0];next=0;used.clear();
   }
   function talk(kind,wet=false,solo=0){
     if(!active||talking||ctx.currentTime<next||(!solo&&(!buffers.line17||pending.length)))return false;
@@ -136,7 +137,7 @@
     // Keep song PCM out of the common effects bank. Bound concurrent decoding
     // so a reload does not allocate hundreds of conversion buffers at once.
     const queue=files.filter(name=>!songs.has(name));
-    if(venue>=12)queue.unshift(...queue.splice(queue.indexOf(venue===13?'line317':'line276')));
+    if(venue>=12)queue.unshift(...queue.splice(queue.indexOf(venue===14?'line335':venue===13?'line317':'line276')));
     async function worker(){
       while(queue.length){
         const name=queue.shift();
@@ -145,7 +146,7 @@
     }
     await Promise.all(Array.from({length:8},worker));
   }
-  const songs=new Set(['backwash','airport','surf','apex','gym','wedding','wild','works','office','review','elevator','villa','expo','grind','studio','sunset','fury']);
+  const songs=new Set(['backwash','cruise','airport','surf','apex','gym','wedding','wild','works','office','review','elevator','villa','expo','grind','studio','sunset','fury']);
   async function decode(name){
     const ogg=songs.has(name)||name==='jet'||name==='geyser'||name.startsWith('line');
     const path='assets/audio/'+name+(ogg?'.ogg':'.wav');
@@ -234,7 +235,7 @@
       const ticket=serial;
       const scene={
         189:['villa',198,189],216:['office',227,216],247:['wild',266,247],
-        253:['works',272,253],291:['wedding',291,309],331:['airport',331,332,333,334]
+        253:['works',272,253],291:['wedding',291,309],351:['cruise',351,352,353,354],331:['airport',331,332,333,334]
       }[i];
       if(scene){
         const [theme,...lines]=scene;

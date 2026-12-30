@@ -1,6 +1,15 @@
-# Drenched · R21 Final Call
+# Drenched · R22 Ship Happens
 
-R21 opens at Airport on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R22 opens aboard the MV Mistake on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## Cruise Ship · Ship Happens
+
+Venue 15 follows the airport. Your weapons carry over. Hold **Z** to brace against the roll and the Admiral’s surge. Aiming also braces you with weapons that support zoom. The top left gauge turns green around level trim.
+
+1. Leave the Lido deck via either side of the piano bar. Turn the red valves in the west and east holds with **E** in either order. Water slows movement and hurts at high levels. Each valve stops its own leak and starts a slow drain.
+2. Run the pump north of the bar to drain both holds quickly and unlock the incline. Three cracked panels conceal weapons, one aft and two amidships.
+3. Duck-ring tourists charge, cruise hosts knock you back with their microphones and deckhands throw octopuses that slow you down. On the upper deck, dodge the Admiral’s lobster spreads and brace for his surge.
+4. Press **E** in the green window beside the west lifeboat. Launching the crew stuns nearby enemies. Soak the Admiral and launch the east boat in the green to escape. If you miss a window, wait for the roll to reverse.
 
 ## Airport · Final Call
 
@@ -44,8 +53,8 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R21.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R22.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
-All fourteen venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
+All fifteen venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
 The browser suite runs combat encounters, saves, boss transitions and objective logic. The R20 route check walks the grid using height constraints with destructible obstructions treated as removable. It checks all eight new secret doors with live shots and pickups. These scripted checks do not model a complete human playthrough.
