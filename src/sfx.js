@@ -2,7 +2,7 @@
 (() => {
   let ctx, music, effects, ready, active=false, source, offset=0, since=0;
   const buffers={};
-  const files=['squirt','pump','splat','fill','grunt','hurt','backwash','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet','glass','slap','metal','freeze','shatter',...Array.from({length:377},(_,i)=>'line'+i).filter((_,i)=>i<146||i>149)];
+  const files=['squirt','pump','splat','fill','grunt','hurt','backwash','flatpack','express','ritual','inferno','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet','glass','slap','metal','freeze','shatter',...Array.from({length:425},(_,i)=>'line'+i).filter((_,i)=>i<146||i>149)];
   const script=["M'lady, may I have this dance?","I'm a gentleman, actually.","This hat is dry clean only!","Name three songs.","You're holding that wrong.","Hey! That's not waterproof!","Come on, give me a smile.","What's your number, sweetheart?","You got my good boot wet!","Sure. Do the sprinkler.","Then hold the door. From outside.","That's a shame.","Name three women who like you.","Still hit you, though.","Should've read the patch notes.","Give me a head start.","Nine one one. Want me to dial?","Great. Now do the socks."];
   script.push(...["I clean up pretty well.","My robe shrank!","I'm with the band.","Not the hair!","You missed a spot.","My glasses are fogging up!","Can I get a selfie?","That's a rental!","Got any spare change?","My towel's soaked!","You're not on the list.","These shades cost a fortune!","Let's test that theory.","Good. Now it fits your ego.","Which one? The wristband?","Relax. It's mostly glue.","Yeah. You were moving.","And yet you still can't read the room.","Sure. Hold still. Say cheese.","So's your personality.","No. But you could use some.","That's literally its job.","Check under absolutely fabulous.","And you still didn't see that coming."]);
   script.push(...["Nice parking. Did you land it?","Oh good. A drive-through car wash.","You brought a towel? Optimist.","Great. Even the soap has a fan club.","Backstage pass? I brought a hose.","Security? Who let you in?","I ordered a drink. I got a side quest.","Look at that. A rinse cycle with legs.","Smile, sweetheart. You’re on splash cam."]);
@@ -24,6 +24,8 @@
   script.push(...["Roxy! We got upgraded!","Mia. That's a fucking lifeboat.","They said the drinks were bottomless.","So's the bloody boat.","Is that man wearing a duck?","Finally. A man with emotional support.","My cabin's got a sea view!","Mine's got the actual fucking sea.","Should I plug the hole with a towel?","Use the bloke who sold us the cruise.","The buffet's sliding past!","Grab the prawns. Fuck the luggage.","He says he's the admiral.","Of what? The fucking bath?","Pull both handles when we're level!","I've been unbalanced since check-in.","Do we tip the crew?","We just tipped the entire ship.","I've booked us a music festival.","On land, Mia. Say the words."]);
   script.push(...["Look! We're on the guest list!","Mia, that's a missing persons poster.","He wants me on his shoulders.","Tell him to start with a fucking shower.","Roxy! They're doing a wall of death!","Good. I've got a pressure washer.","That's twelve quid for a warm beer!","For twelve quid I want custody of the glass.","You play anything, Rox?","Mostly the fucking victim, apparently.","Jump! They'll catch you!","You said that about the lifeboat!","That DJ's got a massive following.","So does a bin lorry in July.","Roxy, the bass just dropped!","So did my bra. Keep shooting.","I can't feel my legs!","Those aren't your legs, Mia.","I booked a quiet carriage home.","I love you. Don't fucking speak."]);
   script.push("Rox! Is that a thrash metal stage?","Fuck yes! That riff just fixed my spine!");
+  script.push(...["I booked the quiet carriage.","Then why's he on fucking speakerphone?","Tickets, please!","Mia. That man's got horns.","Tunnel! Get down!","I just did my fucking hair!","Did you pull the emergency brake?","No. I pulled the emergency barista.","Why are we stopping at a cemetery?","Apparently it's a request stop.","Everyone here looks amazing.","I know. I'm criminally underdressed.","Rox! I found a ritual!","Does it say anything about coffee?","Three bells summon the band for an encore.","Fine. But I'm not paying another booking fee.","Is that the opening act?","That's a fucking portal, Mia!","I think we've summoned Hell.","Well. At least it's a dry heat.","There's a queue for coffee in Hell.","Of course there is. It's fucking Hell.","He wants your soul for an extra shot.","Still cheaper than the airport.","We did it. One cappuccino.","Oh my God. It's beautiful.","How is it, Rox?","It's fucking decaf."]);
+  script.push(...["Roxy, the instructions say this requires two people.","So does a healthy relationship. Apparently that's fucking impossible too.","I think we've been in this kitchen before.","We have. I left a man in that cupboard.","The arrows say go right.","The arrows can go fuck themselves.","Rox, are you forklift certified?","Mia, I am forklift curious.","You just dropped an entire bedroom on him!","He said he wanted to move in together.","Is that an industrial fire hose?","Let's put the pressure back on management.","They've got unlimited meatballs!","Get a plate. This is the first good thing today.","He wants to see your receipt.","Tell him to check the fucking ceiling.","You beat the manager! What did we come here for?","One fucking mug, Mia.","Did you get it?","No. But I've got a forklift."]);
   let broadcastTimer,melting=false;
   function cue(i){
     if(melting){pending.push(i);return}
@@ -88,7 +90,7 @@
     caption.textContent='';
   }
   function resetTalk(index){
-    pending.length=0;silence();returnSong=null;song=index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;sequence=[0,0,0];next=0;used.clear();
+    pending.length=0;silence();returnSong=null;song=index===19?'flatpack':index>=16?['express','ritual','inferno'][index-16]:index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;sequence=[0,0,0];next=0;used.clear();
   }
   function talk(kind,wet=false,solo=0){
     if(!active||talking||ctx.currentTime<next||(!solo&&(!buffers.line17||pending.length)))return false;
@@ -139,7 +141,7 @@
     // Keep song PCM out of the common effects bank. Bound concurrent decoding
     // so a reload does not allocate hundreds of conversion buffers at once.
     const queue=files.filter(name=>!songs.has(name));
-    if(venue>=12)queue.unshift(...queue.splice(queue.indexOf(venue===15?'line355':venue===14?'line335':venue===13?'line317':'line276')));
+    if(venue>=12)queue.unshift(...queue.splice(queue.indexOf(venue===19?'line405':venue>=16?'line377':venue===15?'line355':venue===14?'line335':venue===13?'line317':'line276')));
     async function worker(){
       while(queue.length){
         const name=queue.shift();
@@ -148,7 +150,7 @@
     }
     await Promise.all(Array.from({length:8},worker));
   }
-  const songs=new Set(['backwash','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','office','review','elevator','villa','expo','grind','studio','sunset','fury']);
+  const songs=new Set(['backwash','flatpack','express','ritual','inferno','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','office','review','elevator','villa','expo','grind','studio','sunset','fury']);
   async function decode(name){
     const ogg=songs.has(name)||name==='jet'||name==='geyser'||name.startsWith('line');
     const path='assets/audio/'+name+(ogg?'.ogg':'.wav');
@@ -228,6 +230,15 @@
     motor.connect(gain).connect(effects);motor.start();
   }
   window.sfx={call,cue,
+    bell(i){
+      if(!ctx)return;
+      for(const ratio of [1,2.03,3.91]){
+        const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+        o.frequency.value=[294,349,440][i]*ratio;
+        g.gain.setValueAtTime(.22/ratio,t);g.gain.exponentialRampToValueAtTime(.0001,t+2);
+        o.connect(g).connect(effects);o.start();o.stop(t+2);
+      }
+    },
     // Both loops have 128 quarter notes. Kick onsets lead the grid by
     // about 30ms on the festival track and 10ms on the headliner track.
     beat(){
@@ -244,7 +255,7 @@
       const ticket=serial;
       const scene={
         189:['villa',198,189],216:['office',227,216],247:['wild',266,247],
-        253:['works',272,253],291:['wedding',291,309],371:['drop',371,372,373,374],351:['cruise',351,352,353,354],331:['airport',331,332,333,334]
+        253:['works',272,253],291:['wedding',291,309],421:['flatpack',421,422,423,424],383:['express',383,384,385,386],393:['ritual',393,394,395,396],401:['inferno',401,402,403,404],371:['drop',371,372,373,374],351:['cruise',351,352,353,354],331:['airport',331,332,333,334]
       }[i];
       if(scene){
         const [theme,...lines]=scene;

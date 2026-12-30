@@ -1,6 +1,26 @@
-# Drenched · R23 Feedback
+# Drenched · R25 Some Assembly Required
 
-R23 opens at the music festival on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R25 opens at FÜKKEA on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## Venue 18 · FÜKKEA
+
+1. Find SHIFT A in the west bedrooms, then SHIFT B in east lighting. E moves the partitions. Shoot the secret panel north of the bedrooms for meatballs and a full Patience meter.
+2. Take the industrial hose on the stockroom approach. H selects it, left click blasts a wide jet and right click narrows it for damage. R refills. Clear incoming projectiles or hold the jet on a rack to bring it down.
+3. Press E by a forklift. W and S accelerate and reverse. Steer with the mouse or A/D. Shift boosts an empty truck. Drive into the marked racks to flatten enemies behind them and open the cross aisle. Watch the moving belt.
+4. Press Space beside LOAD to raise the pallet. Drive west and press Space at DOCK to lower it. E parks an empty truck. The ramp to dispatch is now open.
+5. Bait the Store Manager into charging, dodge the meatballs and hit him when he stalls. Get out at the north exit on foot.
+
+The level adds 20 voiced lines and a 48-second instrumental metal loop. The game saves automatically when you board, lift, deliver or park. The train leads here with your equipment. R24B warehouse carryover is available through Continue Campaign in the same browser storage.
+
+## Main campaign and finale previews
+
+The warehouse ends the current campaign. R26–29 are planned in order as Terms and Conditions, The Ex Factor, Influencer Island and The Manosphere. The two finale previews have separate checkpoints.
+
+- **17 · Off the Rails** — Take the baggage ladder. Use E at a switch to cut power to one roof lane. The striped floor is live. Hold Z through tunnels and take the north hatch. Vent the boiler on the west side within 12 seconds to avoid a burst and an ambush. Dodge tickets and pull the brake.
+- **R30 preview · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal.
+- **R31 preview · Service Charge** — Spray the lava to cool it. Soak the western forge and press E at the eastern kit. Stay within six tiles for ten seconds of drum blasts. Leaving pauses the timer. Ascend the central steps and defeat the Dark Roast through three phases. Watch for boiling ground, then weave between the radial blasts. Claim the coffee with E.
+
+The three venues include original music, illustrated introductions and 28 new lines from Mia and Roxy. Checkpoints keep the bell sequence, open gates and cooled tiles.
 
 ## Music Festival · Feedback
 
@@ -64,8 +84,8 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R23.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R25.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
-All sixteen venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
+All twenty venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
 The browser suite runs combat encounters, saves, boss transitions and objective logic. The R20 route check walks the grid using height constraints with destructible obstructions treated as removable. It checks all eight new secret doors with live shots and pickups. These scripted checks do not model a complete human playthrough.
