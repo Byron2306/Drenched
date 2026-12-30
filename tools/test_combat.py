@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -381,5 +381,66 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     }""")
     assert page.inner_text("#heading")=="HIGH PRESSURE"
     print("BFG charge, five-target burst, three locks, checkpoint and Pressure King passed")
+    page.click("#closeEnd")
+    assert page.input_value("#venue")=="11"
+    page.click("#startBtn")
+    page.click("#enter")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('MIA')")
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('annual leave')")
+    page.evaluate("""()=>{
+      const {player:p,enemies,update,props,move,soak}=test;
+      enemies.forEach(e=>e.stun=100);
+      for(const a of [...props,...enemies])if(test.map[a.y|0][a.x|0]!=='.')throw Error("Blocked park spawn");
+      for(let i=0;i<15;i++){move(p,0,-.14,.18);update(.03)}
+      if(test.slot!==10)throw Error("Duck pickup");
+      const frank=enemies.find(e=>e.type===2);
+      soak(frank,2,0);if(frank.ring!==2||frank.hp!==6)throw Error("Armour");
+      for(let i=0;i<10;i++)update(.03);test.fire();update(.03);if(!test.balloons.some(b=>b.duck))throw Error("Duck launch");
+    }""")
+    page.mouse.click(640,360,button='right')
+    page.wait_for_function("test.balloons.filter(b=>b.small).length===6")
+    page.evaluate("Object.assign(test.player,{x:19.5,y:41.5})")
+    page.keyboard.press("e")
+    page.wait_for_function("test.player.y===28.5")
+    page.evaluate("""()=>{
+      const {props,update,player:p,crumble}=test;
+      crumble(props.find(a=>a.tank),2);
+      if(!test.stats.leak)throw Error("Leak");
+      const reach=()=>{
+       const q=[[24,42]],seen=new Set();
+       while(q.length){
+        const [x,y]=q.pop(),i=y*64+x;
+        if(test.map[y][x]!=='.'||seen.has(i))continue;
+        seen.add(i);q.push([x-1,y],[x+1,y],[x,y-1],[x,y+1]);
+       }
+       return (x,y)=>seen.has((y|0)*64+(x|0));
+      };
+      for(const id of [27,29,28]){
+       const a=props.find(b=>b.id===id),can=reach();
+       if(!can(a.x,a.y)||can(24,2))throw Error("Park gate bypass");
+       Object.assign(p,{x:a.x,y:a.y});update(.03);
+      }
+      if(!reach()(24,2))throw Error("Blocked VIP");
+    }""")
+    page.keyboard.press('Escape')
+    page.reload()
+    page.click('#continue')
+    page.evaluate("""()=>{
+      const {player:p,guru:b,update,soak}=test;
+      if(!(test.inventory&1024)||!test.stats.leak)throw Error("Duck save");
+      Object.assign(p,{x:24.5,y:10.5});update(.03);
+      for(let i=0;i<3;i++)soak(b,100,3);
+      if(b.phase!==3||b.hp!==60)throw Error("Slide shield");
+      Object.assign(p,{x:16.5,y:9.9});
+    }""")
+    page.keyboard.press("e")
+    page.wait_for_function("test.guru.hp===45")
+    page.evaluate("""()=>{
+      test.soak(test.guru,50,3);
+      Object.assign(test.player,{x:24.5,y:2.5});test.update(.03)
+    }""")
+    assert page.inner_text("#heading")=="ALL DRY"
+    page.wait_for_function("document.querySelector('#lastLine').textContent.includes('getting married')")
+    print("R17 dialogue, duck cluster, armour, slides, leak, VIP gates, save and Moist Father passed")
     browser.close()
     print("Charge, dodge, crash stun and soda collision tests passed")

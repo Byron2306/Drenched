@@ -61,3 +61,11 @@ Build an offline copy with `python tools/standalone.py Drenched-R15.html`. The b
 Choose venue 11 or finish Corporate Culture. Walk forward to pick up the Big Fucking Geyser. Press 0 to reselect it. Click once to charge, keep aiming through the half-second windup, and press R to refill after firing. The blast breaks the test bay glass and clears nearby projectiles. Solid walls block the splash.
 
 Collect northwest blue, northeast red and central gold in any order. Head north and dodge the Pressure King’s volleys while the tank vents.
+
+## R17 · Wet & Wild
+
+Finish Water Works or select venue 12. Pick up the duck at the entrance. B equips it, left click throws it, and right click detonates the flock. The large duck bounces for 2.5 seconds before splitting into six smaller charges. Use E at a slide marked S on the map.
+
+Find blue at the pirate attraction, red behind the aquarium and gold in the wave pool. The tide meter warns of incoming surges. Shoot electrical beacons before the water rises. Cross the VIP deck on either side slide to expose the Moist Father in phase three.
+
+The park, resort, mansion and pumping plant use timed water zones and impulses. BFG impacts in water displace nearby swimmers. Water Works and Wet & Wild include new event-triggered Roxy and Mia conversations.
