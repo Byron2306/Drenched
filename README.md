@@ -1,8 +1,8 @@
-# Drenched · R34.1 The Last Word
+# Drenched · R34.2 The Last Word
 
 **J → Boss files** tracks 24 opponents. Aim at a boss and press **G** once per round. Choose an opening, answer the rebuttal, then use their own receipt to deliver the last word. You get 10 seconds per exchange and 12 on the final choice. A miss brings their next attack forward. Winning two exchanges reveals their receipt, or you can investigate the venue early. Boss shields, phase changes and arena objectives still apply. At full Patience **F** spends your snap to win the current exchange.
 
-Roxy has 72 spoken choices across the three rounds, including five returning lines. Fifteen opponents use their own recorded boasts. Nine have written boasts with spoken tips from Mia. Run `python tools/test_debates.py` with Playwright and Chromium for the encounter checks.
+Roxy has 72 spoken choices across the three rounds, including five returning lines. All 24 opponents speak their boasts. The nine newly voiced bosses also panic at the receipt, heckle a miss and protest their defeat in their own voices. Run `python tools/test_debates.py` with Playwright and Chromium for the encounter checks.
 
 **G** on a visible enemy opens a seven-second choice. **G** on a heckle opens a five-second reply. Combat runs at 15% speed during a choice. Challenge clocks keep ticking. Use the wheel and left click or number keys. Right click or G backs out.
 
@@ -19,7 +19,7 @@ Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R34.1.html`. Run `python tools/test_intro.py Drenched-R34.1.html` and `python tools/test_briefings.py Drenched-R34.1.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R34.2.html`. Run `python tools/test_intro.py Drenched-R34.2.html` and `python tools/test_briefings.py Drenched-R34.2.html` with Playwright and Chromium.
 
 ## R32.1 First Warning
 

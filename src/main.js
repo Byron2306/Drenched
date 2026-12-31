@@ -6154,7 +6154,58 @@ const cases=[
  [22,'Max Hype',499,503,'Exit poll • 4000 identical votes against Max','The island votes to keep the shark.'],
  [23,'Apex',527,529,'Fine print • full refunds for unsatisfied men','The queue reaches the surface.']
 ];
-const tips={4:274,5:265,7:327,8:347,9:367,10:377,11:391,12:399,13:419};
+// Each actor's five takes share a single bank. The first two captions live in cases.
+const outbursts={
+ "4": [
+  "Hey! Who gave you my prescription?",
+  "Then why did the damn thing say finish?",
+  "You need a stronger comeback."
+ ],
+ "5": [
+  "Turn that camera off! Waist up!",
+  "They're orthopedic! I need those inches!",
+  "Back to the shallow end."
+ ],
+ "7": [
+  "That's private! Don't unzip that!",
+  "Those are my feelings! Stop going through them!",
+  "That joke missed its connection."
+ ],
+ "8": [
+  "That training log is classified!",
+  "The fucking mouse was upside down!",
+  "That barely made a ripple."
+ ],
+ "9": [
+  "Don't show them the ticket count!",
+  "Dad! I told you to use different browsers!",
+  "Boo! Get off my stage!"
+ ],
+ "10": [
+  "Where did you get my wife's ticket?",
+  "She said she was saving me a seat!",
+  "Try that again at the next stop."
+ ],
+ "11": [
+  "That's my name on the poster! Isn't it?",
+  "I died for that band! Twice!",
+  "I've heard better at a wake."
+ ],
+ "12": [
+  "Put that passport down, mortal.",
+  "The horns count! They're fucking attached!",
+  "Even hell has standards."
+ ],
+ "13": [
+  "That packing list is confidential!",
+  "It's sold separately! Page fucking twelve!",
+  "Try again. With the diagrams."
+ ]
+};
+function rivalCue(id,part){
+ const [,speaker,a,b]=cases[id];
+ return {speaker,bank:'rival'+id+'D',part,text:part===0?a:part===1?b:outbursts[id][part-2]};
+}
 const caseId=e=>level===21?15+e.type:level===22?19+e.type:cases.findIndex(c=>c[0]===level);
 notes.trials??={};
 const claimText=n=>typeof n==='number'?window.sfx.line(n):n;
@@ -6183,7 +6234,11 @@ function caseFiles(){
    for(const [n,ok] of Object.entries(file?.tests?.[r]||{}))
     add('div',(ok?'✓ ':'× ')+verdictLines[r][n]);
   }
-  if(file?.won){page.className='closedCase';add('b',reaction)}
+  if(file?.won){
+   page.className='closedCase';
+   if(outbursts[id])add('i',name+' / “'+outbursts[id][1]+'”');
+   add('b',reaction);
+  }
   list.append(page);
  });
  $('caseCount').textContent='Boss files  /  '+count+' of 24 silenced';
@@ -6218,7 +6273,7 @@ function debate(e){
  const claim=[a,b,receipt][round];
  $('burnTitle').textContent=name.toUpperCase()+'   /   '+['OPENING','REBUTTAL','LAST WORD'][round]+'   •   '+(round===2?'✦ '+receipt:'“'+claimText(claim)+'”');
  if(typeof claim==='number')window.sfx.burn(-1,claimText(claim),claim,undefined,undefined,'burn',name);
- else if(!round&&tips[id])window.sfx.burn(-1,claimText(tips[id]),tips[id],undefined,undefined,'burn','MIA');
+ else if(outbursts[id])window.sfx.exchange(rivalCue(id,round));
  paintBurnRows(options,verdictLines[round]);
  $('burnHint').textContent='1–3 or wheel + click   •   G cancel'+(patience===100?'   •   F snap':'');
  $('burnClock').max=$('burnClock').value=duel.left;
@@ -6227,7 +6282,7 @@ function debate(e){
 function verdict(i){
  const {id,e,round,options}=duel,n=i===-1?id:options[i];
  if(n===undefined)return;
- endBurn();nextTaunt=clock+9;readyBurn=clock+3.8;
+ endBurn(true);nextTaunt=clock+9;readyBurn=clock+3.8;
  if(!reachable(e))return burnNotice('OUT OF EARSHOT');
  const gate=debateGate(e,id,round);
  if(gate)return burnNotice(gate);
@@ -6252,7 +6307,11 @@ function verdict(i){
   }else burnNotice(debateGate(e,id,e.argument)||(round===0?'G  /  REBUTTAL': '✦ '+receipt+'   •   G LAST WORD'),3.6);
  }
  inkBook();
- window.sfx.burn(n,verdictLines[round][n],null,undefined,undefined,debateBanks[round]);
+ if(outbursts[id]){
+  const response={speaker:'ROXY',bank:debateBanks[round],part:n,text:verdictLines[round][n]};
+  const answer=n!==id?4:!e.hp?3:null;
+  window.sfx.exchange(response,answer===null?null:rivalCue(id,answer));
+ }else window.sfx.burn(n,verdictLines[round][n],null,undefined,undefined,debateBanks[round]);
 }
 
 function showBook(){
@@ -6362,7 +6421,8 @@ function chainBurn(){
  $('burnHint').textContent='Pick a learned punchline   •   G cancel';
  paintBurnRows(duel.options);
 }
-function endBurn(){
+function endBurn(answered=false){
+ if(!answered&&duel&&outbursts[duel.id])window.sfx.cancelExchange();
  duel=null;$('exchange').hidden=true;
 }
 function pickFight(){

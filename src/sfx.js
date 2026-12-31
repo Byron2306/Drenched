@@ -35,7 +35,7 @@
   script.push(...["Welcome to the world's largest gathering of alphas.","Then who's watching the fucking podcast?","We've got a panel on female pleasure.","Is there a woman on it?","No, we couldn't get one to come.","Oh, I fucking bet you couldn't.","My course teaches men to take up space.","Start with the gap between your ears.","I'm a provider, sweetheart.","You asked me for my Netflix password.","We built this place with our bare hands!","It's a fucking furniture kit, Craig.","My followers call me the voice of reason.","Your mum's got six accounts, mate.","Can you name three songs by this band?","I slept with the drummer. Ask him.","We've got a quiet room for the introverts.","Then why's there a fucking microphone?","I taught every man in this room.","Oh good. One address for the refund.","I have a black belt in persuasion!","Convince your hair to come back.","I am the apex predator!","You're a Bluetooth speaker with tits.","You can't silence half the population!","Just the half holding a fucking mic.","Where the hell are you going?","Somewhere quiet. There's a cemetery next door."]);
   let melting=false;
   function cue(i){
-    if(melting){pending.push(i);return}
+    if(melting||exchangeActive){pending.push(i);return}
     if(returnSong&&((i>=146&&i<=149)||i>=171)){pending.push(i);return}
     pending.length=0;silence();next=0;pending.push(i);tick();
   }
@@ -96,13 +96,57 @@
     return power>3.1?2:power>.052?1:0;
   }
   const caption=document.getElementById('caption');
+  let exchangeActive=false,actorBank=null;
+  const turns=[];
+  // Dialogue follows the audio clock so pausing freezes the handoff as well.
+  // Only one actor bank stays resident. Roxy's longer banks stay transient.
+  async function nextTurn(){
+    const line=turns.shift();
+    if(!line){silence();next=ctx.currentTime+.3;return}
+    const ticket=serial;
+    const {speaker,bank,part,text}=line;
+    const actor=speaker!=='ROXY';
+    caption.className=actor?'':'roxy';
+    caption.textContent=speaker+' / '+text;
+    next=Infinity;
+    try{
+      const buffer=actorBank?.bank===bank?actorBank.buffer:await decode(bank);
+      if(ticket!==serial)return;
+      if(actor)actorBank={bank,buffer};
+      const s=talking=ctx.createBufferSource();
+      s.buffer=buffer;s.connect(voice);
+      duck.gain.setTargetAtTime(.38,ctx.currentTime,.04);
+      const offset=part*4;
+      sampleAt=ctx.currentTime-offset;
+      s.onended=()=>{
+        if(ticket!==serial)return;
+        talking=null;nextTurn();
+      };
+      s.start(0,offset,4);
+    }catch{
+      // Keep subtitles useful if the browser cannot decode a clip.
+      if(ticket===serial)setTimeout(()=>{if(ticket===serial)nextTurn()},3200);
+    }
+  }
+  function exchange(line,reply){
+    if(!ctx||!active)return;
+    // A fresh prompt supersedes an abandoned exchange. A quick answer waits
+    // for the boast to finish without delaying the combat result.
+    const start=!exchangeActive||line.speaker!=='ROXY';
+    if(start){silence();exchangeActive=true}
+    turns.push(line);
+    if(reply)turns.push(reply);
+    if(start)nextTurn();
+  }
   function silence(){
+    if(exchangeActive){exchangeActive=false;turns.length=0;next=0}
     melting=false;serial++;document.getElementById('air').hidden=true;
     if(talking){talking.onended=null;talking.stop();talking=null}
     if(duck)duck.gain.setTargetAtTime(1,ctx.currentTime,.11);
     caption.textContent='';
   }
   function resetTalk(index){
+    actorBank=null;
     if(streamName||source){stopSong();streamName=null}
     if(ready&&index!==venue)ready=ready.then(()=>index===venue&&loadBank(index));
     pending.length=0;silence();returnSong=null;song=index===23?'con':index===22?'island':index===21?'ex':index===20?'love':index===19?'flatpack':index>=16?['express','ritual','inferno'][index-16]:index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;adLibAt=0;sequence=[0,0,0];next=0;used.clear();
@@ -313,7 +357,7 @@
     motor.loop=true;motor.loopStart=.42;motor.loopEnd=3.55;
     motor.connect(gain).connect(effects);motor.start();
   }
-  window.sfx={call,cue,busy:()=>!!(talking||pending.length||!active),
+  window.sfx={call,cue,busy:()=>!!(exchangeActive||talking||pending.length||!active),
     bell(i){
       if(!ctx)return;
       for(const ratio of [1,2.03,3.91]){
@@ -333,7 +377,7 @@
     meltdown(){
       silence();next=0;pending.unshift(300);tick();
     },
-    line:i=>script[i],
+    exchange,cancelExchange(){if(exchangeActive)silence()},line:i=>script[i],
     async burn(n,text,id,follow,reply,bank='burn',speaker='HECKLER'){
       if(!active||!ctx)return;
       silence();

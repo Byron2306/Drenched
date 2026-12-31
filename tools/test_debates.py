@@ -15,7 +15,10 @@ with sync_playwright() as pw:
         r.fulfill(content_type='text/javascript',body=path.read_text().replace('prepare().then(','''
 window.runDebates=()=>{
  const check=(x,msg)=>{if(!x)throw Error(msg)};
+ const spoken=[],original=window.sfx.exchange;
+ window.sfx.exchange=(...parts)=>spoken.push(...parts.filter(Boolean));
  cases.forEach(([v,name],id)=>{
+  spoken.length=0;
   $('venue').value=v;reset();
   const k=v===21?id-15:id-19;
   const e=v===21||v===22?enemies[k]:guru;
@@ -46,9 +49,16 @@ window.runDebates=()=>{
    check(r===2?!e.hp:e.hp>0,name+' hp '+e.hp);
   }
   check(notes.trials[id].won,name+' win');
+  if(typeof cases[id][2]==='string'){
+   const actor=spoken.filter(line=>line.speaker===name);
+   check(actor.map(line=>line.part).join()==='0,4,0,1,2,3',name+' dialogue order');
+   check(actor.every(line=>line.text&&line.bank==='rival'+id+'D'),name+' bank');
+   check(spoken.at(-2).speaker==='ROXY',name+' last word');
+  }
   if(v===22)check(stats.live===(k===3?'off':'walk'),name+' gate');
   if(v===21&&k<3)check(stats.order.includes(k),name+' order');
  });
+ window.sfx.exchange=original;
 };
 prepare().then('''))
     p.route('http://local/**',serve)
