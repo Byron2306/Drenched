@@ -1,6 +1,12 @@
-# Drenched · R29.13 Wet Work
+# Drenched · R29.14 Maximum Saturation
 
-R29.13 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.14 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.14 · Maximum Saturation
+
+Pick up the Industrial Fire Hose at FÜKKEA and select it with H. Hold left mouse for a five-stream fan. Hold right mouse while firing to concentrate the jet. Watch the needle and the bar turn gold. At full pressure the jet punches through adjoining panes and kicks Roxy backwards. Line up a wall or a desk behind someone for a collision bonus. Every stream stops at the first target, so shoot the cover first.
+
+Weapons now spring back with different weights. The BFG kicks on release. Droplets bounce on impact, wet streaks run down walls and breakables shed fragments. The simulation caps particles at 144 and wet marks at 28. Run `python tools/test_exploration.py` for hose and campaign regression checks.
 
 ## R29.13 · Wet Work
 
@@ -190,7 +196,7 @@ Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.13.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.14.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

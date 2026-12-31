@@ -18,6 +18,48 @@ window.audit=()=>{
  const reload=()=>{checkpoint();const r=readSlot(level);check(r?.player,"save "+level);reset();restoreRun(r)};
  window.sfx.play=()=>{};
  const load=n=>{$('venue').value=n;reset();wins=0};
+ // Fire down a controlled stockroom aisle. Real cover, shot and collision paths.
+ load(19);
+ const dummy=enemies[0];
+ props.length=cover.length=enemies.length=cups.length=0;
+ room(39,22,50,24);
+ Object.assign(player,{x:40.5,y:23.5,dir:0,pitch:0,ammo:96});
+ Object.assign(dummy,{x:44.5,y:23.5,type:0,hp:12});
+ enemies.push(dummy);
+ slot=12;focus=true;held=true;
+ const shield={x:42.5,y:23.5,h:1.4,r:.48,id:64,pane:true,durability:2};
+ props.push(shield);cover.push(shield);
+ cups.push({x:43,y:23.5,height:.64});
+ hose();
+ check(shield.durability===0&&stats.broken===1&&dummy.hp===12&&cups.length===1,'first surface');
+ check(drops.some(a=>a.shard),'shards');
+ const glass={...shield,x:45.45,id:64,r:.48,used:false,durability:2};
+ props.push(glass);cover.push(glass);
+ linePressure=1;hose();
+ check(dummy.hp===9&&!cups.length&&wash.has(dummy),'focused stream');
+ for(let i=0;i<12;i++)effectsStep(.016);
+ check(dummy.hp===7&&!glass.durability&&stats.broken===2&&!wash.size,'body through glass');
+ enemies.length=0;
+ const row=[23.5,24.5,26.5].map(y=>({...shield,x:43.5,y,id:64,r:.49,durability:2,used:false}));
+ props.push(...row);cover.push(...row);hose();
+ check(!row[0].durability&&!row[1].durability&&row[2].durability===2,'adjacent panes only');
+ focus=false;
+ const pair=[23,24].map(y=>({...dummy,x:45.5,y,hp:10}));
+ enemies.push(...pair);hose();
+ check(pair.every(e=>e.hp===8),'fan hits each target once');
+ enemies.length=0;player.pitch=-.34;
+ for(let i=0;i<45;i++){hose();effectsStep(.016)}
+ check(drops.length<=144&&wetMarks.length===28,'bounded runoff');
+ held=false;effectsStep(2);
+ check(!wetMarks.length&&!drops.length,'expiry');
+ load(19);slot=12;held=true;player.ammo=96;
+ for(let i=0;i<42;i++){update(.016)}
+ check(linePressure===1&&player.ammo<96,'spool');
+ held=false;
+ for(let i=0;i<25;i++)update(.016);
+ check(!linePressure,'release');
+ load(19);
+ check(!wash.size&&!wetMarks.length&&!kickOffset,'dry restart');
  check(art.turns.size===101,'directional cast '+art.turns.size);
  for(const [front,a] of art.turns){
   check(front&&a.sheet.width===384&&a.back*96<4*a.sheet.height,'atlas bounds');
@@ -502,7 +544,7 @@ window.audit=()=>{
  player.x=59.5;player.y=13.5;
  for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
  check(stats.aired&&stats.wave===3,'broadcast');win();
- return 'Styx sightlines, 288 camera views, enemy poses, opening routes, express bridge, duck rescue, drum solo, valve orders, slide chain, cake trolleys, balcony, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
+ return 'Hose pressure, glass slam, effect budgets, Styx sightlines, 288 camera views, enemy poses, opening routes, express bridge, duck rescue, drum solo, valve orders, slide chain, cake trolleys, balcony, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))

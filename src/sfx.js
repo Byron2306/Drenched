@@ -284,10 +284,16 @@
     song=name;stopSong();offset=0;
     if(active)window.sfx.playMusic();
   }
-  function jet(on){
+  let jetGain;
+  function jet(on,pressure=0){
     if(!on&&motor){motor.stop();motor=null}
-    if(!on||motor||!active||!buffers.jet)return;
-    const gain=ctx.createGain();gain.gain.value=.31;
+    if(!on||!active||!buffers.jet)return;
+    if(motor){
+      motor.playbackRate.setTargetAtTime(1+pressure*.21,ctx.currentTime,.055);
+      jetGain.gain.setTargetAtTime(.31+pressure*.24,ctx.currentTime,.045);
+      return;
+    }
+    const gain=jetGain=ctx.createGain();gain.gain.value=.31;
     motor=ctx.createBufferSource();motor.buffer=buffers.jet;
     motor.loop=true;motor.loopStart=.42;motor.loopEnd=3.55;
     motor.connect(gain).connect(effects);motor.start();
