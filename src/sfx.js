@@ -213,7 +213,7 @@
   }
   const songs=new Set(['backwash','con','island','ex','love','flatpack','express','ritual','inferno','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','office','review','elevator','villa','expo','grind','studio','sunset','fury']);
   async function decode(name){
-    const ogg=name==='burn'||songs.has(name)||name==='jet'||name==='geyser'||name.startsWith('line');
+    const ogg=name==='burn'||name.endsWith('D')||songs.has(name)||name==='jet'||name==='geyser'||name.startsWith('line');
     const path='assets/audio/'+name+(ogg?'.ogg':'.wav');
     const res=await fetch(path);
     return ctx.decodeAudioData(await res.arrayBuffer());
@@ -334,22 +334,35 @@
       silence();next=0;pending.unshift(300);tick();
     },
     line:i=>script[i],
-    async burn(n,text,id,follow,reply){
+    async burn(n,text,id,follow,reply,bank='burn',speaker='HECKLER'){
       if(!active||!ctx)return;
       silence();
       const ticket=serial;
       caption.className=n<0?'':'roxy';
-      caption.textContent=(n<0?'HECKLER':'ROXY')+' / '+text;
+      caption.textContent=(n<0?speaker:'ROXY')+' / '+text;
       next=ctx.currentTime+4;
-      const key=n<0?'line'+id:'burn';
+      const key=n<0?'line'+id:bank;
       let buffer=buffers[key];
       if(!buffer){
-        try{buffer=await decode(key);if(n>=0)buffers.burn=buffer}
+        try{
+          buffer=await decode(key);
+          if(ticket!==serial)return;
+          if(n>=0){
+            // Retain only the current four-second debate clip.
+            if(bank==='burn')buffers.burn=buffer;
+            else{
+              const offset=n*4*buffer.sampleRate;
+              const clip=ctx.createBuffer(buffer.numberOfChannels,Math.min(buffer.length-offset,4*buffer.sampleRate),buffer.sampleRate);
+              for(let c=0;c<buffer.numberOfChannels;c++)clip.copyToChannel(buffer.getChannelData(c).subarray(offset,offset+clip.length),c);
+              buffer=clip;
+            }
+          }
+        }
         catch{if(ticket===serial)setTimeout(()=>{if(ticket===serial)silence()},3000);return}
       }
       if(ticket!==serial||!active)return;
       const s=talking=ctx.createBufferSource();s.buffer=buffer;s.connect(voice);
-      const offset=n<0?0:n*4;
+      const offset=n<0||bank!=='burn'?0:n*4;
       sampleAt=ctx.currentTime-offset;
       duck.gain.setTargetAtTime(.48,ctx.currentTime,.04);
       s.onended=()=>{

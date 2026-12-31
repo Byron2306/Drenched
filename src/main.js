@@ -6046,18 +6046,224 @@ function persona(e){
  return Number(table[e.type]??(e.type%8));
 }
 const knownProof=k=>Object.values(notes.proof).includes(k);
-function showBook(){
- const list=$('pages');list.replaceChildren();
- $('bookCount').textContent=notes.wins+' burns  /  '+notes.folds+' walkouts  /  '+Object.keys(notes.proof).length+' of 24 receipts';
- dossiers.forEach(([title,id,retort,hint,proof],k)=>{
-  const page=document.createElement('article'),tests=notes.tested[k]||{};
-  const [v,row]=[[0,0],[5,0],[2,2],[8,1],[6,1],[6,4],[21,3],[18,1]][k];
+const verdictLines=[
+ [
+  "Does the mindset come in a smaller ego?",
+  "Hang on. Let me explain what a woman is.",
+  "Which rule? The one you wrote after I won?",
+  "Put my attitude on the clock. It's working overtime.",
+  "All that pressure and you still can't perform.",
+  "It's a paddling pool, not a dynasty.",
+  "High value? Did you leave the price tag on?",
+  "Is the delay travelling with us today?",
+  "Captain of what? The fucking minibar?",
+  "You take requests? Great. Take a break.",
+  "I paid for quiet. You're the noise.",
+  "Another encore? Read the tombstones.",
+  "You can have my soul. I'm keeping the loyalty points.",
+  "Where do I return the last four hours?",
+  "You matched me with my own blocked list.",
+  "Was it the one I wrote, or the one you stole?",
+  "Start by finding the fucking sink.",
+  "Weird. The hotel imagined it too.",
+  "I kept the jacket. It actually gave me warmth.",
+  "A prank? Brilliant. Where's the funny bit?",
+  "Is the cut to your personality permanent?",
+  "I manifested a restraining order.",
+  "I'm wearing the last nerve you've got left.",
+  "Is that why they all make the same mistake?"
+ ],
+ [
+  "Is this the part where you sell me a course?",
+  "Two mics. Still nothing to say.",
+  "Admin privileges? Meet water damage.",
+  "This meeting could've been an email.",
+  "Your warranty's just expired.",
+  "I'm not calling you Daddy. Neither are your kids.",
+  "Nobody RSVP'd to your personality.",
+  "The only thing taking off is my patience.",
+  "The rats left a day before you did.",
+  "Even the smoke machine wants a solo career.",
+  "You've got a one track mind. It's out of service.",
+  "Your fan club's a fucking séance.",
+  "I came for a roast. You're the one getting it.",
+  "Your instructions are missing a step. Fuck off.",
+  "My thumb's got a restraining order against you.",
+  "You played the victim in every key.",
+  "A standing ovation for a man who found the tap.",
+  "Your family tree's a dating app.",
+  "The dog came running. I came for the dog.",
+  "Your camera deserves a better human.",
+  "I need a spotter for your fucking ego.",
+  "That's your bullshit coming back in retrograde.",
+  "My breakdown got better ratings than your show.",
+  "Your black belt's holding up rented trousers."
+ ],
+ [
+  "Your platinum package is a free trial at your mum's gym.",
+  "Your only sponsor is a skip ad. And I fucking clicked it.",
+  "You banned your own alt for agreeing with a woman.",
+  "Your exit interview says even the lift quit on you.",
+  "Your little blue pill is a dishwasher tablet.",
+  "You got caught putting stilts on the height chart.",
+  "Same vows. Different bride. You left the last name in.",
+  "Your emotional baggage is still circling terminal two.",
+  "You failed the lifeboat drill. In the fucking simulator.",
+  "Your sold out crowd was one guy refreshing the page.",
+  "Your wife booked the quiet carriage. On another train.",
+  "Your own tribute band booked a different dead guy.",
+  "Six foot two? Take off the horns, you garden gnome.",
+  "You came with spare parts and still no fucking spine.",
+  "Your own algorithm matched you with customer support.",
+  "Your solo's a ringtone. I found the fucking invoice.",
+  "You logged one dish as a dependent on your taxes.",
+  "Your cousin left a review. Romantic weekend for two.",
+  "Biscuit picked me. You were just the guy with the tin opener.",
+  "Your mum filmed the prank. She sent me the outtakes.",
+  "Your before and after pictures are twelve minutes apart.",
+  "You billed the universe. The universe filed a chargeback.",
+  "The public voted. Even your bots want you off the island.",
+  "I found your refund policy. Gentlemen, form a queue."
+ ]
+];
+const debateBanks=['openingD','counterD','finishD'];
+// Venue, opponent, first two claims (voice ids or captions), exhibit, crowd reaction.
+const cases=[
+ [4,'Alpha',105,107,'Gym contract • 0.00 billed to Mum','The entire front row cancels.'],
+ [6,'Derek',146,147,'Sponsor report • 100% skips','Derek has left his own podcast.'],
+ [7,'Supreme Mod',171,173,'Ban log • same IP, same fedora','Appeal denied by himself.'],
+ [9,'Karen',231,232,'Resignation letter • signed Lift B','The office applauds on company time.'],
+ [10,'Pressure King','Feel that pressure, sweetheart?','Nobody beats my jet!','Pharmacy slip • lemon fresh, 30 washes','The plumbers demand a refund.'],
+ [11,'Moist Father','This pool is my birthright!','Call me Daddy. Everybody does.','CCTV • platform shoes under the ruler','Banned from the big slide.'],
+ [12,'Chadwick',312,313,'Vows.doc • Find and Replace missed Brenda','Brenda objects. So does the bride.'],
+ [13,'Captain','Your flight is delayed indefinitely.','Nothing takes off without me.','Unclaimed luggage • 14 years of feelings','Gate agent upgrades Roxy.'],
+ [14,'Admiral','I was born to command this ship!','Nobody abandons my ship.','Training log • virtual dinghy sunk in port','The iceberg gets a medal.'],
+ [15,'DJ Catfish','Any requests, ladies?','Even the fog moves to my beat.','Ticket audit • 8000 visits, one wristband','The sound guy finally unmutes the band.'],
+ [16,'Conductor','Quiet carriage! Can you hear me at the back?','My mind is always on the rails.','Mrs C • one way, opposite direction','The entire carriage whispers YES.'],
+ [17,'Count Encore','Shall I play it again?','My fans would die for me.','Tribute night • replacement corpse confirmed','Standing ovation from the undertaker.'],
+ [18,'Dark Roast','One soul per stamp, darling.','Welcome to your eternal roast.','Passport • five foot one without horns','Hell freezes over for a second.'],
+ [19,'Store Manager','No returns after assembly.','Just follow my instructions.','Packing list • two knobs, no backbone','Customer service puts him on hold.'],
+ [20,'CEO Cupid',441,447,'Compatibility report • 99% with Help Desk','Support marks him unresolved.'],
+ [21,'Ash',453,455,'Invoice • 30 seconds, polyphonic','His label changes its number.'],
+ [21,'Dean',459,461,'Tax form • child named Side Plate','The sink files for sole custody.'],
+ [21,'Marcus',465,467,'Suite 6 • five stars from “Cousin”','The family chat goes silent.'],
+ [21,'Julian',471,475,'Microchip record • Biscuit followed Roxy home','Biscuit keeps the jacket.'],
+ [22,'Jax',481,483,'Raw footage • Mum yelling “Take seven!”','Mum pins the comment.'],
+ [22,'Brody',487,489,'Photo metadata • 09:04 and 09:16','His abs lose their blue tick.'],
+ [22,'Zen',493,495,'Cosmic invoice • payment reversed','Mercury blocks his number.'],
+ [22,'Max Hype',499,503,'Exit poll • 4000 identical votes against Max','The island votes to keep the shark.'],
+ [23,'Apex',527,529,'Fine print • full refunds for unsatisfied men','The queue reaches the surface.']
+];
+const tips={4:274,5:265,7:327,8:347,9:367,10:377,11:391,12:399,13:419};
+const caseId=e=>level===21?15+e.type:level===22?19+e.type:cases.findIndex(c=>c[0]===level);
+notes.trials??={};
+const claimText=n=>typeof n==='number'?window.sfx.line(n):n;
+function bookPortrait(page,v,row){
   const img=art.people?.[v]?.[row]?.[0];
   if(img){
    const portrait=surface(78,78),size=76/Math.max(img.width,img.height);
    portrait.drawImage(img.sheet||img,img.x||0,img.y||0,img.width,img.height,(78-img.width*size)/2,77-img.height*size,img.width*size,img.height*size);
    page.append(portrait.canvas);
   }
+}
+function caseFiles(){
+ const list=$('files');list.replaceChildren();
+ let count=0;
+ cases.forEach(([venue,name,a,b,receipt,reaction],id)=>{
+  const file=notes.trials[id],page=document.createElement('article');
+  if(file?.won)count++;
+  function add(tag,line){const child=document.createElement(tag);child.textContent=line;page.append(child)}
+  const row=venue===21?id-15:venue===22?id-19:venue>=13?3:venue>=11?5:venue>=9?3:venue===7?6:4;
+  bookPortrait(page,venue,row);
+  add('i',levelNames[venue]);add('h3',name);
+  for(let r=0;r<3;r++){
+   if(r===2){
+    add('b',file?.proof||notes.proof[venue]!==undefined?'✦ '+receipt:'✦ Sealed • win both exchanges');
+   }else if(file?.seen>r)add('div','“'+claimText(r?b:a)+'”');
+   for(const [n,ok] of Object.entries(file?.tests?.[r]||{}))
+    add('div',(ok?'✓ ':'× ')+verdictLines[r][n]);
+  }
+  if(file?.won){page.className='closedCase';add('b',reaction)}
+  list.append(page);
+ });
+ $('caseCount').textContent='Boss files  /  '+count+' of 24 silenced';
+}
+function debateGate(e,id,round){
+ if(activeTower)return 'SPRAY THE SPEAKER';
+ if(e.locked)return ({1:'BREAK THE BROADCAST',2:'SPRAY RED NODES',3:'SOAK THE TEAM',6:'DESTROY BOTH SPEAKERS'})[id]||'BREAK SHIELD';
+ if(clock<e.vent)return 'WAIT FOR THE VENT';
+ if(id===5&&e.phase===3&&clock>=e.open)return 'RIDE THE SIDE SLIDE';
+ if(id===12&&e.casting)return 'SURVIVE HELLFIRE';
+ if(id===15&&stats.broken<2||id===16&&!(clock<e.open))return exHint();
+ if(round===2){
+  const last=id<7||[12,18,22,23].includes(id)?3:id===13||id===14?2:1;
+  if(e.phase<last)return 'FIGHT TO PHASE '+last+'  /  THEN G';
+ }
+}
+function debate(e){
+ const id=caseId(e),[,name,a,b,receipt]=cases[id],round=e.argument||0;
+ const gate=debateGate(e,id,round);
+ if(gate)return burnNotice(gate);
+ const file=notes.trials[id]??={seen:0,tests:[]};
+ file.seen=Math.max(file.seen,round+1);
+ if(notes.proof[level]!==undefined||round===2)file.proof=true;
+ inkBook();
+ // Draw plausible distractors from the same social circle.
+ const rivals=[[0,4,5,20,23],[1,2,9,11,19,22],[3,7,8,10,13],[6,14,15,16,17,18],[12,11,5,21,14]];
+ const pool=rivals.find(group=>group.includes(id)).filter(i=>i!==id);
+ const options=[id];
+ while(options.length<3)options.splice(Math.floor(Math.random()*(options.length+1)),0,pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+ duel={e,id,round,options,selected:0,left:round===2?12:10};
+ held=focus=false;challenge=null;$('taunt').hidden=$('burnNote').hidden=true;
+ const claim=[a,b,receipt][round];
+ $('burnTitle').textContent=name.toUpperCase()+'   /   '+['OPENING','REBUTTAL','LAST WORD'][round]+'   •   '+(round===2?'✦ '+receipt:'“'+claimText(claim)+'”');
+ if(typeof claim==='number')window.sfx.burn(-1,claimText(claim),claim,undefined,undefined,'burn',name);
+ else if(!round&&tips[id])window.sfx.burn(-1,claimText(tips[id]),tips[id],undefined,undefined,'burn','MIA');
+ paintBurnRows(options,verdictLines[round]);
+ $('burnHint').textContent='1–3 or wheel + click   •   G cancel'+(patience===100?'   •   F snap':'');
+ $('burnClock').max=$('burnClock').value=duel.left;
+ $('exchange').hidden=false;
+}
+function verdict(i){
+ const {id,e,round,options}=duel,n=i===-1?id:options[i];
+ if(n===undefined)return;
+ endBurn();nextTaunt=clock+9;readyBurn=clock+3.8;
+ if(!reachable(e))return burnNotice('OUT OF EARSHOT');
+ const gate=debateGate(e,id,round);
+ if(gate)return burnNotice(gate);
+ if(i===-1)snap();
+ const file=notes.trials[id],[,,,,receipt,reaction]=cases[id];
+ (file.tests[round]??={})[n]=n===id;
+ if(n!==id){
+  e.exposed=0;e.wait=Math.min(e.wait,.24);annoy(14);
+  burnNotice('OBJECTION  /  '+cases[id][1].toUpperCase()+' GETS THE NEXT SHOT',3);
+ }else{
+  notes.wins++;stats.burns=(stats.burns||0)+1;
+  e.exposed=clock+3.5;
+  if(round===1)file.proof=true;
+  e.argument=Math.min(2,round+1);
+  // Advance at most one scripted phase. Leave the knockout for the exhibit.
+  const hit=id<7?60:id===12||id===18?40:id===22?42:id===23?50:id===13?65:id===14?60:Math.ceil(e.hp*.33);
+  const multiplier=(rage?2:1)*(id===1&&e.stun>0?2:1);
+  soak(e,round===2?999:Math.min(hit,Math.floor((e.hp-1)/multiplier)),0);
+  if(!e.hp){
+   file.won=true;scatter(e.x,e.y,1,35,pink);window.sfx.bell(2);
+   burnNotice('SILENCED  /  '+cases[id][1].toUpperCase()+'   ✦   '+reaction,4.5);
+  }else burnNotice(debateGate(e,id,e.argument)||(round===0?'G  /  REBUTTAL': '✦ '+receipt+'   •   G LAST WORD'),3.6);
+ }
+ inkBook();
+ window.sfx.burn(n,verdictLines[round][n],null,undefined,undefined,debateBanks[round]);
+}
+
+function showBook(){
+ caseFiles();
+ $('caseTab').open=false;
+ const list=$('pages');list.replaceChildren();
+ $('bookCount').textContent=notes.wins+' burns  /  '+notes.folds+' walkouts  /  '+Object.keys(notes.proof).length+' of 24 receipts';
+ dossiers.forEach(([title,id,retort,hint,proof],k)=>{
+  const page=document.createElement('article'),tests=notes.tested[k]||{};
+  const [v,row]=[[0,0],[5,0],[2,2],[8,1],[6,1],[6,4],[21,3],[18,1]][k];
+  bookPortrait(page,v,row);
   const add=(tag,text)=>{const item=document.createElement(tag);item.textContent=text;page.append(item)};
   add('h3','0'+(k+1)+'   '+title);
   add('i',notes.heard&(1<<k)?'Mia • '+hint:'Still a mystery. Get him talking.');
@@ -6078,7 +6284,11 @@ function burnNotice(msg,seconds=2.2){
 function discoverProof(){
  if(notes.proof[level]!==undefined)return;
  const k=headliners[level]??Number(personaMap[level][0]);
- notes.proof[level]=k;inkBook();burnNotice('✦ '+scraps[level]+'  /  '+dossiers[k][0]+'   •   J BOOK',4);
+ notes.proof[level]=k;
+ cases.forEach(([venue],id)=>{
+  if(venue===level)(notes.trials[id]??={seen:0,tests:[]}).proof=true;
+ });
+ inkBook();burnNotice('✦ '+scraps[level]+'  /  '+dossiers[k][0]+'   •   J BOOK',4);
  window.sfx.bell(2);
 }
 function resetBurn(){
@@ -6090,7 +6300,7 @@ function reachable(e){
  if(level===9&&floorAt(e)!==floorAt(player))return false;
  if(principal(e)){
   if(level===21){if(!e.started||exZone(player.x,player.y)!==e.type)return false}
-  else if(level===22){if(stats.live!=='duel'||stats.round!==e.type)return false}
+  else if(level===22){if(stats.live!=='duel'||stats.round!==e.type||tvZone(player.y)!==e.type)return false}
   else if(!arena)return false;
  }
  const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);
@@ -6107,6 +6317,7 @@ function markBurn(){
  return best;
 }
 function burnChoice(e,reply){
+ if(principal(e))return debate(e);
  const k=persona(e),base=reply?8:0;
  // Shuffle without revealing which test will work. Repeat the same line at your peril.
  const options=[base+k,base+(k+1+Math.floor(Math.random()*3))%8,base+(k+4+Math.floor(Math.random()*4))%8];
@@ -6125,14 +6336,14 @@ function burnChoice(e,reply){
  $('exchange').hidden=false;
 }
 // Chain an observed reply onto a fresh opener. Neither half is graded in advance.
-function paintBurnRows(options){
+function paintBurnRows(options,lines=burns){
  $('burnRows').replaceChildren(...options.map((n,i)=>{
-  const row=document.createElement('li');row.textContent=(i+1)+'   '+(n>=16?'✦ ':'')+burns[n];return row;
+  const row=document.createElement('li');row.textContent=(i+1)+'   '+(lines===burns&&n>=16?'✦ ':'')+lines[n];return row;
  }));
  $('burnRows').firstChild.className='chosen';
 }
 function chainBurn(){
- if(duel.reply||duel.setup!==undefined)return;
+ if(duel.id!==undefined||duel.reply||duel.setup!==undefined)return;
  const n=duel.options[duel.selected];
  if(n>=8)return burnNotice('CHOOSE AN OPENER FIRST',1);
  const bank=dossiers.map((_,k)=>k+8).filter(i=>notes.heard&(1<<(i-8)));
@@ -6166,11 +6377,12 @@ function breakNerve(e,duration){
  e.wind=e.rush=e.bait=e.dodgeEnd=0;e.baitRun=false;e.stun=duration;e.wait=duration+.25;
 }
 function answerBurn(i){
+ if(duel.id!==undefined)return verdict(i);
  const {e,options,reply,setup}=duel,n=i===-1?25:options[i];
  if(n===undefined)return;
  endBurn();readyBurn=clock+2.6;nextTaunt=clock+9;
  if(!reachable(e))return burnNotice('OUT OF EARSHOT');
- const k=persona(e),boss=principal(e),snapNow=n===25,match=snapNow||n%8===k;
+ const k=persona(e),snapNow=n===25,match=snapNow||n%8===k;
  const combo=!snapNow&&setup!==undefined;
  const stale=!snapNow&&clock<e.remembers&&(e.lastBurn===n||combo&&setup===e.lastBurn);
  const botched=combo&&setup!==k;
@@ -6185,7 +6397,7 @@ function answerBurn(i){
  if(stale||!match||botched){
   annoy(stale?16:11);
   e.alert=true;e.goal=cellOf(player);e.until=clock+4;e.confident=clock+3.5;
-  if(!boss&&!frozen(e)&&!(e.rush>0||e.foam>0)){
+  if(!frozen(e)&&!(e.rush>0||e.foam>0)){
    e.stun=0;e.wait=0;
    if(!(e.wind>0))sidestep(e,true);
   }
@@ -6198,22 +6410,16 @@ function answerBurn(i){
  const big=n>=16||combo;
  e.exposed=clock+(big?3.8:2.35);e.confident=0;
  let result=reply?'COMEBACK':'CRITICAL BURN';
- if(boss){
-  const before=e.hp;
-  soak(e,combo?36:big?24:12,0);
-  result=e.hp<before?'EGO CRACKED  /  OPEN FIRE':'EXPOSED  /  BREAK HIS SHIELD';
- }else{
-  breakNerve(e,big?2.4:1.6);
-  e.nerve=(e.nerve??2)-(big||reply?2:1);
-  if(e.nerve<=0){
-   e.hp=0;e.dead=0;e.quit=true;
-   const angle=Math.atan2(e.y-player.y,e.x-player.x);
-   e.fleeX=Math.cos(angle);e.fleeY=Math.sin(angle);stats.kos++;notes.folds++;
-   result='PUBLIC HUMILIATION  /  WALKOUT';scatter(e.x,e.y,.9,18,pink);award('LAST WORD');
-  }else if(k===2){
-   const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);
-   e.bait=clock+.8;e.vx=dx/d;e.vy=dy/d;e.stun=0;result='BAITED  /  STEP ASIDE';
-  }
+ breakNerve(e,big?2.4:1.6);
+ e.nerve=(e.nerve??2)-(big||reply?2:1);
+ if(e.nerve<=0){
+  e.hp=0;e.dead=0;e.quit=true;
+  const angle=Math.atan2(e.y-player.y,e.x-player.x);
+  e.fleeX=Math.cos(angle);e.fleeY=Math.sin(angle);stats.kos++;notes.folds++;
+  result='PUBLIC HUMILIATION  /  WALKOUT';scatter(e.x,e.y,.9,18,pink);award('LAST WORD');
+ }else if(k===2){
+  const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);
+  e.bait=clock+.8;e.vx=dx/d;e.vy=dy/d;e.stun=0;result='BAITED  /  STEP ASIDE';
  }
  for(const other of enemies){
   if(other===e||other.hp<=0||principal(other)||other.node||frozen(other)||Math.hypot(other.x-e.x,other.y-e.y)>(big?4:2.4)||!clearLine(e,other))continue;
@@ -6236,9 +6442,14 @@ function burnStep(dt){
  if(clock<nextScan)return;
  nextScan=clock+.14;
  if(challenge&&(clock>challenge.until||!reachable(challenge.e)))challenge=null;
- if(!challenge&&clock>=nextTaunt&&!ride&&!stats.slide&&!stats.dive&&!stats.driving&&!window.sfx.busy()){
+ if(!challenge&&clock>=readyBurn&&!ride&&!stats.slide&&!stats.dive&&!stats.driving&&(arena||level===21||level===22||clock>=nextTaunt&&!window.sfx.busy())){
   const e=markBurn();
-  if(e&&Math.hypot(e.x-player.x,e.y-player.y)<6){
+  if(e&&principal(e)){
+   $('taunt').hidden=false;
+   $('taunt').textContent='G  /  '+cases[caseId(e)][1].toUpperCase()+'  •  '+['DEBATE','REBUTTAL','LAST WORD'][e.argument||0];
+   return;
+  }
+  if(e&&clock>=nextTaunt&&!window.sfx.busy()&&Math.hypot(e.x-player.x,e.y-player.y)<6){
    const k=persona(e),id=dossiers[k][1];e.retort='';
    challenge={e,until:clock+4};nextTaunt=clock+17;
    notes.heard|=1<<k;inkBook();window.sfx.burn(-1,window.sfx.line(id),id);
