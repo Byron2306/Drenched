@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     path.write_text(html)
     del html
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=[
-        "--disable-accelerated-2d-canvas", "--disable-gpu", "--disable-dev-shm-usage",
+        "--no-zygote", "--disable-software-rasterizer", "--disable-accelerated-2d-canvas", "--disable-gpu", "--disable-dev-shm-usage",
         "--js-flags=--max-old-space-size=320", "--autoplay-policy=no-user-gesture-required"])
     page = browser.new_page(viewport={"width": 960, "height": 540})
     errors = []

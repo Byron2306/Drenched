@@ -23,7 +23,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
  const {player:p,enemies,cups,guard,toss,sodaStep}=test;
  enemies.length=0;
  const dt=1/60;
+ let caseClock=100;
  function setup(){
+ test.time(++caseClock);
  Object.assign(p,{x:16.5,y:17.5,hp:100,dir:0});
  return {x:20.5,y:17.5,wind:0,wait:0,stun:0,age:0,crash:0,rush:0};
  }
@@ -1097,7 +1099,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             page.wait_for_function("document.querySelector('#lastLine').textContent.includes('cemetery')")
             page.click("#closeEnd")
             print("PIRATE TV roster, routes, jamming, boost, saves, escape and optional boss passed")
-            page.select_option("#venue","17")
+            assert page.input_value("#venue")=="17"
         assert page.input_value("#venue")==str(venue)
         page.click("#startBtn")
         page.click("#enter")

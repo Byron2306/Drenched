@@ -3,9 +3,9 @@
   let ctx, music, effects, ready, active=false, source, offset=0, since=0;
   const buffers={};
   const messages=new Set([459,461,463,471,473,475,477,479]);
-  const exName=i=>i<459?'ASH':i<465?'DEAN / SMS':i<471?'MARCUS':'JULIAN / SMS';
+  const exName=i=>i<459?'ASH':i<465?'DEAN / VOICE NOTE':i<471?'MARCUS':'JULIAN / VOICE NOTE';
   const replies=new Set(Array.from({length:14},(_,j)=>510+2*j));
-  const files=['squirt','pump','splat','fill','grunt','hurt','backwash','con','island','ex','love','flatpack','express','ritual','inferno','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet','glass','slap','metal','freeze','shatter',...Array.from({length:537},(_,i)=>'line'+i).filter((_,i)=>(i<146||i>149)&&!messages.has(i)&&!replies.has(i))];
+  const files=['squirt','pump','splat','fill','grunt','hurt','backwash','con','island','ex','love','flatpack','express','ritual','inferno','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','geyser','office','review','elevator','villa','expo','grind','studio','sunset','fury','jet','glass','slap','metal','freeze','shatter',...Array.from({length:537},(_,i)=>'line'+i).filter((_,i)=>!replies.has(i))];
   const script=["M'lady, may I have this dance?","I'm a gentleman, actually.","This hat is dry clean only!","Name three songs.","You're holding that wrong.","Hey! That's not waterproof!","Come on, give me a smile.","What's your number, sweetheart?","You got my good boot wet!","Sure. Do the sprinkler.","Then hold the door. From outside.","That's a shame.","Name three women who like you.","Still hit you, though.","Should've read the patch notes.","Give me a head start.","Nine one one. Want me to dial?","Great. Now do the socks."];
   script.push(...["I clean up pretty well.","My robe shrank!","I'm with the band.","Not the hair!","You missed a spot.","My glasses are fogging up!","Can I get a selfie?","That's a rental!","Got any spare change?","My towel's soaked!","You're not on the list.","These shades cost a fortune!","Let's test that theory.","Good. Now it fits your ego.","Which one? The wristband?","Relax. It's mostly glue.","Yeah. You were moving.","And yet you still can't read the room.","Sure. Hold still. Say cheese.","So's your personality.","No. But you could use some.","That's literally its job.","Check under absolutely fabulous.","And you still didn't see that coming."]);
   script.push(...["Nice parking. Did you land it?","Oh good. A drive-through car wash.","You brought a towel? Optimist.","Great. Even the soap has a fan club.","Backstage pass? I brought a hose.","Security? Who let you in?","I ordered a drink. I got a side quest.","Look at that. A rinse cycle with legs.","Smile, sweetheart. You’re on splash cam."]);
@@ -33,18 +33,11 @@
   script.push(...["I wrote you a song, Rox.","You rhymed Roxy with fucking epoxy.","You never supported my music.","I paid for both your fucking amps!","Can I at least have my guitar back?","Check the classifieds. Under firewood.","Just tell me what needs doing, babe.","You need a list to find your own pants?","I did the dishes on your birthday.","That was my fucking birthday present.","You left a sock in the machine.","Oh good. You found the machine.","You imagined that whole weekend.","Your camera has a fucking timestamp.","She's my cousin. I told you.","You have six cousins called Stephanie?","Can we keep this between us?","Sure. Just us and your fucking wife.","Roxy. You still wear my jacket.","My jacket. You owe me for the zip.","I forgive you for leaving me.","Oh, thank fuck. I was sleeping so well.","You always come running back.","I came back for the fucking dog!","He likes me better.","He ate your passport, Julian.","So, we're still friends?","Sit. Stay. Good boy. Come on, Biscuit."]);
   script.push(...["It's just a prank, babe. Look at the camera!","Good. Get my good fucking side.","Chat, she wants me. Look at her eyes.","That's a twitch. You gave me that.","Bro, my phone's in my pocket!","Put it in rice, you absolute bellend.","I'm doing a cut. Guess my body fat.","Guess how little I fucking care.","You need a man who can spot you.","I need a man who can spot a bin.","That's imported whey!","Well, now it's a fucking milkshake.","I manifested you into my life.","Manifest a fucking towel.","I'm getting a lot of negative energy.","That's me. I'm sending it directly.","You're drowning out my inner voice.","Oh, thank God. There were two of you.","Roxy! Tell us who you're wearing!","Mostly the contents of my fucking hose.","The public wants to see you smile!","Let me read your cancellation notice.","Your breakdown is trending worldwide!","Wait till they see the fucking sequel.","We can fix this in the edit!","Edit this, you smug little prick.","Would you come back for season two?","I'd rather shit in my hands and clap."]);
   script.push(...["Welcome to the world's largest gathering of alphas.","Then who's watching the fucking podcast?","We've got a panel on female pleasure.","Is there a woman on it?","No, we couldn't get one to come.","Oh, I fucking bet you couldn't.","My course teaches men to take up space.","Start with the gap between your ears.","I'm a provider, sweetheart.","You asked me for my Netflix password.","We built this place with our bare hands!","It's a fucking furniture kit, Craig.","My followers call me the voice of reason.","Your mum's got six accounts, mate.","Can you name three songs by this band?","I slept with the drummer. Ask him.","We've got a quiet room for the introverts.","Then why's there a fucking microphone?","I taught every man in this room.","Oh good. One address for the refund.","I have a black belt in persuasion!","Convince your hair to come back.","I am the apex predator!","You're a Bluetooth speaker with tits.","You can't silence half the population!","Just the half holding a fucking mic.","Where the hell are you going?","Somewhere quiet. There's a cemetery next door."]);
-  let broadcastTimer,melting=false;
+  let melting=false;
   function cue(i){
     if(melting){pending.push(i);return}
     if(returnSong&&((i>=146&&i<=149)||i>=171)){pending.push(i);return}
     pending.length=0;silence();next=0;pending.push(i);tick();
-  }
-  function onAir(i){
-    caption.className='live';caption.textContent='ON AIR / DEREK  •  '+script[i];
-    document.getElementById('air').hidden=false;
-    play('metal');next=ctx.currentTime+2.75;
-    pending.unshift(i-9);
-    broadcastTimer=setTimeout(()=>{document.getElementById('air').hidden=true},2650);
   }
   const pending=[];
   let returnSong=null;
@@ -87,7 +80,6 @@
       requestLine(i);
       if(i>=317)requestLine(i+i%2);
     }
-    if(pending.length&&active&&!talking&&ctx.currentTime>=next&&pending[0]>=146&&pending[0]<=149){onAir(pending.shift());return}
     if(pending.length && active && !talking && ctx.currentTime>=next && buffers['line'+pending[0]] && (pending[0]<317||buffers['line'+(pending[0]+pending[0]%2)]))
       if(talk(0,false,pending[0]))pending.shift();
   }
@@ -105,7 +97,7 @@
   }
   const caption=document.getElementById('caption');
   function silence(){
-    melting=false;serial++;clearTimeout(broadcastTimer);document.getElementById('air').hidden=true;
+    melting=false;serial++;document.getElementById('air').hidden=true;
     if(talking){talking.onended=null;talking.stop();talking=null}
     if(duck)duck.gain.setTargetAtTime(1,ctx.currentTime,.11);
     caption.textContent='';
@@ -113,22 +105,43 @@
   function resetTalk(index){
     if(streamName||source){stopSong();streamName=null}
     if(ready&&index!==venue)ready=ready.then(()=>index===venue&&loadBank(index));
-    pending.length=0;silence();returnSong=null;song=index===23?'con':index===22?'island':index===21?'ex':index===20?'love':index===19?'flatpack':index>=16?['express','ritual','inferno'][index-16]:index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;sequence=[0,0,0];next=0;used.clear();
+    pending.length=0;silence();returnSong=null;song=index===23?'con':index===22?'island':index===21?'ex':index===20?'love':index===19?'flatpack':index>=16?['express','ritual','inferno'][index-16]:index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;adLibAt=0;sequence=[0,0,0];next=0;used.clear();
   }
-  function talk(kind,wet=false,solo=0){
+  // Pick a recorded heckle and retort as a pair. Scripted calls retain priority.
+  const visitors=[
+    [236,208,'TECH'],[111,95,'LIFEGUARD'],[7,16,'GUEST'],[28,40,'GATE AGENT'],
+    [109,93,'TOURIST'],[3,12,'GATEKEEPER'],[7,16,'COMMUTER'],[0,9,'NIGHT OWL'],
+    [105,102,'DEMON'],[58,54,'SALES REP'],[155,136,'MATCH'],[1,10,'WINGMAN'],
+    [131,114,'CAMERA CREW'],[152,133,'DELEGATE']
+  ];
+  let adLibAt=0;
+  function heckle(){
+    const pair=visitors[venue-10];
+    if(!pair||!active||talking||pending.length||returnSong||ctx.currentTime<adLibAt||used.has(pair[0]))return false;
+    return talk(0,false,0,pair);
+  }
+  function reaction(...options){
+    if(!active||talking||pending.length||returnSong||ctx.currentTime<adLibAt)return;
+    const id=options.find(i=>!used.has(i));
+    if(id===undefined)return;
+    call(id);adLibAt=ctx.currentTime+9;
+  }
+  function talk(kind,wet=false,solo=0,guest=null){
     if(!active||talking||ctx.currentTime<next||(!solo&&pending.length))return false;
-    if(venue>=10&&!solo)return false;
-    if(venue>=4&&!solo&&(wet||kind>(venue===8?3:venue===7?5:venue===6?3:2)))return false;
+    if(venue>=10&&!solo&&!guest)return !wet&&heckle();
+    if(venue>=4&&!solo&&!guest&&(wet||kind>(venue===8?3:venue===7?5:venue===6?3:2)))return false;
     const boss=solo>=105&&solo<=108;
     const first=kind*3;
-    const index=solo|| (venue===9?235+kind:venue===8?199+kind:venue===7?175+kind:venue===6?152+kind:venue===5?130+kind:venue===4?109+kind:kind===3?67+venue:venue===3?58+kind:venue===0?first+(wet?2:sequence[kind]%2):18+kind*4+(venue-1)*2+Number(wet));
+    const index=guest?guest[0]:solo|| (venue===9?235+kind:venue===8?199+kind:venue===7?175+kind:venue===6?152+kind:venue===5?130+kind:venue===4?109+kind:kind===3?67+venue:venue===3?58+kind:venue===0?first+(wet?2:sequence[kind]%2):18+kind*4+(venue-1)*2+Number(wet));
     const supreme=solo>=171&&solo<=174;
-    const answer=solo>=317?solo+solo%2:solo>=312?[279,286,287,289,290][solo-312]:
+    const derek=solo>=146&&solo<=149;
+    const answer=guest?guest[1]:derek?solo-9:solo>=317?solo+solo%2:solo>=312?[279,286,287,289,290][solo-312]:
       solo===300?299:solo===311?292:solo===310?310:solo===307?307:solo===308?282:
       solo>=294&&solo<=306?solo-18:solo>=257&&solo<=275?solo-19:solo>=219&&solo<=226?solo-16:solo===227?216:solo>=230&&solo<=234?[211,212,210,213,215][solo-230]:solo===193?181:solo===194?182:solo===198?189:supreme?[163,164,165,168][solo-171]:boss?[100,101,102,103][solo-105]:solo===150?145:solo||(venue===9?[218,214,208][kind]:venue===8?184+kind:venue===7?157+kind:venue===6?133+kind:venue===5?113+kind:venue===4?93+kind:kind===3?[63,61,64,61][venue]:venue===3?[54,52,53][kind]:index+(venue?12:9));
     if(!buffers['line'+index]||!buffers['line'+answer]){
       requestLine(index);requestLine(answer);return false;
     }
+    if(guest)adLibAt=ctx.currentTime+10;
     if(!solo&&used.has(index))return false;
     used.add(index);
     if(!wet&&!solo&&kind<3)sequence[kind]++;
@@ -139,10 +152,12 @@
       if(messages.has(i))window.sfx.bell(1);
       s.buffer=buffers['line'+i];s.connect(voice);
       if(index===300)melting=true;
-      const roxy=i>=317?i%2===0:i>=276?i<294:i===answer;
+      const roxy=guest?i===answer:i>=317?i%2===0:i>=276?i<294:i===answer;
       const mia=i>=317&&i%2===1&&(i<425||i>=449&&i<453)||i>=294&&i<=311||i>=257&&i<=275||i>=219&&i<=229||i>=193&&i<=198;
-      caption.className=mia?'mia':roxy?'roxy':'';
-      caption.textContent=(mia?'MIA':roxy?'ROXY':i>=509?(i<515?'MC':i<521?'CRAIG':i<527?'PANEL':'APEX'):i>=481?['JAX','BRODY','ZEN','MAX HYPE'][Math.min(3,Math.floor((i-481)/6))]:i>=453?exName(i):i===447?'CEO':i>=425?['FLEX','M LORD','BLUE TICK'][((i-425)/2)%3]:i>=312?'CHADWICK':i>=230&&i<=234?'KAREN / HR':venue===9?['INTERN','IT SUPPORT','MANAGER'][kind]:venue===8?['WHITE KNIGHT','INFLUENCER','PODCAST BRO','CRYPTO BRO'][kind]:supreme?'SUPREME MOD':venue===7?['SENSEI','PILLOW KNIGHT','PHOTOGRAPHER','LORE MASTER','GOBLIN','MODERATOR'][kind]:i===150?'BARISTA':boss?'THE ALPHA':venue===6?['MANSPLAINER','CRYPTO BRO','LAPTOP NOMAD','PICKUP ARTIST'][kind]:venue===5?['GYM BRO','STREAMER','POWERLIFTER'][kind]:venue===4?['SNORKEL','SUNBLOCK','LIFEGUARD'][kind]:kind===3?'BIG FIZZ':[['FEDORA','GAMER','BIKER'],['BATHROBE','JANITOR','TOWEL GUY'],['GLAM','PAPARAZZO','BOUNCER'],['CLERK','COLOGNE','MALL COP']][venue][kind])+'  /  '+script[i];
+      const live=derek&&i===index;
+      document.getElementById('air').hidden=!live;
+      caption.className=live?'live':mia?'mia':roxy?'roxy':'';
+      caption.textContent=(live?'ON AIR / DEREK':guest&&!roxy?guest[2]:mia?'MIA':roxy?'ROXY':i>=509?(i<515?'MC':i<521?'CRAIG':i<527?'PANEL':'APEX'):i>=481?['JAX','BRODY','ZEN','MAX HYPE'][Math.min(3,Math.floor((i-481)/6))]:i>=453?exName(i):i===447?'CEO':i>=425?['FLEX','M LORD','BLUE TICK'][((i-425)/2)%3]:i>=312?'CHADWICK':i>=230&&i<=234?'KAREN / HR':venue===9?['INTERN','IT SUPPORT','MANAGER'][kind]:venue===8?['WHITE KNIGHT','INFLUENCER','PODCAST BRO','CRYPTO BRO'][kind]:supreme?'SUPREME MOD':venue===7?['SENSEI','PILLOW KNIGHT','PHOTOGRAPHER','LORE MASTER','GOBLIN','MODERATOR'][kind]:i===150?'BARISTA':boss?'THE ALPHA':venue===6?['MANSPLAINER','CRYPTO BRO','LAPTOP NOMAD','PICKUP ARTIST'][kind]:venue===5?['GYM BRO','STREAMER','POWERLIFTER'][kind]:venue===4?['SNORKEL','SUNBLOCK','LIFEGUARD'][kind]:kind===3?'BIG FIZZ':[['FEDORA','GAMER','BIKER'],['BATHROBE','JANITOR','TOWEL GUY'],['GLAM','PAPARAZZO','BOUNCER'],['CLERK','COLOGNE','MALL COP']][venue][kind])+'  /  '+script[i];
       s.onended=()=>{
         if(ticket!==serial)return;
         talking=null;
@@ -164,10 +179,10 @@
       slider.oninput=()=>{bus.gain.value=Number(slider.value)/100};
       slider.oninput();
     }
-    // Silent buffers time incoming texts against the audio clock and pause
+    // Silent buffers time caption-only comebacks against the audio clock and pause
     // with the rest of the scene. The notification is a separate effect.
     const pause=ctx.createBuffer(1,Math.floor(ctx.sampleRate*2.55),ctx.sampleRate);
-    for(const id of [...messages,...replies])buffers['line'+id]=pause;
+    for(const id of replies)buffers['line'+id]=pause;
     await loadBank(venue);
   }
   // Only decode the current cast plus shared reactions. Discard old voices
@@ -180,9 +195,9 @@
     const needed=name=>{
       if(!name.startsWith('line'))return true;
       const n=Number(name.slice(4));
-      const shared=n>=122&&n<130||n>=55&&n<=57||index===11&&n===266||
+      const shared=visitors[index-10]?.slice(0,2).includes(n)||n>=122&&n<130||n>=55&&n<=57||index===11&&n===266||
         index<4&&n>=61&&n<=70||index===4&&n>=93&&n<=108;
-      return messages.has(n)||replies.has(n)||shared||n>=lo&&n<hi||n===259||n===240;
+      return replies.has(n)||shared||n>=lo&&n<hi||n===259||n===240;
     };
     for(const key of Object.keys(buffers))if(!needed(key))delete buffers[key];
     const queue=files.filter(name=>!songs.has(name)&&!buffers[name]&&needed(name));
@@ -334,7 +349,7 @@
           if(ticket!==serial||j>=lines.length)return;
           const n=lines[j],mia=i===291?j===1:j%2===0;
           const text=i===189?(j?'Mia, I’m keeping the pool.':'Roxy? Did you just buy a mansion?'):script[n];
-          document.getElementById('lastLine').textContent=(i===535&&!j?'Apex':i===507&&!j?'Max Hype':i===479&&!j?'Julian / SMS':mia?'Mia':'Roxy')+'  /  “'+text+'”';
+          document.getElementById('lastLine').textContent=(i===535&&!j?'Apex':i===507&&!j?'Max Hype':i===479&&!j?'Julian / Voice note':mia?'Mia':'Roxy')+'  /  “'+text+'”';
           if(messages.has(n))window.sfx.bell(1);
           const buffer=buffers['line'+n];
           if(!buffer){setTimeout(()=>exchange(j+1),3200);return}
@@ -350,7 +365,7 @@
       if(ticket!==serial||!buffers['line'+i])return;
       talking=ctx.createBufferSource();talking.buffer=buffers['line'+i];talking.connect(voice);talking.start();
     },
-    snap,resumeFury,calm,jet,scene,track,tick,quip,mouth,talk,resetTalk,
+    reaction,heckle,snap,resumeFury,calm,jet,scene,track,tick,quip,mouth,talk,resetTalk,
     init(){ready??=prepare().catch(console.error);ctx?.resume()},
     async playMusic(){
       active=true;

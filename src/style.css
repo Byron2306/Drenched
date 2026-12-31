@@ -2,7 +2,7 @@
 body{margin:0;background:#100812;color:#fff5da;font:16px system-ui;overflow:hidden;user-select:none}
 canvas,#menu,#hud{position:fixed;inset:0;width:100%;height:100%}
 canvas{image-rendering:pixelated;cursor:none}
-#menu{display:flex;align-items:center;padding:5vw;background:linear-gradient(90deg,#100812 5%,#100812e8 25%,transparent 68%),url(../assets/pixel/title.png) right center/auto 100% no-repeat}
+#menu{display:flex;align-items:center}
 #menu[hidden],#hud[hidden]{display:none}
 #menu.overlay{background:#0c0613cd;justify-content:center;text-align:center}
 section{max-width:100%}
@@ -22,7 +22,7 @@ input{vertical-align:middle;accent-color:#ffb239;margin:0 12px}
 #fps{left:auto;right:3%}
 #hud #notice{top:64%;left:50%;transform:translateX(-50%);font-size:75%;border:none}
 #notice:empty{display:none}
-@media(max-aspect-ratio:1/1){#menu{align-items:end;background:linear-gradient(transparent,#100812 58%),url(../assets/pixel/title.png) center top/100% auto no-repeat}}
+
 #health,#tank,#goal{clip-path:inset(100%);white-space:nowrap}
 #hud #notice{top:13%;font:700 14px monospace}
 #menu{image-rendering:pixelated}
@@ -120,3 +120,63 @@ body:has(#game) #hud.mapOpen #caption{top:2%}
 #liftStop{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:#170e21;color:#ffce64;border:4px ridge #d49553;box-shadow:0 5px 30px #180211;padding:.4em 1em;font:bold 4vh monospace;white-space:nowrap;text-shadow:0 0 12px #f65}
 #lift.open{animation:arrive .68s reverse forwards}
 @keyframes arrive{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+
+/* Make a Splash */
+#menu {isolation:isolate;background:#0d091a;padding:0 5%;font:700 15px monospace}
+#coverArt,#spritz{position:absolute;inset:0;pointer-events:none}
+#coverArt{left:24%;background:url(../assets/pixel/title.png) center center/cover no-repeat}
+#menu:not(.overlay)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d091a 24%,#0d091af2 31%,transparent 52%),linear-gradient(0deg,#0d091a66,transparent 22%);pointer-events:none}
+#spritz{width:100%;height:100%;position:absolute;z-index:1}
+#menu section{position:relative;z-index:2;scrollbar-width:thin}
+#menu:not(.overlay) section{width:min(40vw,500px);padding:1.3rem .9rem}
+.edition{color:#83f6fc;letter-spacing:.3em;font:bold 15px monospace}
+.edition i{color:#ff487b}
+#menu:not(.overlay) h1{margin:10px 0 26px;font:1000 italic min(6.4vw,82px)/1 Impact,'Arial Black',sans-serif;letter-spacing:-.067em;color:#ffc64e;-webkit-text-stroke:1px #ffeb91;text-shadow:0 4px #fa5122,0 8px #9c1b43,4px 12px #290c26;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:skew(-7deg) translateY(-4px)}}
+#menu:not(.overlay) #brief{display:none}
+#menu.overlay #coverArt,#menu.overlay #spritz,#menu.overlay .edition,#menu.overlay #rules{display:none}
+#menu:not(.overlay) #choice{margin:0;display:grid;gap:10px}
+#menu #choice[hidden],#tools [hidden],#menu [hidden]{display:none!important}
+#menu select{width:100%;font:bold clamp(13px,1.12vw,17px) monospace;min-width:0;padding:12px 10px;border:1px solid #5c435e;border-left:4px solid #ffbd48;background:#19132b;color:#fff4d9;text-overflow:ellipsis}
+#menu #difficulty{color:#7aedff;border-left-color:#64f5fa}
+#rules,#saveNote,#records{font:bold 13px/1.45 monospace;color:#e3d8eb;max-height:4.4em;overflow:auto}
+#rules{margin:12px 0 23px;min-height:2.9em}
+#records{color:#ffbc52}
+#menu:not(.overlay) #startBtn,#menu:not(.overlay) #continue{width:100%;margin:0 0 17px;height:51px;font-size:18px;padding:9px}
+#startBtn:disabled{opacity:.7}
+#tools,#acts,dialog header{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+#tools{margin-top:15px}
+#tools button,dialog button{font:bold 14px monospace;letter-spacing:.07em;box-shadow:none;text-transform:uppercase;padding:11px;background:#251834;color:#fff2d8;border:1px solid #935174;outline:none;margin:0;flex:1}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff!important;outline-offset:3px}
+#tools button:hover,dialog button:hover,#acts [aria-pressed=true]{background:#ff467d;color:#160b25}
+dialog{width:min(920px,94vw);max-height:92dvh;background:#110c21;color:#fff0d4;border:2px solid #54efff;box-shadow:7px 7px #d72969;padding:clamp(13px,3vw,30px);font:bold 16px monospace;scrollbar-width:thin}
+dialog::backdrop{background:#080615ec}
+dialog header{justify-content:space-between;margin-bottom:18px}
+dialog header button{flex:0}
+dialog h2{margin:0;text-transform:uppercase;font:1000 italic clamp(23px,3vw,40px) sans-serif;letter-spacing:-.04em;color:#ffbf4c;text-shadow:0 3px #88243f}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+#cards button{text-align:left;letter-spacing:0;padding:0 0 11px;overflow:hidden;font-size:14px}
+#cards button[aria-current=true]{outline:2px solid #64faff}
+#cards span{display:block;aspect-ratio:2;background-repeat:no-repeat;margin-bottom:10px;image-rendering:pixelated}
+#cards small,#cards strong{display:block;margin:4px 10px}
+#cards small{font-size:12px;color:#76f9ff}
+#cards button:hover small{color:#1a0c21}
+#progress{margin:16px 0 0;font-size:13px;color:#ffcb67}
+#prefs{width:min(520px,94vw)}
+#prefs label{display:flex;align-items:center;font:bold 15px monospace;min-height:36px}
+#prefs input[type=range]{flex:1;width:90px}
+#prefs input[type=checkbox]{margin:0 12px 0 0;width:17px;height:17px}
+#prefs details{margin:14px 0;color:#67f6ff;cursor:pointer}
+#defaults{margin-top:14px}
+body.largeText #hud #caption{font-size:clamp(19px,2vw,36px);max-width:55%;background:#100918}
+body.reduced *{animation:none!important;transition:none!important}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #menu:not(.overlay){align-items:flex-end;padding:0}
+ #menu:not(.overlay) section{width:100%;max-width:100%;max-height:78dvh;padding:20px 6% 22px}
+ #coverArt{left:0;bottom:41%;background-position:50% 30%}
+ #menu:not(.overlay)::after{background:linear-gradient(transparent 24%,#0d091aee 50%,#0d091a 65%)}
+ #menu:not(.overlay) h1{font-size:min(13vw,68px);margin:6px 0 20px}
+ #cards{grid-template-columns:repeat(2,1fr)}
+ #acts{gap:6px}#acts button{font-size:11px;padding:8px}
+}
+@media(max-height:550px){#menu:not(.overlay) section{max-height:100dvh}#rules{margin:6px 0}#menu:not(.overlay) h1{font-size:40px}}

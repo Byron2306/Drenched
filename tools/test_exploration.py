@@ -18,6 +18,26 @@ window.audit=()=>{
  const reload=()=>{checkpoint();const r=readSlot(level);check(r?.player,"save "+level);reset();restoreRun(r)};
  window.sfx.play=()=>{};
  const load=n=>{$('venue').value=n;reset();wins=0};
+ const fills=[],rewards=[],losses=[],spacing=[];
+ for(let mode=0;mode<3;mode++){
+  $('difficulty').value=mode;load(0);player.ammo=0;
+  fills.push(refillTime());supply();rewards.push(player.ammo);
+  check(refillTime()<fills[mode],'partial fill');
+  damage(10);damage(10);losses.push(100-player.hp);
+  const a={wait:0},b={wait:0};engage(a);engage(b);spacing.push(b.wait);
+  check(a.wait===0&&b.wait>0,'stagger');
+  load(8);player.ammo=0;Object.assign(player,{x:21.5,y:37.5});
+  check(refillTime()<fills[mode],'pool bonus');
+  for(let n=0;n<24;n++){
+   load(n);check(difficulty===mode,'mode');
+   update(.016);render();
+   check(Number.isFinite(player.hp)&&player.hp>0,'opening');
+  }
+ }
+ check(fills[0]<fills[1]&&fills[1]<fills[2]&&spacing[0]>spacing[1]&&spacing[1]>spacing[2],'difficulty progression');
+ check(rewards.join()==='5,3,2'&&losses.join()==='6,10,14','water and damage');
+ $('difficulty').value=1;
+ check(campaign.length===24&&new Set(campaign).size===24&&campaign.slice(-3).join()==='23,17,18','encore order');
  // Fire down a controlled stockroom aisle. Real cover, shot and collision paths.
  load(19);
  const dummy=enemies[0];
@@ -544,7 +564,7 @@ window.audit=()=>{
  player.x=59.5;player.y=13.5;
  for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
  check(stats.aired&&stats.wave===3,'broadcast');win();
- return 'Hose pressure, glass slam, effect budgets, Styx sightlines, 288 camera views, enemy poses, opening routes, express bridge, duck rescue, drum solo, valve orders, slide chain, cake trolleys, balcony, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
+ return '72 difficulty starts, ammo curve, hose pressure, glass slam, effect budgets, Styx sightlines, 288 camera views, enemy poses, opening routes, express bridge, duck rescue, drum solo, valve orders, slide chain, cake trolleys, balcony, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))

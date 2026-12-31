@@ -1,6 +1,22 @@
-# Drenched · R29.14 Maximum Saturation
+# Drenched · R29.17 Balanced Breakfast
 
-R29.14 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.17 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.17 · Balanced Breakfast
+
+Choose a difficulty before starting a level. Continue restores the saved difficulty. New groups stagger their opening attacks. Difficulty changes pursuit, recovery between hits, enemy attack intervals and refill speed. Easier settings allow extra time in Island trials and space out factory batches and convention security waves.
+
+Top up early with R or stand in a pool, water channel or flooded area marked by the game for a 30% faster refill. Every third regular knockout in a chain returns 40%, 25% or 13% of tank capacity on the three difficulties, rounded up. This applies to tanks with at least four shots outside rage and refills. The bazooka, duck and BFG take longer to fill.
+
+## R29.16 · Make a Splash
+
+Use Campaign to browse 24 illustrated venues, including the two finale previews. Best times follow the selected difficulty. Return to Title from pause to change venues after saving. Settings keeps mouse, sound, motion, caption size, reticle and automatic refill preferences in this browser. The title spray stops while playing. B equips the duck, C selects Champagne Supernova and H selects the fire hose after pickup.
+
+## R29.15 · She Said No
+
+Derek speaks on air. Dean and Julian send eight recorded voice notes between them. Fourteen late-game encounters pair existing heckles and retorts. Slams, glass, secrets, low health and sustained hose hits can trigger short reactions when the dialogue channel is free. Of 537 indexed lines, 523 have recordings. The fourteen Manosphere replies are timed captions. Separate HUD jokes and comic text remain text.
+
+Run `python tools/test_dialogue.py` to decode the recorded lines, `python tools/test_frontend.py` for the campaign handoff and settings checks, and `python tools/test_exploration.py` for difficulty and route tests.
 
 ## R29.14 · Maximum Saturation
 
@@ -103,7 +119,7 @@ Julian has Biscuit. You can clear the first three rooms in any order. Each win s
 - **East darkroom** — Marcus hides behind doubles. Use either camera with E to expose him for seven seconds. Repeat as needed. Find the receipt above the west flat first to end the argument with one camera.
 - **Penthouse** — Climb the north ramp after the three fights. Mute the two red phones with E to narrow Julian's volleys. Step clear of the red target before it goes off. Mute both and grab Biscuit to flee through the west fire stairs under pursuit, or beat Julian and collect Biscuit directly.
 
-Three secret stashes, a new instrumental metal loop and fourteen exchanges. Ash and Marcus speak. Dean and Julian send texts. Roxy answers all four aloud. The previous Match HQ completion unlocks Continue Campaign in the same browser storage.
+Three secret stashes, a new instrumental metal loop and fourteen exchanges. Ash and Marcus speak. Dean and Julian send voice notes. Roxy answers all four aloud. The previous Match HQ completion unlocks Continue Campaign in the same browser storage.
 
 ## Venue 19 · Terms and Conditions
 
@@ -126,7 +142,7 @@ The level adds 20 voiced lines and a 48-second instrumental metal loop. The game
 
 ## Main campaign and finale previews
 
-Influencer Island leads into The Manosphere, the current campaign endpoint. The two finale previews have separate checkpoints.
+The Manosphere now leads into the two playable finale previews, One Last Encore and Service Charge. Both save gear and checkpoints.
 
 - **17 · Off the Rails** — Take the baggage ladder. Use E at a switch to cut power to one roof lane. The striped floor is live. Hold Z through tunnels and take the north hatch. Vent the boiler on the west side within 12 seconds to avoid a burst and an ambush. Alternatively, take the east mail train. Use E at TRANSFER during the three-second tunnel window, then cross north. That route allows 18 seconds to vent. Dodge tickets and pull the brake.
 - **R30 preview · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal. For a peaceful ending, activate VIGIL west of Rose and lead the first spirit to it while looking away. She sings Bat. Ring Moon and enter the portal.
@@ -196,7 +212,7 @@ Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.14.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.17.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
