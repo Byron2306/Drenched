@@ -1,6 +1,14 @@
-# Drenched · R29.10 Crash the Party
+# Drenched · R29.11 Excess Baggage
 
-R29.10 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.11 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.11 · Excess Baggage
+
+Each of venues 14–16 has seven secrets. Look for cracked panels and a hidden passage. Older checkpoints for these three venues restart at the entrance with gear and difficulty preserved. New Roxy lines appear as captions.
+
+* **Final Call** has 40 enemies. Explore Lost Property below departures or grab the Fast Pass with **E** in the southeast lounge. Once A7 changes your gate, the pass opens an elevated express belt that ignores the captain’s reversals. Shoot loaded carts to clear a lane.
+* **Ship Happens** has 40 enemies. Search the lower laundry for a stranded rubber duck. Rescue it with **E** for 25 health and a wider escape window. Once the crew launches you can leave the Admiral raging on deck. Shoot the drinks carts on a roll and watch for spilled cocktails.
+* **Feedback** has 42 enemies. Search the raised galleries and merch deck. Shoot speaker cabinets on green for a bigger blast. At the drum riser northwest of Thrash, press **E** on four separate green beats to substitute for the Rave dive. Thrash still requires a dive.
 
 ## R29.10 · Crash the Party
 
@@ -113,7 +121,7 @@ The three venues include original music, illustrated introductions and 28 new li
 Venue 16 follows the cruise. The soundtrack switches from the festival set to the headliner as you reach the main stage. Both original tracks run at 160 BPM. Timing comes from audio playback, with a simulation clock fallback if playback is unavailable.
 
 1. The moving fans leave a shifting gap. Hold **Z** among them to surf north, or follow the gap. Use the outside ramps to reach **Thrash** in the west and **Rave** in the east, in either order.
-2. Press **E** at each pink arrow to dive into the pit. Launch on green for a bigger landing splash and extra Patience. Both dives open the central catwalk. Shoot cracked panels for three hidden weapons.
+2. Press **E** at each pink arrow to dive into the pit. Launch on green for a bigger landing splash and extra Patience. The central catwalk opens after Thrash and either Rave or the drum solo.
 3. When the two markers converge and turn green, land a direct jet hit for double damage. Each beat can score once. Chain four consecutive beats to clear incoming shots and stun nearby attackers. Off-beat attacks work normally. Rockets, placed sprinklers and other indirect attacks do not build the streak.
 4. Sidestep charges, dodge beer cups and guitar volleys, and soak DJ Catfish. Move sideways when he marks your lane for a bass drop. Press **E** at the mixing desk to finish the set.
 
@@ -124,7 +132,7 @@ The browser tests cover the two dive routes, crowd movement, rhythm bonuses, che
 Venue 15 follows the airport. Your weapons carry over. Hold **Z** to brace against the roll and the Admiral’s surge. Aiming also braces you with weapons that support zoom. The top left gauge turns green around level trim.
 
 1. Leave the Lido deck via either side of the piano bar. Turn the red valves in the west and east holds with **E** in either order. Water slows movement and hurts at high levels. Each valve stops its own leak and starts a slow drain.
-2. Run the pump north of the bar to drain both holds quickly and unlock the incline. Three cracked panels conceal weapons, one aft and two amidships.
+2. Run the pump north of the bar to drain both holds quickly and unlock the incline. Explore the aft sun deck and side lookouts for supplies.
 3. Duck-ring tourists charge, cruise hosts knock you back with their microphones and deckhands throw octopuses that slow you down. On the upper deck, dodge the Admiral’s lobster spreads and brace for his surge.
 4. Press **E** in the green window beside the west lifeboat. Launching the crew stuns nearby enemies. Soak the Admiral and launch the east boat in the green to escape. If you miss a window, wait for the roll to reverse.
 
@@ -135,7 +143,7 @@ Venue 14 follows the wedding. Use **E** at the blue check-in kiosk. Your flight 
 1. Go west to baggage claim. Intercept the pink suitcase with E. The carousel moves the cases, Roxy and enemies. Follow the pink case on the map if you lose sight of it.
 2. Security opens across three routes. Take the west stairs, ride the centre incline or cut through duty free. Blue arrows show actual travel direction. Press E at the skybridge switch to reverse the travelators.
 3. Scan at A7 in the northwest. When the flight moves to B12, take the upper eastbound belt. The captain flips the belts before throwing a fan of suitcases. Dodge the spread, soak him and press E at the northeast gate.
-4. A missed departure locks boarding. Rebook at the southeast machine near check-in. You keep your luggage, cleared security and combat progress. Three cracked panels hide extra weapons.
+4. A missed departure locks boarding. Rebook at the southeast machine near check-in. You keep your luggage, cleared security and combat progress. Look for cracked panels along the detours.
 
 | Difficulty | Check-in to A7 | Gate change to B12 | Rebook with luggage |
 | --- | ---: | ---: | ---: |
@@ -170,7 +178,7 @@ Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.10.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.11.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

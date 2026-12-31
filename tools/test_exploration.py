@@ -14,7 +14,8 @@ window.audit=()=>{
  const check=(pass,msg)=>{if(!pass)throw Error(level+' '+msg)};
  let wins=0;
  stop=(title,end)=>{check(end,'end');wins++};
- saveRun=()=>{};
+ const checkpoint=saveRun;saveRun=()=>{};
+ const reload=()=>{checkpoint();const r=readSlot(level);check(r?.player,"save "+level);reset();restoreRun(r)};
  window.sfx.play=()=>{};
  const load=n=>{$('venue').value=n;reset();wins=0};
  for(let n=0;n<24;n++)for(const side of [1,-1]){
@@ -134,9 +135,10 @@ window.audit=()=>{
  check(stats.vent===1.5,'hold decay');
  at('HOLD','task');challengeStep(2.6);
  check(cards===7&&pathTo(35,11),'cafe');
- for(const n of [6,7,9,10,11,12]){
+ for(const n of [6,7,9,10,11,12,13,14,15]){
   load(n);
   check(secrets.length===7,'secret total');
+  if(n>=13)for(const row of map)for(let i=0;i<row.length;i++)if(row[i]==='X')row[i]='.';
   if(n===10){room(14,12,16,13);room(26,12,28,13)}
   if(n===12)crumble(cover.find(p=>p.radioRig),10);
   for(const bit of [1,2,4])credit(bit);
@@ -248,6 +250,45 @@ window.audit=()=>{
   if(n===12)stats.spotlight=3;
   earlyGoal();win();
  }
+ load(13);
+ check(!pathTo(9,6)&&pathTo(50,48)&&pathTo(8,49),'airport ground');
+ at('FAST PASS','terminal');airportUse();
+ check(stats.fastPass&&!pathTo(9,6)&&map[4][16]==='X','early pass');
+ at('CHECK IN','terminal');airportUse();at(1,'luggage');airportUse();
+ check(stats.bag&&pathTo(9,6)&&!pathTo(27,4),'security');
+ at('A7','terminal');airportUse();reload();check(stats.fastPass,"saved pass");
+ check(pathTo(27,4)&&pathTo(45,6)&&map[4][38]==='.','bridge');
+ Object.assign(player,{x:17.5,y:4.5});
+ for(const e of enemies)if((e.y|0)===4)e.hp=0;
+ for(let j=0;j<220;j++)beltMove(player,.05);
+ check(player.x>=38,'eastbound express');
+ load(14);
+ check(pathTo(3,55)&&pathTo(34,56)&&!pathTo(7,12),'aft stairs');
+ at('DUCK','ship');shipUse();reload();check(stats.duckRescue&&stats.seals===0,'rescue');
+ at('PORT','ship');shipUse();at('STBD','ship');shipUse();at('PUMP','ship');shipUse();
+ check(pathTo(3,9)&&pathTo(35,8),'lookouts');
+ at('CREW','ship');stats.roll=.25;shipUse();at('ESCAPE','ship');shipUse();win();
+ for(const n of [13,14]){
+  load(n);stats.roll=1;
+  const p=cover.find(a=>a.lostBag||a.barCart),e=enemies[0];
+  e.x=p.x+2;e.y=p.y;
+  crumble(p,2);for(let j=0;j<140&&p.rolling;j++)rollAisle(p,.05);
+  check(e.hp<=0&&p.used&&!stats.rolling,'runaway cart');
+  if(n===14)check(stats.slicks.length,'spill');
+ }
+ load(15);
+ check(pathTo(6,15)&&pathTo(45,18)&&!pathTo(26,5),'riser');
+ const originalBeat=window.sfx.beat;
+ let beat=.5;window.sfx.beat=()=>beat;
+ at('SOLO');festUse();check(!stats.drums,'offbeat');
+ for(beat=1;beat<=4;beat++){festUse();festUse();check(stats.drums===beat,'one hit per beat')}
+ check(stats.wings===2&&!pathTo(26,5),'solo');
+ const amp=cover.find(p=>p.feedback);
+ Object.assign(enemies[0],{x:amp.x-1,y:amp.y});
+ crumble(amp,2);check(enemies[0].launch&&enemies[0].hp<=0,'feedback blast');
+ at('THRASH');festUse();diveStep(1.1);reload();
+ check(stats.wings===3&&pathTo(26,5),'solo and dive');
+ window.sfx.beat=originalBeat;
  load(13);at('B12','terminal');Object.assign(stats,{changed:true,checked:true,bag:true,limit:60,seconds:29});
  airportUse();locked();stats.seconds=30;airportUse();win();
  load(14);at('ESCAPE','ship');Object.assign(stats,{pump:true,seals:3,launched:true,roll:.2});
@@ -263,7 +304,7 @@ window.audit=()=>{
   load(22);stats.cast=cast;stats.cleanTrial=clean;tvDuel();
   check(stats.round===Number(!cast&&clean),'vote');
  }
- for(const n of [0,1,2,3,4,5,6,7,8,9,10,11,12,16,17,18,19,20,21,22,23]){
+ for(const n of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]){
   load(n);
   if([19,20,23].includes(n)){
    check(secrets.length===(n===20?5:6),'secret count');
@@ -405,7 +446,7 @@ window.audit=()=>{
  player.x=59.5;player.y=13.5;
  for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
  check(stats.aired&&stats.wave===3,'broadcast');win();
- return 'Opening routes, valve orders, slide chain, cake trolleys, balcony, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
+ return 'Opening routes, express bridge, duck rescue, drum solo, valve orders, slide chain, cake trolleys, balcony, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))
