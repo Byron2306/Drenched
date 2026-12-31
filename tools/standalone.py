@@ -3,7 +3,7 @@ import base64,mimetypes,pathlib,sys
 root=pathlib.Path(__file__).resolve().parents[1]
 def uri(path):
     return f'data:{mimetypes.guess_type(path)[0]};base64,'+base64.b64encode((root/path).read_bytes()).decode()
-paths=[str(f.relative_to(root)) for d in ['pixel','audio'] for f in sorted((root/'assets'/d).iterdir()) if f.name!='title.png']
+paths=[str(f.relative_to(root)) for d in ['pixel','audio'] for f in sorted((root/'assets'/d).iterdir()) if f.name not in {'title.png','cover.jpg','spill.jpg'}]
 # Keep the large payload out of the JS parser and code cache. Materialise
 # one binary Blob at a time. The URL survives scene changes and is released
 # by the browser when the document closes.
@@ -26,7 +26,9 @@ for path in paths:
     data=base64.b64encode((root/path).read_bytes()).decode()
     assets.append(f'<script type="application/octet-stream" data-path="{path}" data-mime="{mime}">{data}</script><script>unpackAsset()</script>')
 html=(root/'index.html').read_text()
-css=(root/'src/style.css').read_text().replace('../assets/pixel/title.png',uri('assets/pixel/title.png'))
+css=(root/'src/style.css').read_text()
+for name in ['cover.jpg','spill.jpg']:
+    css=css.replace('../assets/pixel/'+name,uri('assets/pixel/'+name))
 html=html.replace('<link rel="stylesheet" href="src/style.css">','<style>'+css+'</style>')
 for name in ['sfx','main']:
     code=(root/f'src/{name}.js').read_text()

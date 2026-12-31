@@ -8953,6 +8953,93 @@ function slotMenu(){
  $('continue').hidden=!saved||$('startBtn').disabled;
  if(saved)$('continue').textContent=saved.player?'CONTINUE / '+Math.floor(saved.player.hp)+' HP':'CONTINUE CAMPAIGN';
 }
+// The same time line drives captions, camera and sound. No game clock runs here.
+const opening=[
+ [0,    'SATURDAY   /   08:03', '', 'My day off. Just me and a double espresso.'],
+ [3600, 'THE DIVE   /   PARKING LOT', 'SELFIE GUY', 'Come on, give me a smile.', 'line6.ogg'],
+ [6500, 'FIRST CONTACT', '', 'His elbow. My coffee. My only clean shirt.', 'splat.wav'],
+ [9400, '08:04   /   PATIENCE DEPLETED', 'ROXY', 'I WANTED ONE FUCKING COFFEE!', 'line123.ogg'],
+ [12800,'THE DIVE   /   MAIN STAGE', '', 'He ran inside. His mates put the selfie on the big screen.'],
+ [17300,'08:05   /   FIRST WARNING', 'ROXY', 'Smile, dickhead. You’re about to go viral.', 'line326.ogg']
+];
+const durationMs=21500,film=$('film'),seenKey='drenched.spill.seen';
+let seen=false;
+try{seen=!!localStorage.getItem(seenKey)}catch{}
+function showFilm(campaignStart){
+ const reduced=$('motion').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const track=(file,bus,level=1)=>{
+  const path='assets/audio/'+file;
+  const sound=new Audio(typeof embedded==='undefined'?path:embedded[path]);
+  sound.volume=level*Number($(bus).value)/100;
+  return sound;
+ };
+ const theme=track('backwash.ogg','music',.33);
+ const sounds=opening.map(([,,,,file])=>file&&track(file,file.endsWith('.ogg')?'voices':'effects'));
+ const play=a=>a.play().catch(()=>{});
+ let pos=0,last=0,shot=-1,paused=false,raf=0;
+ $('menu').hidden=true;
+ film.showModal();$('hold').focus();
+ $('hold').textContent='Pause';$('meter').max=durationMs;
+ function draw(){
+  const i=opening.findLastIndex(c=>pos>=c[0]);
+  const [start,stamp,who,line]=opening[i];
+  const t=(pos-start)/((opening[i+1]?.[0]??durationMs)-start);
+  if(shot!==i){
+   sounds[shot]?.pause();shot=i;
+   $('shot').classList.toggle('reveal',i===5);
+   $("shot").classList.toggle("broadcast",i===4);
+   const cell=[0,1,2,3,1][i];
+   $('shot').style.backgroundPosition=i===5?'center':(cell%2*100)+'% '+(cell>1?100:0)+'%';
+   $('slate').textContent=stamp;$('speaker').textContent=who;$('words').textContent=line;
+   $('speaker').style.backgroundColor=i===1?'#ffc651':'';
+   if(sounds[i]){sounds[i].currentTime=0;if(!paused)play(sounds[i])}
+  }
+  const zoom=[1.13-.09*t,1.04+.12*t,1.04+.21*Math.exp(-10*t),1.03+.19*t,1.58-.25*t,1.13-.1*t][i];
+  $('shot').style.transform=reduced?'scale(1.03)':'scale('+zoom+') translateX('+(i===4?-9+3*t:0)+'%)';
+  $('meter').value=pos;
+  theme.volume=.33*Number($('music').value)/100*Math.min(1,(durationMs-pos)/900);
+ }
+ function finish(){
+  cancelAnimationFrame(raf);theme.pause();sounds[shot]?.pause();
+  document.removeEventListener('visibilitychange',visibility);
+  film.close();
+  for(const id of ['hold','forward','rewind','skip'])$(id).onclick=null;
+  film.onkeydown=film.oncancel=null;
+  if(campaignStart){
+   seen=true;try{localStorage.setItem(seenKey,'1')}catch{}
+   story(0);
+  }else{$('menu').hidden=false;$('filmBtn').focus()}
+ }
+ function tick(){
+  const now=performance.now();pos+=now-last;last=now;
+  if(pos>=durationMs)return finish();
+  draw();raf=requestAnimationFrame(tick);
+ }
+ function pause(){
+  paused=!paused;$('hold').textContent=paused?'Play':'Pause';
+  if(paused){cancelAnimationFrame(raf);theme.pause();sounds[shot]?.pause()}
+  else{
+   play(theme);if(sounds[shot]&&!sounds[shot].ended)play(sounds[shot]);
+   last=performance.now();tick();
+  }
+ }
+ function visibility(){if(document.hidden&&!paused)pause()}
+ function move(delta){
+  const target=Math.max(0,shot+delta);
+  if(target>=opening.length)return finish();
+  pos=opening[target][0];theme.currentTime=pos/1000;last=performance.now();draw();
+ }
+ $('hold').onclick=pause;$('skip').onclick=finish;
+ $('rewind').onclick=()=>move(-1);$('forward').onclick=()=>move(1);
+ film.oncancel=e=>{e.preventDefault();finish()};
+ film.onkeydown=e=>{
+  if(e.key===' '){e.preventDefault();if(!e.repeat)pause()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+ };
+ document.addEventListener('visibilitychange',visibility);
+ play(theme);last=performance.now();tick();
+}
+$('filmBtn').onclick=()=>showFilm(false);
 function story(index){
  intro=true;
  $('chapter').hidden=false;$('menu').hidden=true;
@@ -9159,7 +9246,12 @@ $('venue').onchange=()=>{
   $('startBtn').textContent='START LEVEL';
 };
 $('startBtn').onclick=event=>{
-  if(restart&&!restoring){story(Number($('venue').value));return}
+  if(restart&&!restoring){
+    const n=Number($('venue').value);
+    if(!seen&&n===0&&runMode==='story'&&!$('menu').className)showFilm(true);
+    else story(n);
+    return;
+  }
   begin(event);
 };
 function begin(event){
@@ -9346,19 +9438,17 @@ function titleSpray(){
  let timer=0;
  function frame(){
   timer=0;
-  if($('menu').hidden||$('menu').className||$('motion').checked||document.hidden){
+  if($('menu').hidden||$('menu').className||$('motion').checked||matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden){
    brush.clearRect(0,0,spray.width,spray.height);return;
   }
-  const r=$('coverArt').getBoundingClientRect(),height=360,width=Math.round(height*innerWidth/innerHeight);
+  const height=360,width=Math.round(height*innerWidth/innerHeight);
   if(spray.width!==width||spray.height!==height){spray.width=width;spray.height=height}
-  const scale=Math.max(r.width/1.5,r.height)*height/innerHeight;
-  const x=(r.left+r.width*.5)*height/innerHeight+.081*scale,y=r.height*height/innerHeight*.5+.04*scale;
   brush.clearRect(0,0,width,height);
   const time=performance.now()/1000;
-  for(let i=0;i<115;i++){
-   const t=(i*.618+time*(1.2+i%4*.25))%1;
-   brush.fillStyle=i%3?'#f0feffd9':'#44eaff';
-   brush.fillRect(x+scale*t*.92,y+scale*t*(.43*Math.sin(i*43)-.23+.14*t),1+t*6,1+i%2);
+  for(let i=0;i<52;i++){
+   const t=(i*.618+time*(.22+i%4*.07))%1;
+   brush.fillStyle=i%3?'#daffff85':'#44eaffab';
+   brush.fillRect(width*(.38+(i*.317)% .6)-t*22,height*t,1,1+i%3);
   }
   timer=setTimeout(frame,40);
  }

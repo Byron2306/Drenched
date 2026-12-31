@@ -1,4 +1,8 @@
-# Drenched · R32 Absolutely Fucking Not
+# Drenched · R32.1 First Warning
+
+The first standard campaign start at The Dive opens with a 21.5-second motion comic. Use **Intro** on the title screen to replay it anytime. Space pauses, arrows change shots and Escape skips. The short uses existing game recordings, respects the mixer and reduced motion, and pauses in hidden tabs. Continue and challenge runs bypass it.
+
+Build the standalone game with `python tools/standalone.py Drenched-R32.1.html`. Run `python tools/test_intro.py Drenched-R32.1.html` with Playwright and Chromium to check the offline handoff.
 
 Drenched starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
 

@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Drenched R32 • Absolutely Fucking Not</title>
+<title>Drenched R32.1 • First Warning</title>
 <link rel="stylesheet" href="src/style.css">
 </head><body>
 <canvas id="game"></canvas>
@@ -14,10 +14,10 @@
 <main id="menu">
  <div id="coverArt" aria-hidden="true"></div><canvas id="spritz" aria-hidden="true"></canvas>
  <section>
- <div class="edition">ROXY  <i>★</i>  R32</div>
+ <div class="edition"><i>★</i> ROXY &nbsp; / &nbsp; FIRST WARNING</div>
  <h1 id="heading">DRENCHED</h1>
  <div id="report" hidden></div>
- <p id="brief">R32 • Absolutely Fucking Not / E Operate • Tab Objectives • Mouse Aim</p>
+ <p id="brief">R32.1 • First Warning / E Operate • Tab Objectives • Mouse Aim</p>
  <div id="choice"><select aria-label="Choose venue" id="venue"><option value="0">01　THE DIVE</option><option value="1">02　SPIN CYCLE</option><option value="2">03　BACKSTAGE PASS</option><option value="3">04　RETAIL THERAPY</option><option value="4">05　SPLASH DAMAGE</option><option value="5">06　NO REP</option><option value="6">07　THE DAILY GRIND</option><option value="7">08　WEEBCON 2026</option><option value="8">09　UNSUBSCRIBED</option><option value="9">10　CORPORATE CULTURE</option><option value="10">11　WATER WORKS</option><option value="11">12　WET &amp; WILD</option><option value="12">13　TILL DEATH DO US PART</option><option value="13">14　AIRPORT / FINAL CALL</option><option value="14">15　CRUISE / SHIP HAPPENS</option><option value="15">16　FESTIVAL / FEEDBACK</option><option value="16">17　OFF THE RAILS</option><option value="19">18　FÜKKEA / SOME ASSEMBLY REQUIRED</option><option value="20">19　TERMS AND CONDITIONS</option><option value="21">20　THE EX FACTOR</option><option value="22">21　INFLUENCER ISLAND</option><option value="23">22　THE MANOSPHERE</option><option value="17">23　ONE LAST ENCORE</option><option value="18">24　HELL HATH NO FURY</option></select>
  <select id="difficulty" aria-label="Difficulty"><option value="0">Just Browsing</option><option value="1" selected>Bad Day</option><option value="2">Absolutely Fucking Not</option></select></div>
  <div id="rules"></div>
@@ -25,9 +25,23 @@
  <button id="startBtn" disabled>LOADING…</button>
  <button id="continue" hidden>CONTINUE</button>
  <div id="saveNote"></div>
- <nav id="tools"><button id="tour" disabled>Campaign</button><button id="replay" disabled>Replay ★</button><button id="options">Settings</button><button id="home" hidden>Title</button></nav>
+ <nav id="tools"><button id="tour" disabled>Campaign</button><button id="replay" disabled>Replay ★</button><button id="options">Settings</button><button id="filmBtn">▶ Intro</button><button id="home" hidden>Title</button></nav>
  </section>
 </main>
+<dialog id="film" aria-label="First Warning • Opening cinematic">
+ <div id="frame">
+  <div id="shot"></div>
+  <div id="slate"></div>
+  <div id="subtitle" aria-live="polite"><strong id="speaker"></strong><span id="words"></span></div>
+ </div>
+ <nav aria-label="Movie controls">
+  <button id="rewind" aria-label="Previous shot">◀</button>
+  <button id="hold">Pause</button>
+  <button id="forward" aria-label="Next shot">▶</button>
+  <progress id="meter" aria-label="Elapsed time"></progress>
+  <button id="skip">Skip</button>
+ </nav>
+</dialog>
 <dialog id="replays" aria-labelledby="runTitle">
  <header><h2 id="runTitle">Replay / Pick your poison</h2><button data-close>Back</button></header>
  <div id="runs"></div>
