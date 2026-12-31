@@ -134,9 +134,11 @@ window.audit=()=>{
  check(stats.vent===1.5,'hold decay');
  at('HOLD','task');challengeStep(2.6);
  check(cards===7&&pathTo(35,11),'cafe');
- for(const n of [6,7,9]){
+ for(const n of [6,7,9,10,11,12]){
   load(n);
   check(secrets.length===7,'secret total');
+  if(n===10){room(14,12,16,13);room(26,12,28,13)}
+  if(n===12)crumble(cover.find(p=>p.radioRig),10);
   for(const bit of [1,2,4])credit(bit);
   for(const a of cover)if(a.pane)crumble(a,2);
   for(const d of secrets){
@@ -197,6 +199,47 @@ window.audit=()=>{
  }
  check(cards===7&&stats.files===2,'archive');liftTo(2);
  check(pathTo(46,35),'review');
+ for(const first of ['WEST','EAST']){
+  load(10);
+  check(!pathTo(21,21),'unbroken glass');
+  for(const a of cover)if(a.pane)crumble(a,2);
+  check(!pathTo(21,2)&&!pathTo(15,12)&&pathTo(9,36),'sump');
+  operate(first);check(pathTo(15,12)&&pathTo(27,13)&&enemies.some(e=>e.stun===3),'flush');
+  operate(first==='WEST'?'EAST':'WEST');
+  clock=1;operate('VENT');check(cards===3&&!pathTo(21,2),'red vent');
+  clock=1.9;operate('VENT');check(cards===7&&pathTo(21,2),'green vent');
+  Object.assign(player,{x:10.5,y:7.5});tankBoss(.02);check(!arena,'filter boss');
+ }
+ load(11);
+ const slides=props.filter(a=>a.slide);
+ check(slides.length===8&&!pathTo(24,2),'park');
+ for(const p of slides){
+  check(tile(p.tx+.5,p.ty+.5)==='.','landing');
+  if(p.y<12&&p.x>14&&p.x<34)continue;
+  check(route({...player,goal:cellOf(p)})>=0,'slide '+p.x+','+p.y);
+ }
+ const enter=p=>{player.x=p.x;player.y=p.y+.5;startSlide(p);slideStep(1.4)};
+ player.hp=50;
+ enter(slides.find(p=>p.bonus));check(!cards,'bonus slide');
+ enter(slides[0]);check(cards===1&&player.hp===68,'combo');
+ enter(slides[1]);check(cards===3&&!pathTo(24,2),'VIP bypass');
+ crumble(cover.find(a=>a.tank),2);check(pathTo(24,2),'VIP route');
+ Object.assign(player,{x:4.5,y:9.5});moist(.03);check(!arena,'tower boss');
+ load(12);
+ check(!pathTo(24,2)&&!pathTo(24,21)&&pathTo(5,16)&&pathTo(9,42),'maze');
+ crumble(cover.find(a=>a.radioRig),10);
+ check(pathTo(24,15)&&pathTo(24,21)&&!pathTo(24,2),'balcony');
+ Object.assign(player,{x:24.5,y:21.5});takeDeck();takeover(10);
+ check(stats.remixed&&pathTo(24,2),'wedding exit');
+ for(const n of [11,12]){
+  load(n);
+  const p=cover.find(a=>a.raft||a.trolley);
+  const e=enemies[0];e.x=p.x+2*p.dx;e.y=p.y+2*p.dy;
+  if(n===11){e.x=p.x;e.y=p.y+2}
+  crumble(p,2);for(let j=0;j<100&&p.rolling;j++)rollAisle(p,.05);
+  check(p.used&&e.hp<=0&&e.launch&&!stats.rolling,'rolling impact');
+  if(n===12)check(stats.slicks.length,'cake');
+ }
  for(const n of [4,6,11,12]){
   load(n);at(25,'id');cards=7;stats.remixed=true;earlyGoal();locked();
   if(n===4)stats.surgeUntil=18;
@@ -220,7 +263,7 @@ window.audit=()=>{
   load(22);stats.cast=cast;stats.cleanTrial=clean;tvDuel();
   check(stats.round===Number(!cast&&clean),'vote');
  }
- for(const n of [0,1,2,3,4,5,6,7,8,9,16,17,18,19,20,21,22,23]){
+ for(const n of [0,1,2,3,4,5,6,7,8,9,10,11,12,16,17,18,19,20,21,22,23]){
   load(n);
   if([19,20,23].includes(n)){
    check(secrets.length===(n===20?5:6),'secret count');
@@ -362,7 +405,7 @@ window.audit=()=>{
  player.x=59.5;player.y=13.5;
  for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
  check(stats.aired&&stats.wave===3,'broadcast');win();
- return 'Opening routes, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
+ return 'Opening routes, valve orders, slide chain, cake trolleys, balcony, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))

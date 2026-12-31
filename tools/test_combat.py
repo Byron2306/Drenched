@@ -451,7 +451,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       for(const name of ['EAST','WEST','VENT']){
         const a=props.find(q=>q.station===name),can=reachable();
         if(can(21,2)||!can(a.x,a.y))throw Error("Valve route "+name);
-        Object.assign(p,{x:a.x,y:a.y+.65});test.stationUse();update(.02);
+        Object.assign(p,{x:a.x,y:a.y+.65});if(name==='VENT')test.time(0);test.stationUse();update(.02);
       }
       if(!reachable()(21,2))throw Error("Unreachable exit");
     }""")
@@ -1175,7 +1175,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         document.querySelector('#venue').value=v;
         keys.clear();reset();
         const {props,map,secrets,cover}=test;
-        if(secrets.length!==(v<=5?6:[6,7,9].includes(v)?7:4)||props.some(a=>a.id>=27&&a.id<=29))throw Error('Layout '+v);
+        if(secrets.length!==(v<=5?6:[6,7,9,11,12].includes(v)?7:4)||props.some(a=>a.id>=27&&a.id<=29))throw Error('Layout '+v);
         test.enemies.forEach(e=>e.stun=500);
         const reachable=()=>{
           const seen=new Set(),q=[[p.x|0,p.y|0]];

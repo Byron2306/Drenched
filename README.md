@@ -1,6 +1,10 @@
-# Drenched · R29.9 Out of Office
+# Drenched · R29.10 Crash the Party
 
-R29.9 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.10 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.10 · Crash the Party
+
+Water Works starts with 37 enemies. Wet & Wild and Till Death Do Us Part start with 39 each. Each map has seven secrets, counting the two-way shortcut. Roxy’s new reactions are captions. Earlier checkpoints for these three venues restart at the entrance with your saved weapons and difficulty.
 
 ## R29.9 · Out of Office
 
@@ -151,8 +155,8 @@ Shoot the cracked panels to open hidden rooms. At WeebCon one secret requires wi
 - **WeebCon** — Pick up the sprinkler at check-in. Press 8 and fire near the west LINK with a clear line for 1.5 seconds, or win Star Panic with E. Climb for the badge, then press E at the red car in the southeast garage. The parade run opens the stage.
 - **Unsubscribed** — Hunt the LIVE drone around the studio and pool. Each optional dish jams it for seven seconds and permanently slows it. Grab the dropped tape, climb either wing and press E at ERASE before leaving north.
 - **Corporate Culture** — Shoot lobby CCTV. Use E to ride up and X to return. In Payroll, press E to steal the northeast payslip and E again at the southwest copier. The leak stuns the floor. Blast printers to jam cameras for 12 seconds. Destroy both shredders in Records. In HR, dodge the stamp and soak the team to break Karen’s shield.
-- **Wet & Wild** — Press B for the duck and right-click to detonate. Ride the south and northwest slides with E and break the aquarium glass. Climb from the launch deck to VIP. Use the arena slides to expose the Moist Father in phase three.
-- **Till Death Do Us Part** — Shoot the LIVE rig in the rose maze. Press E at the DJ desk. Defend Mia for nine seconds of progress. Pink tiles move every 2.25 seconds and accelerate the takeover 2.5×. Leaving the ballroom pauses progress. Take the kitchen passage north to the marquee. Break both speakers during the shield phase and sidestep the golf cart.
+- **Wet & Wild** — Equip the duck with B and right-click to detonate. Take the south and northwest slides with E and break the aquarium glass. Eight slides connect the park. Chain different rides within 13 seconds for 18 HP and 25 Patience. Shoot inflatable chairs down their lanes. Use the VIP slides in phase three to break the shield.
+- **Till Death Do Us Part** — Climb through the choir stalls or fight through reception. Shoot the LIVE rig in the rose maze. Cross the balcony and drop to the DJ booth. Press E to defend Mia for nine seconds of progress. Pink tiles give 2.5× progress and three seconds on pink earns the alternate exit. Shoot cake trolleys to mow down guests and leave a slippery mess. Look for a hidden suite south of the kitchen.
 
 ## R19 venues
 
@@ -160,13 +164,13 @@ Shoot the cracked panels to open hidden rooms. At WeebCon one secret requires wi
 - **Spin Cycle** — Leave the service yard through the boiler house or folding room. Run the northwest washer and intercept the basket on the west belt. Missed it? It waits at the south end. When the ten-second spin finishes, take it to the southeast dryer. The elevated service ramp leads back to the yard.
 - **Backstage Pass** — Leave the loading bay and power up the northeast generator to open the fly rail. Follow the set list across wardrobe (bass), booth (drums) and rigging (lead). The first wrong note calls in a heckler. Completed cues stick. Take the south stage to the exit.
 - **Retail Therapy** — Press E at Style to open the northwest stockroom catwalk or Food to unlock the kitchen stairs. An alarm releases a popcorn cart. Spray the others to clear the aisles. Use the override in Toys and escape through Staff.
-- **Water Works** — Fire the BFG through the glass. Turn the valves in either order. Closing one diverts water to the other wing. Vent the system at the top of the centre ramp and fight the Pressure King.
+- **Water Works** — Fire the BFG through the glass. Take either filter tower first. Turn its valve with E to flush the opposite channel and open the high crossing. Shoot boilers to launch workers. After both valves, press E at the centre vent when the needle hits green. A mistimed release kicks you back. The sump hides a spare BFG.
 
 Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.9.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.10.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
