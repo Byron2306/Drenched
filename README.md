@@ -1,6 +1,14 @@
-# Drenched · R29.2 Pirate TV
+# Drenched · R29.3 Exit Strategy
 
-R29.2 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.3 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.3 · Exit Strategy
+
+[Campaign design audit and spoilers](Drenched-Level-Audit.md) covers all 22 campaign venues and both previews. Shoot a green SPRAY panel from either side to find a new shortcut in every map. Both ends count as one secret. Start Level gives the current layout. Continue preserves your saved map and adds the new passage only where the wall is intact.
+
+Eleven venues now offer an alternative to the boss kill. Read the chapter briefing for the skill or exploration route. A successful boss escape earns at least A, and finding every secret on that escape earns S. On Influencer Island, A opens the west route and B opens the east route after the first two trials. Skip the bot vote and clear a trial without a retake to let the audience eliminate its contestant.
+
+Run `python tools/test_exploration.py` with Playwright Chromium installed to check the passages, alternative victories, fire stairs and vote branches.
 
 ## R29.1 · Return to venues 19–21
 
@@ -134,7 +142,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.2.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.3.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

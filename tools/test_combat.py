@@ -1035,7 +1035,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
               const E=test.enemies;
 
               check(E.length===22&&new Set(E.slice(0,21).map(e=>e.origin)).size===21,'roster');
-              check(test.secrets.length===3&&path(30,11)&&path(56,53),'open venue');
+              check(test.secrets.length===4&&path(30,11)&&path(56,53),'open venue');
               check(test.props.every(a=>test.map[a.y|0][a.x|0]==='.'),'buried prop');
               const rig=()=>test.props.find(a=>a.broadcast);
               keys.add('tab');render();keys.clear();
@@ -1158,7 +1158,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         document.querySelector('#venue').value=v;
         keys.clear();reset();
         const {props,map,secrets,cover}=test;
-        if(secrets.length!==3||props.some(a=>a.id>=27&&a.id<=29))throw Error('Layout '+v);
+        if(secrets.length!==4||props.some(a=>a.id>=27&&a.id<=29))throw Error('Layout '+v);
         test.enemies.forEach(e=>e.stun=500);
         const reachable=()=>{
           const seen=new Set(),q=[[p.x|0,p.y|0]];
