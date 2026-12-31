@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     page.route('http://local/**',serve)
     page.goto('http://local/index.html')
     page.click('#replay')
-    assert page.locator('#runs button').count()==6 and page.locator('#medals div').count()==24
+    assert page.locator('#runs button').count()==6 and page.locator('#medals div').count()==26
     assert page.locator('#runs button').nth(1).is_disabled()
     page.locator('#runs button').nth(2).click()
     assert 'Glass' in page.text_content('#replay')

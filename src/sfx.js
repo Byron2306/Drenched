@@ -213,7 +213,7 @@
   }
   const songs=new Set(['backwash','con','island','ex','love','flatpack','express','ritual','inferno','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','office','review','elevator','villa','expo','grind','studio','sunset','fury']);
   async function decode(name){
-    const ogg=songs.has(name)||name==='jet'||name==='geyser'||name.startsWith('line');
+    const ogg=name==='burn'||songs.has(name)||name==='jet'||name==='geyser'||name.startsWith('line');
     const path='assets/audio/'+name+(ogg?'.ogg':'.wav');
     const res=await fetch(path);
     return ctx.decodeAudioData(await res.arrayBuffer());
@@ -332,6 +332,33 @@
     },
     meltdown(){
       silence();next=0;pending.unshift(300);tick();
+    },
+    line:i=>script[i],
+    async burn(n,text,id,follow,reply){
+      if(!active||!ctx)return;
+      silence();
+      const ticket=serial;
+      caption.className=n<0?'':'roxy';
+      caption.textContent=(n<0?'HECKLER':'ROXY')+' / '+text;
+      next=ctx.currentTime+4;
+      const key=n<0?'line'+id:'burn';
+      let buffer=buffers[key];
+      if(!buffer){
+        try{buffer=await decode(key);if(n>=0)buffers.burn=buffer}
+        catch{if(ticket===serial)setTimeout(()=>{if(ticket===serial)silence()},3000);return}
+      }
+      if(ticket!==serial||!active)return;
+      const s=talking=ctx.createBufferSource();s.buffer=buffer;s.connect(voice);
+      const offset=n<0?0:n*4;
+      sampleAt=ctx.currentTime-offset;
+      duck.gain.setTargetAtTime(.48,ctx.currentTime,.04);
+      s.onended=()=>{
+       if(ticket!==serial)return;
+       talking=null;
+       if(follow!==undefined&&active){window.sfx.burn(follow,reply);return}
+       silence();next=ctx.currentTime+.3;
+      };
+      s.start(0,offset,n<0?buffer.duration:4);
     },
     skipDialogue:silence,
     async ending(i,onBeat){

@@ -1,8 +1,21 @@
-# Drenched · R32.2 Brief Encounters
+# Drenched · R34 Talk Shit, Get Wet
+
+**G** on a visible enemy opens a seven-second choice. **G** on a heckle opens a five-second reply. Combat runs at 15% speed during a choice. Challenge clocks keep ticking. Use the wheel and left click or number keys. Right click or G backs out.
+
+**J** pauses and opens the Book of Burn. Eight profiles record successful and failed experiments in browser storage. After learning two profiles including the target, highlight an opener and press **V** to add a punchline. Find a secret or break three objects for a venue receipt. The 24 receipts unlock eight shared evidence lines. At full Patience, **F** in an exchange snaps.
+
+A comeback, a matching receipt or two different successful burns can send a regular fleeing. Repeats within 22 seconds provoke a counter. Watch the badge types when baited. A boss burn deals damage through the existing encounter rules and temporarily defeats hydrant bracing. Break scripted shields as usual. Normal and hard bosses brace after three hydrant ticks. Release the stream for 0.85 seconds to reset it.
+
+Hard mode adds pursuit during refills, spotters, flanking, some predictive projectile attacks and resistance to interruption during wind-ups. Regular enemies get extra health on a fresh hard start. Restored checkpoints retain their saved health.
+
+Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook checks.
+
+## R32.2 Brief Encounters
+
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R32.2.html`. Run `python tools/test_intro.py Drenched-R32.2.html` and `python tools/test_briefings.py Drenched-R32.2.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R34.html`. Run `python tools/test_intro.py Drenched-R34.html` and `python tools/test_briefings.py Drenched-R34.html` with Playwright and Chromium.
 
 ## R32.1 First Warning
 
@@ -12,7 +25,7 @@ Drenched starts fresh profiles at The Dive. WASD moves, Shift sprints and the mo
 
 ## R32 · Replay
 
-Open **Replay ★** on the title screen for the 24 achievements and mode selection. Switch back to Campaign there. Checkpoints and best times are separate for each mode. Achievements are shared. Use the same browser and origin for saved progress. Local HTML files can have separate storage for each path.
+Open **Replay ★** on the title screen for the 26 achievements and mode selection. Switch back to Campaign there. Checkpoints and best times are separate for each mode. Achievements are shared. Use the same browser and origin for saved progress. Local HTML files can have separate storage for each path.
 
 - **New Game+** unlocks when Hell is cleared. It recognizes an existing Hell best time. Start with all 13 weapons. Standard enemy attack timers advance 25% faster and every third regular starts with two extra HP.
 - **Glass Cannon** gives you the arsenal and one hit. Even the graveyard ward cannot revive you.

@@ -1981,7 +1981,7 @@ function finaleAI(e,dt,dx,dy,d){
   window.sfx.play('launch');e.wait=e===guru?1.55-e.phase*.28:2.1;return;
  }
  if(e.wait<=0){
-  e.wind=.66;e.aim=Math.atan2(-dy,-dx);
+  e.wind=.66;e.aim=readStrafe(e);
   if(e===guru&&level===17){
    e.blink=e.volley%2?(e.x>23?21.5:25.5):0;
    if(e.blink){e.wind=1.1;window.sfx.bell(2)}
@@ -2296,7 +2296,7 @@ function festivalAI(e,dt,dx,dy,d){
    window.sfx.play('metal');
   }
  }else if(e.wait<=0){
-  e.strike=Math.floor(b)+2;e.wind=.55;e.aim=Math.atan2(-dy,-dx);
+  e.strike=Math.floor(b)+2;e.wind=.55;e.aim=readStrafe(e);
  }else{
   const step=d>4?1:d<2?-.8:0;
   move(e,(-dx*step-dy*.74*e.side)*dt/d,(-dy*step+dx*.74*e.side)*dt/d,.17);
@@ -2474,7 +2474,7 @@ function shipAI(e,dt,dx,dy,d){
   }else{shootCup(e,e.aim,'octopus');window.sfx.play('launch')}
   e.wait=2.6;
  }else if(e.wait<=0&&(e.type===2||d<4.3)){
-  e.wind=.82;e.aim=Math.atan2(-dy,-dx);
+  e.wind=.82;e.aim=readStrafe(e);
  }else{
   const k=e.type===1?1.35:d>4?.87:-.38;
   move(e,(-dx*k-dy*.46*e.side)*dt/d,(-dy*k+dx*.46*e.side)*dt/d,.17);
@@ -2666,7 +2666,7 @@ function terminalAI(e,dt,dx,dy,d){
   }else{shootCup(e,e.aim,'case');window.sfx.play('launch')}
   e.wait=2.5;
  }else if(e.wait<=0){
-  e.wind=e.type===1?.85:.65;e.aim=Math.atan2(-dy,-dx);
+  e.wind=e.type===1?.85:.65;e.aim=readStrafe(e);
   if(e.type===1)window.sfx.call(325);
  }else{
   const toward=d>5?1:d<2?-.7:0;
@@ -3970,7 +3970,7 @@ function expoAI(e,dt,dx,dy,d){
   e.wait=[2,1.5,3,5,2,5][k];return;
  }
  if(e.wait<=0&&d<[5,1,6,7,5,6][k]){
-  e.wind=[.67,.45,.8,1.7,.38,.62][k];e.aim=Math.atan2(-dy,-dx);return;
+  e.wind=[.67,.45,.8,1.7,.38,.62][k];e.aim=readStrafe(e);return;
  }
  const f=k===4?2.65:k===0||k===1?1.38:d>3?1.12:-.34;
  const side=k===4?Math.sin(clock*7)*2:k===2?e.side*(clock<e.dash?3:1.2):0;
@@ -5988,7 +5988,347 @@ function clearLine(a,b){
   }
   return true;
 }
+// Book of Burn. Dossier indices are shared by the three banks of recorded lines.
+const burns=[
+ "Your hat's doing all the flirting.",
+ "Did those legs come free with the torso?",
+ "I've seen automatic doors with more authority.",
+ "Which of your followers is your mum?",
+ "How far down is your portfolio?",
+ "Do you ever shut the fuck up?",
+ "Your ex left a five star review. For the locksmith.",
+ "Are the horns included in your height?",
+ "Then where's the gentleman?",
+ "You skipped leg day again, didn't you?",
+ "Even your badge says temporary.",
+ "Both your viewers just left.",
+ "You paid real money for that?",
+ "The mute button's your best feature.",
+ "Oh, sweetheart. I kept the screenshots.",
+ "Six foot two? Horns don't count.",
+ "Your mum wrote your dating profile.",
+ "That personal best was in kilograms of bullshit.",
+ "Your supervisor's a traffic cone.",
+ "I've seen the invoice for those followers.",
+ "Your bank declined a free trial.",
+ "Your podcast has a restraining order from Spotify.",
+ "Even your apology was copy and paste.",
+ "Hell called. You're on probation.",
+ "That sounded better in my head.",
+ "I'm out of patience. And you're out of luck!"
+];
+const dossiers=[
+ ['THE GENTLEMAN',1,'My hat gets more dates than you.','The hat has its own dating account.','His mum manages the account.'],
+ ['THE FLEX',130,'Do you even lift?','He takes the lift down one step.','The spotter did all the work.'],
+ ['THE BADGE',171,'Do you know who I am?','His lanyard still says VISITOR.','Three cones outrank him.'],
+ ['THE FEED',131,'Keep talking. This is great content.','His view count drops when he talks.','Bulk order for ten thousand fans.'],
+ ['THE INVESTOR',153,'Have fun staying poor.','He turned off transaction alerts.','A rejection letter from a free app.'],
+ ['THE EXPERT',146,'You’re taking me out of context.','He interviews his own reflection.','His entire audience shares a password.'],
+ ['THE EX',429,'I never said that.','He deletes his messages mid-argument.','Same apology sent to eleven women.'],
+ ['THE INFERNAL',425,'I’m taller in person.','He measures himself in full regalia.','Even the underworld has HR.']
+];
+const personaMap=['0155','0645','0325','4525','1325','131','5450','503512','0354','252','241','135','603','231','251','315','251','705','777','214','103','6666','3333','253'];
+const headliners=[,,,,1,,5,2,,2,2,1,6,2,2,3,2,7,7,2,0,6,3,5];
+const scraps=['Karaoke signup','Laundry label','Backstage rider','Refund slip','Villa register','Lifting log','Sponsor email','Moderator chat','Bot invoice','Staff memo','Safety audit','Height chart','Deleted vows','Overweight luggage','Crew report','Stream analytics','Ticket fine','Burial plot','Infernal contract','Shift roster','Match history','Backup phone','Viewer ledger','Speaker contract'];
+const bookKey='drenched.burn.1';
+let notes={tested:{},proof:{},heard:0,wins:0,folds:0},duel=null,challenge=null,nextTaunt=0,nextScan=0,readyBurn=0,toastUntil=0;
+try{
+ const data=JSON.parse(localStorage.getItem(bookKey));
+ if(data?.tested&&data.proof)notes=data;
+}catch{}
+function inkBook(){
+ try{localStorage.setItem(bookKey,JSON.stringify(notes))}catch{$('bookSave').textContent='Session only • storage unavailable'}
+}
+const principal=e=>e===guru||((level===21||level===22)&&!e.extra);
+function persona(e){
+ if(principal(e))return headliners[level]??0;
+ const table=personaMap[e.origin??level]||personaMap[level];
+ return Number(table[e.type]??(e.type%8));
+}
+const knownProof=k=>Object.values(notes.proof).includes(k);
+function showBook(){
+ const list=$('pages');list.replaceChildren();
+ $('bookCount').textContent=notes.wins+' burns  /  '+notes.folds+' walkouts  /  '+Object.keys(notes.proof).length+' of 24 receipts';
+ dossiers.forEach(([title,id,retort,hint,proof],k)=>{
+  const page=document.createElement('article'),tests=notes.tested[k]||{};
+  const [v,row]=[[0,0],[5,0],[2,2],[8,1],[6,1],[6,4],[21,3],[18,1]][k];
+  const img=art.people?.[v]?.[row]?.[0];
+  if(img){
+   const portrait=surface(78,78),size=76/Math.max(img.width,img.height);
+   portrait.drawImage(img.sheet||img,img.x||0,img.y||0,img.width,img.height,(78-img.width*size)/2,77-img.height*size,img.width*size,img.height*size);
+   page.append(portrait.canvas);
+  }
+  const add=(tag,text)=>{const item=document.createElement(tag);item.textContent=text;page.append(item)};
+  add('h3','0'+(k+1)+'   '+title);
+  add('i',notes.heard&(1<<k)?'Mia • '+hint:'Still a mystery. Get him talking.');
+  for(const [line,success] of Object.entries(tests))add('div',(success?'✓  ':'×  ')+burns[line]);
+  if(!Object.keys(tests).length)add('div','No field tests yet.');
+  if(knownProof(k))add('b','✦ '+proof+'  “'+burns[k+16]+'”');
+  list.append(page);
+ });
+ for(const [n,k] of Object.entries(notes.proof)){
+  const item=document.createElement('small');item.textContent=levelNames[n]+' / '+scraps[n]+' • '+dossiers[k][0];list.append(item);
+ }
+ $('book').showModal();
+}
+$('bookBtn').onclick=showBook;
+function burnNotice(msg,seconds=2.2){
+ const el=$('burnNote');el.textContent=msg;el.hidden=false;toastUntil=clock+seconds;
+}
+function discoverProof(){
+ if(notes.proof[level]!==undefined)return;
+ const k=headliners[level]??Number(personaMap[level][0]);
+ notes.proof[level]=k;inkBook();burnNotice('✦ '+scraps[level]+'  /  '+dossiers[k][0]+'   •   J BOOK',4);
+ window.sfx.bell(2);
+}
+function resetBurn(){
+ duel=challenge=null;nextScan=readyBurn=toastUntil=0;nextTaunt=4;
+ for(const id of ['burnNote','exchange','taunt'])$(id).hidden=true;
+}
+function reachable(e){
+ if(!e||e.hp<=0||e.hidden||e.node||e.echo||e.drone||frozen(e)||!enemies.includes(e))return false;
+ if(level===9&&floorAt(e)!==floorAt(player))return false;
+ if(principal(e)){
+  if(level===21){if(!e.started||exZone(player.x,player.y)!==e.type)return false}
+  else if(level===22){if(stats.live!=='duel'||stats.round!==e.type)return false}
+  else if(!arena)return false;
+ }
+ const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);
+ return d<9&&d>.01&&clearLine(player,e)&&!behindCover(e,dx,dy,d);
+}
+function markBurn(){
+ let best=null,score=Infinity;
+ for(const e of enemies){
+  const x=e.x-player.x,y=e.y-player.y,d=x*cos+y*sin,miss=Math.abs(y*cos-x*sin);
+  if(d<=0||d>9||miss>.39+d*.085||Math.abs(feet(player)-feet(e)+player.pitch*d)>(principal(e)?2:.68))continue;
+  const cost=miss*6+d;
+  if(cost<score&&reachable(e)){best=e;score=cost}
+ }
+ return best;
+}
+function burnChoice(e,reply){
+ const k=persona(e),base=reply?8:0;
+ // Shuffle without revealing which test will work. Repeat the same line at your peril.
+ const options=[base+k,base+(k+1+Math.floor(Math.random()*3))%8,base+(k+4+Math.floor(Math.random()*4))%8];
+ if(!reply&&(notes.heard&(1<<k)))options.push(8+k);
+ const evidence=Object.values(notes.proof);
+ if(evidence.length)options.push(16+(knownProof(k)?k:evidence[Math.floor(Math.random()*evidence.length)]));
+ for(let i=options.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];
+ }
+ duel={e,options,reply,selected:0,left:reply?5:7};
+ held=focus=false;challenge=null;$('taunt').hidden=true;
+ $('burnTitle').textContent=dossiers[k][0]+'   /   '+(reply?'“'+(e.retort||window.sfx.line(dossiers[k][1]))+'”':'PICK A FIGHT');
+ paintBurnRows(options);
+ $('burnHint').textContent='1–'+options.length+' or wheel + click   •   G cancel'+(!reply&&notes.heard&&(notes.heard&(notes.heard-1))?'   •   V chain':'')+(patience===100?'   •   F I’M DONE':'');
+ $('burnClock').max=$('burnClock').value=duel.left;
+ $('exchange').hidden=false;
+}
+// Chain an observed reply onto a fresh opener. Neither half is graded in advance.
+function paintBurnRows(options){
+ $('burnRows').replaceChildren(...options.map((n,i)=>{
+  const row=document.createElement('li');row.textContent=(i+1)+'   '+(n>=16?'✦ ':'')+burns[n];return row;
+ }));
+ $('burnRows').firstChild.className='chosen';
+}
+function chainBurn(){
+ if(duel.reply||duel.setup!==undefined)return;
+ const n=duel.options[duel.selected];
+ if(n>=8)return burnNotice('CHOOSE AN OPENER FIRST',1);
+ const bank=dossiers.map((_,k)=>k+8).filter(i=>notes.heard&(1<<(i-8)));
+ if(bank.length<2||!bank.includes(8+persona(duel.e)))return burnNotice('LEARN THIS TYPE AND ONE OTHER',1);
+ duel.setup=n;
+ const k=persona(duel.e);
+ const order=bank.filter(i=>i!==8+k);
+ for(let i=order.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
+ }
+ duel.options=order.slice(0,3);
+ if(bank.includes(8+k))duel.options.splice(Math.floor(Math.random()*(duel.options.length+1)),0,8+k);
+ duel.selected=0;duel.left+=3;
+ $('burnClock').max=duel.left;
+ $('burnTitle').textContent='DOUBLE TAP  /  '+burns[n];
+ $('burnHint').textContent='Pick a learned punchline   •   G cancel';
+ paintBurnRows(duel.options);
+}
+function endBurn(){
+ duel=null;$('exchange').hidden=true;
+}
+function pickFight(){
+ if(duel){endBurn();readyBurn=clock+.65;return}
+ if(clock<readyBurn)return burnNotice('CATCH YOUR BREATH  /  '+Math.ceil(readyBurn-clock)+'s',.7);
+ const e=challenge?.e||markBurn();
+ if(!reachable(e))return burnNotice('G  /  AIM AT A NEARBY HECKLER');
+ burnChoice(e,!!challenge);
+}
+function breakNerve(e,duration){
+ if(principal(e))return;
+ e.wind=e.rush=e.bait=e.dodgeEnd=0;e.baitRun=false;e.stun=duration;e.wait=duration+.25;
+}
+function answerBurn(i){
+ const {e,options,reply,setup}=duel,n=i===-1?25:options[i];
+ if(n===undefined)return;
+ endBurn();readyBurn=clock+2.6;nextTaunt=clock+9;
+ if(!reachable(e))return burnNotice('OUT OF EARSHOT');
+ const k=persona(e),boss=principal(e),snapNow=n===25,match=snapNow||n%8===k;
+ const combo=!snapNow&&setup!==undefined;
+ const stale=!snapNow&&clock<e.remembers&&(e.lastBurn===n||combo&&setup===e.lastBurn);
+ const botched=combo&&setup!==k;
+ if(!snapNow){
+  (notes.tested[k]??={})[n]=match;
+  if(combo)notes.tested[k][setup]=!botched;
+  notes.heard|=1<<k;e.lastBurn=n;e.remembers=clock+22;
+ }
+ if(snapNow)snap();
+ if(combo)window.sfx.burn(setup,burns[setup],null,botched||!match?24:n,burns[botched||!match?24:n]);
+ else window.sfx.burn(n,burns[n]);
+ if(stale||!match||botched){
+  annoy(stale?16:11);
+  e.alert=true;e.goal=cellOf(player);e.until=clock+4;e.confident=clock+3.5;
+  if(!boss&&!frozen(e)&&!(e.rush>0||e.foam>0)){
+   e.stun=0;e.wait=0;
+   if(!(e.wind>0))sidestep(e,true);
+  }
+  e.retort=stale?'Already heard that one.':dossiers[k][2];
+  burnNotice('MISS   /   “'+e.retort+'”',3);
+  if(!reply){challenge={e,until:clock+3.8};readyBurn=clock}
+  inkBook();return;
+ }
+ notes.wins++;stats.burns=(stats.burns||0)+1;
+ const big=n>=16||combo;
+ e.exposed=clock+(big?3.8:2.35);e.confident=0;
+ let result=reply?'COMEBACK':'CRITICAL BURN';
+ if(boss){
+  const before=e.hp;
+  soak(e,combo?36:big?24:12,0);
+  result=e.hp<before?'EGO CRACKED  /  OPEN FIRE':'EXPOSED  /  BREAK HIS SHIELD';
+ }else{
+  breakNerve(e,big?2.4:1.6);
+  e.nerve=(e.nerve??2)-(big||reply?2:1);
+  if(e.nerve<=0){
+   e.hp=0;e.dead=0;e.quit=true;
+   const angle=Math.atan2(e.y-player.y,e.x-player.x);
+   e.fleeX=Math.cos(angle);e.fleeY=Math.sin(angle);stats.kos++;notes.folds++;
+   result='PUBLIC HUMILIATION  /  WALKOUT';scatter(e.x,e.y,.9,18,pink);award('LAST WORD');
+  }else if(k===2){
+   const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);
+   e.bait=clock+.8;e.vx=dx/d;e.vy=dy/d;e.stun=0;result='BAITED  /  STEP ASIDE';
+  }
+ }
+ for(const other of enemies){
+  if(other===e||other.hp<=0||principal(other)||other.node||frozen(other)||Math.hypot(other.x-e.x,other.y-e.y)>(big?4:2.4)||!clearLine(e,other))continue;
+  breakNerve(other,big?1.35:.55);
+  if(snapNow)soak(other,6,1);
+ }
+ if(snapNow){cups.length=0;scatter(e.x,e.y,1,38,aqua)}
+ burnNotice(result);inkBook();window.sfx.bell(big?2:1);
+}
+function burnStep(dt){
+ if(!playing)return;
+ if(clock>=toastUntil&&!$('burnNote').hidden)$('burnNote').hidden=true;
+ if(duel){
+  duel.left-=dt;$('burnClock').value=Math.max(0,duel.left);
+  if(duel.left<=0||duel.e.hp<=0||ride||stats.slide||stats.dive||stats.driving){
+   endBurn();readyBurn=clock+1;
+  }
+  return;
+ }
+ if(clock<nextScan)return;
+ nextScan=clock+.14;
+ if(challenge&&(clock>challenge.until||!reachable(challenge.e)))challenge=null;
+ if(!challenge&&clock>=nextTaunt&&!ride&&!stats.slide&&!stats.dive&&!stats.driving&&!window.sfx.busy()){
+  const e=markBurn();
+  if(e&&Math.hypot(e.x-player.x,e.y-player.y)<6){
+   const k=persona(e),id=dossiers[k][1];e.retort='';
+   challenge={e,until:clock+4};nextTaunt=clock+17;
+   notes.heard|=1<<k;inkBook();window.sfx.burn(-1,window.sfx.line(id),id);
+  }
+ }
+ $('taunt').hidden=!challenge;
+ if(challenge)$('taunt').textContent='G  /  ANSWER '+dossiers[persona(challenge.e)][0];
+}
+
+// Movement stays in the normal collision solver, including stairs, props and other actors.
+function sidestep(e,revenge){
+ const x=e.x-player.x,y=e.y-player.y,d=Math.hypot(x,y)||1;
+ e.dodgeSide=-(e.dodgeSide||e.side||1);
+ e.evadeX=-y/d*e.dodgeSide;e.evadeY=x/d*e.dodgeSide;
+ e.dodgeEnd=clock+(revenge?.36:.27);e.dodgeAgain=clock+(difficulty===2?1.45:2.6);
+ e.dodgeTurn=false;
+}
+function footwork(e,dt){
+ if(principal(e)||e.node||e.echo||e.drone||frozen(e)||level===9&&floorAt(e)!==floorAt(player)||!level&&stats.jukebox&&e.crew)return false;
+ if(e.stun>0||e.foam>0){e.bait=e.baitRun=0;if(e.foam>0)e.dodgeEnd=0;return false}
+ if(e.bait){
+  if(clock>=e.bait){e.bait=0;e.baitRun=true;e.rush=.91}
+  else return true;
+ }
+ if(e.baitRun){
+  guard(e,dt,0,0,1);if(!(e.rush>0))e.baitRun=false;
+  return true;
+ }
+ const x=e.x-player.x,y=e.y-player.y,d2=x*x+y*y;
+ if(d2>100||d2<.26)return false;
+ if(e.confident>clock)e.wait-=dt*.75;
+ // Spotters call nearby allies into the fight. Never pull the scripted cast or another floor.
+ if(difficulty===2&&e.alert&&e.type===1&&!(clock<e.rally)&&d2<36&&clearLine(e,player)){
+  e.rally=clock+5;
+  let count=0;
+  for(const ally of enemies){
+   if(ally===e||ally.hp<=0||principal(ally)||ally.node||ally.echo||ally.drone||
+      level===9&&floorAt(ally)!==floorAt(e)||Math.hypot(e.x-ally.x,e.y-ally.y)>5||!clearLine(e,ally))continue;
+   ally.alert=true;ally.goal=cellOf(player);ally.until=clock+3;
+   ally.side=count?1:-1;ally.confident=clock+1.5;
+   if(++count===2)break;
+  }
+ }
+ if(e.wind>0||e.rush>0)return false;
+ if(e.dodgeEnd>clock){
+  const step=dt*3.85,ox=e.x,oy=e.y;
+  move(e,e.evadeX*step,e.evadeY*step,.18);
+  if(Math.abs(ox-e.x)+Math.abs(oy-e.y)<step*.35&&!e.dodgeTurn){
+   e.dodgeTurn=true;e.evadeX*=-1;e.evadeY*=-1;
+  }
+  e.age+=dt*2;return true;
+ }
+ if(!difficulty||clock<balance[difficulty].delay||e.exposed>clock)return false;
+ if(held&&d2>2.1&&x*cos+y*sin>0&&Math.abs(y*cos-x*sin)<.52&&
+    !(clock<e.dodgeAgain)&&!(clock<e.watch)&&clearLine(e,player)&&!behindCover(e,x,y,Math.sqrt(d2))){
+  e.watch=clock+.5;
+  if(held&&stats.shots>0&&(difficulty===2||e.alert)){
+   sidestep(e,false);e.alert=true;e.goal=cellOf(player);e.until=clock+3;return false;
+  }
+ }
+ if(!e.alert&&!e.engaged)return false;
+ const d=Math.sqrt(d2);
+ if(e.confident>clock||difficulty===2){
+  // Cut off a retreat when Roxy reloads. Attackers split left and right.
+  if(d>1.3&&d<7&&!(e.detour>clock)){
+   const wing=(e.side||1)*(refill>0?.42:.78);
+   const step=dt*(refill>0?1.65:e.confident>clock?1.26:.61)/d;
+   move(e,(-x+y*wing)*step,(-y-x*wing)*step,.18);
+  }
+ }
+ return false;
+}
+function bossJet(e,amount){
+ if(!difficulty||e.exposed>clock||e.locked||activeTower||e.casting||clock<e.vent)return amount;
+ // After the opening burst a boss braces. Bite again after letting the jet go cold.
+ if(!(clock<e.jetUntil))e.jetCount=0;
+ e.jetUntil=clock+.85;
+ if(++e.jetCount<=3)return amount;
+ if(e.jetCount===4)burnNotice('BRACED  /  SWITCH OR BURN',1.3);
+ if(difficulty===2&&e.jetCount%10===5&&arena&&clearLine(e,player)&&cups.length<24){
+  const a=Math.atan2(player.y-e.y,player.x-e.x);
+  shootCup(e,a+.23,'mic');shootCup(e,a-.23,'mic');
+ }
+ return difficulty===2?(e.jetCount%2?1:0):1;
+}
+
 function soak(e,amount,weapon){
+  if(weapon===6&&principal(e)&&amount<=12&&e.hp>0){
+   amount=bossJet(e,amount);if(!amount)return;
+  }
   if(level===23&&e===guru)return apexHit(amount);
   if(level===22&&!e.extra)return tvHit(e,amount);
   if(level===21&&!e.extra)return exHit(e,amount);
@@ -6061,10 +6401,21 @@ function soak(e,amount,weapon){
     e.plate=(e.plate??4)-1;window.sfx.play('metal');
     tell(e.plate?'PLATE / BAIT SLAM':'PLATE BROKEN');return;
   }
-  if(weapon===6)shove(e);
+  const brace=difficulty&&weapon===6&&!rage&&!(e.exposed>clock)&&clock<e.steady;
+  if(weapon===6&&!brace){shove(e);e.steady=clock+1.3}
+  if(brace)amount=Math.max(1,Math.ceil(amount*.55));
+  const commit=difficulty===2&&!rage&&!(e.exposed>clock)&&(e.rush>0||e.wind>0)&&[0,4,5,6].includes(weapon);
+  const wind=e.wind,rush=e.rush;
   if(rage){shove(e);amount*=2;if(amount>=e.hp&&!(level===12&&weddingFinish(e)))finisher(e)}
   if(amount>=e.hp)annoy(15);
   e.hp-=amount;e.stun=[.12,.42,.42,.62,.09,.09,.12,.04,.22,.85,.5,.16,.12][weapon]??.12;e.wind=e.rush=0;
+  if(e.hp>0){
+   if(commit){e.wind=wind;e.rush=rush;e.stun=0}
+   else if(brace)e.stun=0;
+   if(difficulty&&!commit&&!(e.exposed>clock)&&!(clock<e.dodgeAgain)&&[0,4,5,6].includes(weapon)){
+    sidestep(e,false);e.dodgeEnd+=e.stun;
+   }
+  }
   scatter(e.x,e.y,.72,e.hp<=0?27:9,weapon===2?'#a4ffc6':'#32dafa');
   e.goal=cellOf(player);e.alert=true;e.until=clock+3.6;
   if(e.hp>0){
@@ -6082,6 +6433,7 @@ function soak(e,amount,weapon){
 }
 function remark(event){if(level>=10)return;if(level===9){if(event===2)window.sfx.call(217);return}if(level===8){window.sfx.call([192,195,191,188,190][event]);return}window.sfx.quip(level===7?[128,128,127,128,128][event]:level===6?[102,101,101,102,102][event]:level===5?[75,77,76,78,79][event]:level===4?[56,50,57,56,58][event]:29+5*level+event)}
 function reset(){
+  resetBurn();
   ride=null;$('lift').hidden=true;
   openingVolley=guardUntil=slow=finishTime=0;difficulty=Number($('difficulty').value);
   patience=rage=meltdowns=0;lastCheck='';$('snap').hidden=true;
@@ -6129,6 +6481,7 @@ function reset(){
     let order=0;
     for(const e of enemies)if(e!==guru&&!e.node&&!e.echo&&(!(level===21||level===22)||e.extra)&&++order%3===0)e.hp+=2;
   }
+  if(difficulty===2)for(const e of enemies)if(!principal(e)&&!e.node&&!e.echo&&!e.drone)e.hp+=Math.max(1,Math.ceil(e.hp*.22));
   if(runMode==='fury')patience=100;
   if(level===13)rollLuggage();
   restart=false;
@@ -6182,7 +6535,7 @@ function move(a,dx,dy,r){
 const balance=[
  {damage:.55,fill:.72,pace:.83,grace:.55,delay:2.3,hint:'Gentle pursuit • Fast refills • Longer recovery after a hit'},
  {damage:1,fill:1,pace:1,grace:.21,delay:1.7,hint:'Standard pursuit • Quick top-ups • Chain three soaks for water'},
- {damage:1.35,fill:1.14,pace:1.14,grace:.09,delay:1.15,hint:'Aggressive pursuit • Slower refills • Heavy weapons need time'}
+ {damage:1.35,fill:1.14,pace:1.14,grace:.09,delay:1.15,hint:'Flanking packs • Committed attacks • Bosses brace against the hydrant'}
 ];
 let fillTime=1,guardUntil=0,openingVolley=0;
 // Stagger newly alerted groups. Existing attack animations and boss clocks stay in sync.
@@ -6504,13 +6857,21 @@ function damage(amount){
   hurt=.31;window.sfx.play('hurt');
 }
 const cups=[];
+// Lead the last observed strafe, then commit. Changing direction beats the shot.
+let lateralX=0,lateralY=0;
+function readStrafe(e){
+ const dx=player.x-e.x,dy=player.y-e.y;
+ const lead=difficulty===2&&e!==guru?Math.min(.48,Math.hypot(dx,dy)/9):0;
+ return Math.atan2(dy+lateralY*lead,dx+lateralX*lead);
+}
 function toss(e,dt,dx,dy,d){
   if(e.wind>0){
     if((e.wind-=dt)<=0){
-      cups.push({x:e.x,y:e.y,vx:-dx/d,vy:-dy/d,height:.79,age:0,soda:true});
+      const aim=difficulty===2&&e.lead!=null?e.lead:Math.atan2(-dy,-dx);
+      cups.push({x:e.x,y:e.y,vx:Math.cos(aim),vy:Math.sin(aim),height:.79,age:0,soda:true});
       window.sfx.play('squirt');e.wait=2.35;
     }
-  }else if(e.wait<=0)e.wind=.76;
+  }else if(e.wait<=0){e.wind=.76;e.lead=readStrafe(e)}
   else{
     e.age+=dt;
     const side=Math.cos(e.age*1.75),back=d<3?1:d>5?-.74:0;
@@ -6615,6 +6976,8 @@ function update(dt){
     if(level===12)reception(dt);
     champagneStep(dt);
   }
+  lateralX=clamp((player.x-oldX)/(dt||1),-4,4);
+  lateralY=clamp((player.y-oldY)/(dt||1),-4,4);
   pumpMotion(dt,f||side);
   if(level===13)airportStep(dt);
   if(level===23)conStep(dt);else if(level===22)tvStep(dt);else if(level===21)exStep(dt);else if(level===20)dateStep();else if(level===19)storeStep(dt);else if(level>=16)endStep(dt);
@@ -6635,10 +6998,16 @@ function update(dt){
   for(const e of enemies){
     if(level===12&&e.echo&&clock>e.expiry)e.hp=0;
     if(e.hp<=0){
-      e.dead+=dt;if(e.throwTo)fly(e);
+      e.dead+=dt;
+      if(e.quit&&e.dead<1.32){
+       move(e,e.fleeX*dt*2.7,e.fleeY*dt*2.7,.17);
+       e.age+=dt*2;
+      }
+      if(e.throwTo)fly(e);
       if(level===4&&e===guru&&e.dead>6.5)window.sfx.quip(62);
       continue;
     }
+    if(footwork(e,dt))continue;
     if(level===23){conAI(e,dt);continue}
     if(level===21||level===22){if(e.extra)supportStep(e,dt);continue}
     if(level===20&&stats.mirror&&e.copy!==undefined&&!frozen(e)){
@@ -6755,6 +7124,7 @@ function update(dt){
   findLoot();hud();
   if(jobs[level])jobStep(dt);else challengeStep(dt);
   if(level===2)checkPasses();else earlyGoal();
+  if(secrets.some(s=>s.open)||cacheOpen||stats.broken>=3)discoverProof();
   const check=1+(stats.files||0)*262144+cards+inventory*8+Number(cacheOpen)*1024+secrets.filter(s=>s.open).length*2048+(stats.offline||0)*65536+(guru?.phase||0)*8192+Number(guru?.hp===0)*32768;
   if(playing&&check!==lastCheck){if(lastCheck)saveRun();lastCheck=check}
 }
@@ -7698,6 +8068,7 @@ function animateCast(dt){
  }
 }
 function actorPose(a,m){
+ if(a.quit)return Math.floor(a.dead*10)%2;
  if(a.hp<=0)return 3;
  if(level===6&&a===guru)return a.rush>0?2:a.wind>0?1:0;
  if(a.crash>0)return 3;
@@ -7707,6 +8078,7 @@ function actorPose(a,m){
  return m?(m.pace>.15?Math.floor(m.step):0):(a.age*5|0)%2;
 }
 function bearing(a,m){
+ if(a.quit&&m)return 3;
  if(!m||m.hold<=0||a.hp<=0||a.wind>0||m.release>0||m.recoil>0||a.stun>0||a.crash>0)return 0;
  const x=a.x-player.x,y=a.y-player.y,len=Math.hypot(x,y);
  const along=(m.dx*x+m.dy*y)/(len||1);
@@ -7778,7 +8150,7 @@ function sprite(a){
     const facing=bearing(a,m),angles=facing&&art.turns.get(frames?frames[0]:img);
     if(angles){
       turn=Math.abs(facing);
-      const stride=m.pace>.15&&m.step>=1;
+      const stride=a.quit?(a.dead*10|0)%2:m.pace>.15&&m.step>=1;
       const cell=turn===1?angles.side+Number(angles.full&&stride):
         turn===2&&angles.full?angles.back-1:angles.back;
       flip=(turn===3||turn===2&&!angles.full)?stride:facing<0;
@@ -7804,7 +8176,7 @@ function sprite(a){
   if(fall&&!a.launch&&!a.throwTo)dh*=1-.12*fall*fall;
   const drawY=foot-dh+dh*(turn?1:soleGap(img))/sh;
   if(img.sheet){sx+=img.x;sy+=img.y;img=img.sheet}
-  const gag=a.hp<=0&&a.dead>0&&!a.launch&&!a.throwTo&&d<10;
+  const gag=!a.quit&&a.hp<=0&&a.dead>0&&!a.launch&&!a.throwTo&&d<10;
   if(gag&&a.type%3===0)lean+=.18*(a.side||1)*Math.sin(10*a.dead)*(1-Math.min(1,a.dead));
   const margin=Math.ceil((Math.abs(lean)+(gag?.17:0))*dh);
   const end=Math.min(w,Math.ceil(left+dw)+margin);
@@ -7865,6 +8237,13 @@ function sprite(a){
       ctx.restore();
     }else ctx.drawImage(img,sx,sy,sw,sh,left,drawY,dw,dh);
     if(gag)knockout(a,cx,foot,dh);
+    if(d<10&&(a.hp>0||a.quit&&a.dead<1)){
+     const label=a.quit?'OWNED':a.bait?'RUSH!':a.exposed>clock?'BURNED':a.dodgeEnd>clock?'DODGE':a.confident>clock?'SMUG':'';
+     if(label&&depth[clamp(Math.floor(cx),0,w-1)]>=d-.1){
+      const x=Math.round(cx-label.length*3),y=Math.max(4,Math.round(foot-dh-14));
+      box(x-2,y-2,label.length*6+4,12,ink);type(label,x,y,a.bait||a.confident>clock?orange:pink);
+     }
+    }
     if(m?.recoil>0&&a.hp>0&&d<9&&!frozen(a)){
       const t=1-m.recoil/.19;
       for(let j=-1;j<=1;j++){
@@ -8166,6 +8545,7 @@ function overlay(){
   $('roxy').classList.toggle('furious',rage>0);
   meter(9,false);meter(w-95,true);
   type('TAB / MAP',15,42,aqua);
+  if(!keys.has('tab'))type('G BURN   J BOOK',Math.floor(w/2)-45,h-12,paper);
   panel(9,8,88,17,orange);
   if(level===23){
     const r=broadcastRig();
@@ -8633,7 +9013,7 @@ function loop(now){
   const dt=clamp((now-last)/1000,0,.05);
   stats.elapsed+=Math.max(0,now-last)/1000;last=now;
   if(timedRun()&&secondsLeft()<=0){stop('WIPED OUT',true);$('brief').textContent='Time’s up. Each soak buys five seconds.';return}
-  slow=Math.max(0,slow-dt);finishTime-=dt;if(ride)travel(dt);else update(dt*(slow?.23:1));
+  burnStep(dt);slow=Math.max(0,slow-dt);finishTime-=dt;if(ride)travel(dt);else update(dt*(duel?.15:slow?.23:1));
   if(!playing)return;
   render();
   count++;
@@ -8712,6 +9092,7 @@ function scorecard(end,won){
     const key=bestKey+level+'.'+difficulty;
     localStorage.setItem(key,Math.min(total,Number(localStorage.getItem(key)??Infinity)));
     replayAwards();
+    if(stats.burns&&!stats.shots)award('DRY WIT');
     if(totalSecrets&&secretsFound===totalSecrets)award('ALL SECRETS');
     if(stats.damage===0)award('BONE DRY');
     if(level===17&&stats.choir===3)award('REUNION TOUR');
@@ -8739,6 +9120,7 @@ const modes={
  daily:['Daily double','One venue each UTC day. Full arsenal, double damage and the Last Orders clock.']
 };
 const gallery={
+ 'LAST WORD':'Make an enemy walk out with a burn.', 'DRY WIT':'Finish a venue with a burn and no shots.',
  'CITY WATER':'Collect the hydrant.', 'SPIN DRY':'Trigger a finisher.',
  'OFF AIR':'Silence the Podcast King.', 'ALL SECRETS':'Find every secret in one venue.',
  'BONE DRY':'Finish without taking damage.', 'HIGH SCORE':'Open the arcade passage.',
@@ -9166,6 +9548,8 @@ function comicPanel(el,index){
 }
 function stop(title='PAUSED',end=false){
   if(!playing)return;
+  endBurn();challenge=null;
+  for(const id of ['burnNote','taunt'])$(id).hidden=true;
   if(ride){ride=null;$('lift').hidden=true;window.sfx.track('office')}
   if(!end)saveRun();
   $('radio').hidden=$('snap').hidden=$('continue').hidden=true;
@@ -9397,12 +9781,19 @@ document.addEventListener('mousemove',e=>{
   player.dir+=e.movementX*rate;
   player.pitch=clamp(player.pitch-e.movementY*rate*($('invert').checked?-1:1),-.62,.62);
 });
-canvas.onwheel=e=>{e.preventDefault();if(playing&&!ride&&!stats.slide&&!swap)for(let i=1;i<=weapons.length;i++){
+canvas.onwheel=e=>{e.preventDefault();
+  if(duel){
+    const rows=$('burnRows').children;rows[duel.selected].className='';
+    duel.selected=(duel.selected+(e.deltaY>0?1:-1)+rows.length)%rows.length;
+    rows[duel.selected].className='chosen';return;
+  }
+  if(playing&&!ride&&!stats.slide&&!swap)for(let i=1;i<=weapons.length;i++){
     const next=(slot+i*(e.deltaY>0?1:-1)+weapons.length)%weapons.length;
     if(inventory&1<<next){select(next);break}
   }};
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onmousedown=e=>{
+  if(duel){if(e.button===0)answerBurn(duel.selected);else if(e.button===2)pickFight();return}
   if(!playing||ride||stats.slide||stats.dive||stats.driving)return;
   if(e.button===0 && (locked || fallback)){held=true;fire()}
   if(e.button===2&&slot===11){cork();return}
@@ -9415,7 +9806,23 @@ window.addEventListener('mouseup',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(!playing)return;
-  const key=e.key.toLowerCase();keys.add(key);
+  const key=e.key.toLowerCase();
+  if(key==='j'){if(!e.repeat){stop();showBook()}return}
+  if(key==='g'){
+    if(!e.repeat&&!ride&&!stats.slide&&!stats.dive&&!stats.driving&&!stats.parade&&!stats.bird)pickFight();
+    return;
+  }
+  if(duel){
+    if(e.repeat)return;
+    if(key==='escape'){pickFight();return}
+    if(key==='v')chainBurn();
+    else if(key==='f'&&patience===100)answerBurn(-1);
+    else if(/^[1-5]$/.test(key))answerBurn(+key-1);
+    else if(key==='enter')answerBurn(duel.selected);
+    else if('wasd'.includes(key))keys.add(key);
+    return;
+  }
+  keys.add(key);
   if((ride||stats.slide||stats.dive)&&key!=='escape'){if(key==='tab')e.preventDefault();return}
   if(liftAccess()&&(key==='e'||key==='x')){keys.delete(key);if(!e.repeat)board(key==='e'?1:-1);return}
   if(key==='tab')e.preventDefault();
