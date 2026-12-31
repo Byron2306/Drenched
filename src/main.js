@@ -12,85 +12,168 @@ const objectives=[
  ['SOAP / BLUE','DRYERS / RED','RINSE / GOLD','EAST EXIT'],
  ['WARDROBE','POWER HOUSE','MIX BOOTH','MAIN STAGE'],
  ['STYLE / BLUE','FOOD / RED','TOYS / GOLD','STAFF EXIT'],
- ['TIKI / BLUE','PUMPS / RED','VILLAS / GOLD','VIP STAGE'],['WEST / BLUE','LIFT / RED','STEAM / GOLD','CAFE EXIT'],['ROAST / BLUE','DRIVE / RED','LOFT / GOLD','GO LIVE'],['ARCADE / BLUE','ART / RED','EAST / GOLD','STAGE / MIA'],['WEST / BLUE','STUDIO / RED','SUITE / GOLD','ROOF / FEED'],['BLUE / NE','PAYROLL / NE','SHRED / GOLD','HR'],['BLUE NW','RED NE','GOLD CORE','NORTH'],['PIRATES NW','AQUARIUM NE','GOLD CORE','VIP'],['ROSES NW','CAKE NE','BALLROOM','MARQUEE'],['CHECK IN'],['SEAL BOTH HOLDS'],['DIVE BOTH STAGES'],['CLIMB CAR TWO'],['READ THE COFFIN'],['SPRAY THE LAVA'],['SHIFT A / WEST'],['PAIR WEST / EAST'],['GET BISCUIT'],['BUZZER RUN'],['HIJACK MICS']
+ ['TIKI / BLUE','PUMPS / RED','VILLAS / GOLD','VIP STAGE'],['WEST / BLUE','LIFT / RED','STEAM / GOLD','CAFE EXIT'],['ROAST / BLUE','DRIVE / RED','LOFT / GOLD','GO LIVE'],['ARCADE / BLUE','ART / RED','EAST / GOLD','STAGE / MIA'],['WEST / BLUE','STUDIO / RED','SUITE / GOLD','ROOF / FEED'],['BLUE / NE','PAYROLL / NE','SHRED / GOLD','HR'],['BLUE NW','RED NE','GOLD CORE','NORTH'],['PIRATES NW','AQUARIUM NE','GOLD CORE','VIP'],['ROSES NW','CAKE NE','BALLROOM','MARQUEE'],['CHECK IN'],['SEAL BOTH HOLDS'],['DIVE BOTH STAGES'],['CLIMB CAR TWO'],['READ THE COFFIN'],['SPRAY THE LAVA'],['SHIFT A / WEST'],['PAIR WEST / EAST'],['GET BISCUIT'],['BUZZER RUN'],['STEAL THE RIG']
 ];
 // The Manosphere. One seat per released venue, in spawn order for saves.
 const delegates=[
  [5,10,19,16,4,11,1], [7,9,20,8,6,22,2], [0,3,12,13,14,21,15]
 ];
 const badges=['DIVE','SPIN','BACKSTAGE','MALL','RESORT','GYM','COFFEE','WEEBCON','SUBS','HR','WORKS','PARK','WEDDING','AIRPORT','CRUISE','FEST','TRAIN','','','FUKKEA','DATING','EX','ISLAND'];
-const panels=['IRON','TECH','VIP','KEYNOTE'];
-function hall(x,y){return y<22?3:x<21?0:x>=40?1:2}
-function manosphere(){
- newVenue(61,61);
- room(22,25,38,56);room(26,54,34,58);
- room(3,22,19,47);room(41,22,57,47);
- for(const x of [19,38])for(const y of [27,41])room(x,y,x+3,y+3);
- room(27,12,33,25);room(27,21,33,21,'X');room(14,3,46,13);
- const seats=[];
- for(const [i,c] of [11,49,30].entries()){
-  const y=i===2?30:25;
-  for(const k of [-1,1]){
-   const x=c+k*4;
-   room(x,y+5,x+1,y+6,'3');room(x,y+13,x+1,y+14,'3');
-   prop([387,388,389][i],x,y+7,1.5,.35);
-   prop([390,384,385][i],x,y+15,1.9,.37);
-   prop(382,c+k*7,y+10,1,.36);
-   prop(17,c+k*6,y+2,.5,.05);
-   prop(17,c+k*6,y+17,.5,.05);
+const panels=['PIT','STUDIOS','FOOD ROW','KEYNOTE'];
+function hall(x,y){return y<18?3:y>44?2:x<29?0:1}
+// Track coordinates are tile centres. Both branches feed the north ramp.
+const feeds=[
+ [[12,52],[12,43],[5,43],[5,27],[19,27],[19,38],[28,38],[28,21],[12,21],[12,11],[30,11]],
+ [[12,52],[41,52],[41,42],[54,42],[54,32],[37,32],[37,23],[51,23],[51,11],[30,11]]
+];
+function feedCells(line,visit){
+ for(let i=1;i<line.length;i++){
+  let [x,y]=line[i-1];
+  const [u,v]=line[i],dx=Math.sign(u-x),dy=Math.sign(v-y);
+  for(;;x+=dx,y+=dy){
+   visit(x,y,!!dx);
+   if(x===u&&y===v)break;
   }
-  landmark(383,c,y,'MIC',1.49).mic=i;
-  landmark(386,c+(i===1?6:-6),y+11,'POWER',1.15).amp=i;
-  for(const [j,[dx,dy]] of [[0,3],[-6,4],[6,6],[2,9],[-2,12],[5,16],[-3,17]].entries())
-   seats.push([c+dx,y+dy,(j+i)%3]);
  }
- for(const k of [-1,1]){
-  prop(379,30+k*2,53,1.25,.32);prop(380,30+k*5,52,1.8,.43);
-  prop(381,30+k*7,49,2.2,.31);prop(390,30+k*3,24,2.55,.4);
-  for(const x of [6,13])prop(391,30+k*x,5,2.7,.38);
-  landmark(385,30+k*9,10,'PA',2.15).paStack=true;
-  prop(17,30+k*12,12,.5,.05);
-  room(30+k*5,10,30+k*5,11,'3');
- }
- stash(2,33,-1,0,166);stash(58,38,1,0,185);stash(39,50,1,0,167);
- landmark(393,30,4,'LIFT',2.6);
- guests([...seats,[30,8,3]]);
- Object.assign(player,{x:30.5,y:56.5,dir:-Math.PI/2});
- if(!(inventory&4096))prop(328,31,55,.83,.05);
- pickup(29,55,1);
 }
+function manosphere(){
+ newVenue(63,63);
+ // Start with a pair of winding service lines, then carve the public aisles,
+ // crossover balconies and a backstage return stair. No mandatory doors.
+ for(const line of feeds)feedCells(line,(x,y)=>room(x-2,y-2,x+2,y+2));
+ room(5,48,22,59);room(26,47,46,55);room(49,40,58,55);
+ room(41,49,54,52);room(3,26,14,36);room(10,34,21,42);
+ room(9,19,22,28);room(23,26,34,40);room(32,30,45,36);
+ room(31,21,42,26);room(43,28,59,34);room(46,18,57,26);
+ room(9,4,54,13);room(22,3,37,16);
+ room(16,43,19,50);room(26,39,30,48);room(45,32,48,43);
+ // East has moving studio floors that cross the line. West has a
+ // switchback pit with close-range rams and a short cut for the player.
+ belts.fill(0);
+ for(let y=31;y<=33;y++){
+  belts.fill(5,64*y+39,64*y+43);belts.fill(7,64*y+48,64*y+51);
+ }
+ for(let y=43;y<=46;y++)belts.fill(6,64*y+40,64*y+43);
+ for(const [x,y,u,v] of [[9,30,11,33],[14,37,15,40],[16,23,20,24],[25,31,26,34],
+  [32,32,33,37],[38,35,41,36],[46,29,48,30],[51,36,52,39],[54,20,55,23],
+  [12,7,16,8],[23,12,24,13],[36,7,37,9],[43,12,45,13],[16,50,18,50],[32,51,34,51]])room(x,y,u,v,'3');
+ furnish(379,1.22,[[10,55],[14,55],[17,45],[29,45],[46,39]]);
+ furnish(380,1.65,[[7,55],[17,55],[21,50],[40,48],[52,46]]);
+ furnish(381,2.2,[[8,51],[15,53],[28,49],[55,45],[26,23],[50,20]]);
+ furnish(382,1.04,[[5,50],[23,53],[31,54],[52,50],[7,34],[16,34],[24,36],[35,24],[43,30],[47,25],[55,31],[19,12]]);
+ furnish(387,1.68,[[7,29],[13,30],[17,39],[22,26],[7,42],[25,29]]);
+ furnish(388,1.67,[[38,25],[42,34],[47,31],[56,33],[55,40],[53,26]]);
+ furnish(389,1.72,[[7,49],[20,54],[29,50],[38,54],[43,49],[55,51]]);
+ furnish(390,2.4,[[14,26],[18,33],[6,37],[26,10],[34,10],[51,30]]);
+ furnish(384,2.14,[[39,21],[49,24],[53,31],[53,39],[39,44],[46,35]]);
+ furnish(403,3.1,[[11,5],[21,7],[27,6],[33,6],[40,6],[50,5]]);
+ furnish(391,2.2,[[18,6],[25,7],[35,7],[43,7],[48,9]]);
+ furnish(407,1.6,[[19,10],[23,9],[37,12],[41,10],[15,12],[47,12],[30,15]]);
+ furnish(392,1.34,[[30,6],[15,22],[49,21]]);
+ furnish(402,1.52,[[14,10],[32,13],[47,8],[27,25],[19,56]]);
+ furnish(17,.52,[[9,54],[21,53],[7,39],[13,35],[18,29],[25,39],[30,22],[10,12],[27,8],[40,13],[52,10],[49,26],[40,31],[56,42],[51,54],[32,48]],.05);
+ stash(2,31,-1,0,166);stash(60,31,1,0,185);stash(59,48,1,0,167);
+ landmark(430,10,52,'SWITCH',1.18).switcher=true;
+ Object.assign(landmark(427,12,52,'RIG',1.45),{broadcast:true,r:0});
+ landmark(393,56,53,'LIFT',2.4);
+ const roster=[[6,41],[7,32],[13,27],[21,37],[28,32],[17,20],[12,13],
+ [43,42],[53,37],[47,33],[36,25],[49,23],[51,14],[55,47],
+ [12,48],[19,53],[27,52],[36,53],[22,10],[39,11],[28,7]];
+ guests([...roster.map(([x,y],i)=>[x,y,i%3]),[30,35,3]]);
+ Object.assign(player,{x:12.5,y:58.5,dir:-Math.PI/2});
+ if(!(inventory&4096))prop(328,13,57,.8,.05);
+ pickup(11,57,1);
+}
+const broadcastRig=()=>props.find(a=>a.broadcast);
 function conHint(){
- if(!guru.hp)return 'E LIFT NORTH';
- if(stats.mics===7)return arena?(stats.target?'MOVE NOW':stats.towers?'SPRAY PA':'SOAK APEX'):'NORTH RAMP';
- const i=hall(player.x,player.y);
- if(stats.mics&(1<<i))return !(stats.mics&1)?'WEST / IRON':!(stats.mics&2)?'EAST / TECH':'SOUTH / VIP';
- return stats.power&(1<<i)?'E STEAL MIC':'SPRAY POWER';
+ const a=nearEnd();
+ if(!stats.run)return a?.switcher?'E CHANGE LINE':'E START RIG';
+ if(stats.run===2)return 'E TAKE TAPE';
+ if(stats.run===3)return 'E LIFT SE';
+ if(stats.jam)return 'E UNJAM RIG';
+ if(stats.target)return 'DODGE PULSE';
+ if(stats.noise>0)return 'CLEAR THE RIG';
+ return stats.boost>0?'RIG BOOSTED':'SPRAY TO BOOST';
 }
 function conUse(){
- const a=nearEnd();
- if(a?.mark==='LIFT'&&!guru.hp)return stop('DEPLATFORMED',true);
- if(a?.mic===undefined)return tell(conHint());
- const bit=1<<a.mic;
- if(!(stats.power&bit))return tell('SPRAY THE GENERATOR');
- stats.mics|=bit;a.mark=null;a.h=.45;
- for(const e of enemies)if(e.hall===a.mic&&e.hp>0)soak(e,12,1);
- window.sfx.bell(2);player.hp=Math.min(100,player.hp+25);
- if(stats.mics===7)room(27,21,33,21);
- tell('MIC DROP / '+conHint());saveRun();
+ const a=nearEnd(),rig=broadcastRig();
+ if(!stats.run&&a?.switcher){
+  stats.line^=1;window.sfx.bell(1);tell(stats.line?'EAST / STUDIOS':'WEST / PIT');return;
+ }
+ if(stats.run===3&&a?.mark==='LIFT')return stop('DEPLATFORMED',true);
+ if(Math.hypot(player.x-rig.x,player.y-rig.y)>2||!clearLine(player,rig))return tell(conHint());
+ if(!stats.run){
+  stats.run=1;rig.id=428;props.find(p=>p.switcher).mark=null;
+  tell('LIVE / SPRAY THE RIG');window.sfx.call(527);saveRun();
+ }else if(stats.jam){
+  stats.jam=false;stats.jams++;stats.grace=5;rig.mark='RIG';rig.id=428;
+  for(const e of enemies)if(e.hp>0&&Math.hypot(e.x-rig.x,e.y-rig.y)<3){e.stun=2;e.rush=e.wind=0}
+  window.sfx.play('pump');tell('SIGNAL RESTORED');
+ }else if(stats.run===2){
+  stats.run=3;stats.escape=65;rig.used=true;rig.mark=null;
+  // Open a one-way drop from the stage to the central spine.
+  room(26,17,30,20);room(42,14,45,21);
+  player.hp=Math.min(100,player.hp+35);
+  tell('TAPE STOLEN / SE LIFT');window.sfx.bell(2);saveRun();
+ }
 }
 function conShot(){
- for(const a of props)if(a.mark&&(a.amp!==undefined||a.paStack&&arena)){
-  const x=a.x-player.x,y=a.y-player.y,d=x*cos+y*sin;
-  if(d<=0||d>13||Math.abs(x*sin-y*cos)>.71||Math.abs(player.pitch*d)>1.1||!clearLine(player,a))continue;
-  a.mark=null;a.h=.36;scatter(a.x,a.y,.8,23,aqua);window.sfx.play('shatter');
-  if(a.paStack){stats.towers--;apexHit(20);tell('PA DOWN / '+stats.towers);return}
-  stats.power|=1<<a.amp;
-  for(const e of enemies)if(e.hall===a.amp&&e.hp>0){e.stun=3;e.rush=e.wind=0}
-  tell(panels[a.amp]+' / MIC LIVE');return;
+ if(stats.run!==1||stats.jam)return;
+ const r=broadcastRig(),x=r.x-player.x,y=r.y-player.y,d=x*cos+y*sin;
+ if(d<0||d>10||Math.abs(x*sin-y*cos)>.68||Math.abs(player.pitch*d)>.9||!clearLine(player,r))return;
+ if(stats.boost<=0)scatter(r.x,r.y,.65,9,aqua);
+ stats.boost=3;
+}
+function intercept(r){
+ // Pull nearby delegates toward the signal and bring in up to two more.
+ for(const e of enemies)if(e!==guru&&e.hp>0&&Math.hypot(e.x-r.x,e.y-r.y)<17){
+  e.goal=cellOf(r);e.until=clock+9;
+ }
+ let added=0;
+ for(const [x,y] of [[13,9],[50,9],[29,13],[27,6],[39,8],[20,10]]){
+  const n=enemies.length;
+  wake((n+stats.leg)%3,x+.5,y+.5);
+  if(enemies.length===n)continue;
+  const e=enemies[n];e.origin=delegates[n%3][stats.leg%7];e.hall=n%3;
+  if(++added===2)break;
+ }
+}
+function runFeed(r,dt){
+ const line=feeds[stats.line],point=line[stats.leg];
+ const dx=point[0]+.5-r.x,dy=point[1]+.5-r.y,d=Math.hypot(dx,dy);
+ stats.grace-=dt;stats.boost-=dt;
+ const nearby=Math.hypot(player.x-r.x,player.y-r.y)<7&&clearLine(r,player);
+ if(stats.jam)return;
+ // Aim the cart by choosing the line. Only contacts in front of a
+ // boosted rig count, so flankers can still shut the signal down.
+ if(stats.boost>0)for(const e of enemies){
+  if(e.hp<=0||e===guru||e.rammedLeg===stats.leg)continue;
+  const x=e.x-r.x,y=e.y-r.y;
+  if(x*dx+y*dy<=0||Math.abs(x*dy-y*dx)>.72*d||x*x+y*y>1.44||!clearLine(r,e))continue;
+  e.rammedLeg=stats.leg;stats.rams++;
+  soak(e,10,1);window.sfx.play('metal');tell('ROAD RINSE / '+stats.rams);
+ }
+ const contested=stats.grace<=0&&enemies.some(e=>e.hp>0&&!frozen(e)&&e.foam<=0&&e.stun<=0&&Math.hypot(e.x-r.x,e.y-r.y)<1.7&&clearLine(e,r));
+ stats.noise=clamp(stats.noise+dt*(contested?1:-2),0,2.6);
+ if(stats.noise>=2.6){
+  stats.jam=true;stats.boost=stats.noise=0;r.mark='JAM';r.id=427;
+  window.sfx.play('metal');tell('JAMMED / E AT RIG');return;
+ }
+ const step=Math.min(d,dt*(stats.boost>0?1.88:nearby?1.35:.94));
+ if(d){r.x+=step*dx/d;r.y+=step*dy/d}
+ stats.travel+=step;
+ if(step<d)return;
+ stats.leg++;
+ if(stats.leg===line.length){
+  stats.run=2;r.mark='TAPE';r.id=429;stats.target=null;
+  window.sfx.bell(2);tell('ON AIR / TAKE TAPE');saveRun();
+ }else if([3,6,8].includes(stats.leg)){
+  intercept(r);tell('SECURITY / INBOUND');saveRun();
  }
 }
 function conStep(dt){
- const i=hall(player.x,player.y);
+ const i=hall(player.x,player.y),r=broadcastRig();
+ beltMove(player,dt);
  if(!stats.welcome){stats.welcome=true;window.sfx.call(509,511,513)}
  if(i<3&&!(stats.panels&1<<i)){
   stats.panels|=1<<i;window.sfx.call([515,521,517][i]);annoy(14);
@@ -98,37 +181,48 @@ function conStep(dt){
  if(i<3&&!window.sfx.busy()&&clock>stats.nextBark){
   window.sfx.call([519,523,525][i]);stats.nextBark=clock+5;
  }
- arena=i===3&&guru.hp>0&&stats.mics===7;
- if(arena)window.sfx.call(527);
+ arena=guru.hp>0&&Math.hypot(guru.x-player.x,guru.y-player.y)<12&&clearLine(guru,player);
+ if(stats.run===1)runFeed(r,dt);
+ if(stats.run===3&&stats.reinforcements<3&&(stats.escape-=dt)<=0){
+  stats.escape=65;stats.reinforcements++;annoy(30);
+  for(const [x,y] of [[50,49],[54,51],[46,51]]){
+   const n=enemies.length;
+   wake(n%3,x+.5,y+.5);
+   if(n<enemies.length)Object.assign(enemies[n],{origin:16,hall:0});
+  }
+  tell('SECURITY / LIFT SE');window.sfx.play('metal');
+ }
  if(stats.target){
   if((stats.delay-=dt)>0)return;
   const t=stats.target;stats.target=null;
   scatter(t.x,t.y,.4,32,pink);window.sfx.play('pump');
-  if(Math.hypot(player.x-t.x,player.y-t.y)<1.65)damage(14);
-  for(const e of enemies)if(e!==guru&&e.hp>0&&Math.hypot(e.x-t.x,e.y-t.y)<2.7)soak(e,9,1);
- }else if((arena?stats.towers:i<3&&!(stats.power&1<<i))&&(stats.pulse-=dt)<=0){
-  stats.target={x:player.x,y:player.y};stats.delay=1.4;stats.pulse=arena?3:6;
+  if(Math.hypot(player.x-t.x,player.y-t.y)<1.65)damage(12);
+  for(const e of enemies)if(e.hp>0&&Math.hypot(e.x-t.x,e.y-t.y)<2.7&&clearLine(t,e))soak(e,10,1);
+ }else if(stats.run&&guru.hp>0&&(stats.pulse-=dt)<=0){
+  stats.target={x:player.x,y:player.y};stats.delay=1.4;stats.pulse=6;
   window.sfx.bell(1);tell('FEEDBACK / MOVE');
  }
 }
 function apexHit(amount){
- if(!arena||!guru.hp)return;
+ if(!guru.hp)return;
  guru.hp=Math.max(150-50*guru.phase,guru.hp-amount*(rage?2:1));scatter(guru.x,guru.y,.9,10,aqua);
  if(!guru.hp){
   stats.kos++;arena=false;stats.target=null;cups.length=0;finisher(guru);
-  window.sfx.call(533);tell('E / LIFT NORTH');saveRun();
+  window.sfx.call(533);tell('APEX DOWN / '+conHint());saveRun();
  }else if(guru.hp<=150-50*guru.phase){
   guru.phase++;window.sfx.call(guru.phase===2?529:531);annoy(24);
  }
 }
 function conAI(e,dt){
+ if(e!==guru&&frozen(e)){iceStep(e,dt);return}
  e.foam-=dt;e.stun-=dt;e.wait-=dt;
  if(e.stun>0||e.foam>0)return;
  const dx=e.x-player.x,dy=e.y-player.y,d=Math.max(.01,Math.hypot(dx,dy)),a=Math.atan2(-dy,-dx);
  if(e===guru){
-  if(!arena)return;
+  e.goal=cellOf(player);e.until=clock+2;
+  if(!arena||d>7){e.wind=0;pursue(e,dt);return}
   e.age+=dt;
-  move(e,Math.cos(clock*1.25)*dt*4,0,.24);
+  move(e,dy/d*Math.cos(clock)*dt*1.45,-dx/d*Math.cos(clock)*dt*1.45,.24);
   if(e.wind>0){
    if((e.wind-=dt)<=0){
     for(let j=-e.phase;j<=e.phase;j++)shootCup(e,e.aim+j*.21,'mic');
@@ -138,9 +232,13 @@ function conAI(e,dt){
   return;
  }
  if(e.rush>0||e.wind>0)return guard(e,dt,dx,dy,d);
+ const r=broadcastRig();
+ if(stats.run===1&&e.type===0&&Math.hypot(r.x-e.x,r.y-e.y)<9&&d>2){
+  e.goal=cellOf(r);e.until=clock+2;pursue(e,dt);return;
+ }
  if(d>13||!clearLine(e,player))return pursue(e,dt);
  e.goal=cellOf(player);e.until=clock+2;
- if(e.type===2&&d<7)return guard(e,dt,dx,dy,d);
+ if((e.type===2||e.hall===0&&e.type===1)&&d<7)return guard(e,dt,dx,dy,d);
  if(d>6)return pursue(e,dt);
  e.age+=dt;
  const k=d<2?1:0;
@@ -4311,6 +4409,18 @@ async function prepare(){
   art.conTiles=Array.from({length:16},(_,i)=>texture(cut(tiles29,i%4*128,(i>>2)*128,128,128)));
   const sets=await Promise.all(['backlot.png','interiors.png'].map(load));
   sets.forEach((image,j)=>atlas(image,[0,128,256,384,512]).flat().forEach((p,i)=>art.props[395+j*16+i]=p));
+  const rigSheet=await load('rig.png');
+  for(let i=0;i<4;i++)art.props[427+i]=cut(rigSheet,(i%2)*192,(i>>1)*201,192,i<2?201:183);
+  art.rails=[0,1].map(turn=>{
+    const pixels=art.conTiles[2].slice();
+    for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+      const u=turn?y:x,v=turn?x:y;
+      const edge=Math.abs(u-128);
+      if(edge>68&&edge<82)pixels[y*256+x]=edge<74?0xff635552:0xffefbd77;
+      if(edge>91&&edge<106)pixels[y*256+x]=((v+u)>>5)&1?0xff29caff:0xff242128;
+    }
+    return pixels;
+  });
   // Cache bottom padding once. Ignore isolated flecks along atlas edges.
   const seen=new Set();
   for(const img of [...art.props,...art.people.flat(2)]){
@@ -4616,7 +4726,7 @@ function reset(){
   if(level===9){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='KAREN / HR'}
   stats={r20:true,shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
   if(level>=12)Object.assign(stats,{pressure:0,vx:0,vy:0,slicks:[]});
-  if(level===23)Object.assign(stats,{power:0,mics:0,panels:0,pulse:9,nextBark:15,towers:2});
+  if(level===23)Object.assign(stats,{run:0,line:0,leg:1,travel:0,noise:0,jams:0,boost:0,grace:4,rams:0,reinforcements:0,panels:0,pulse:9,nextBark:15});
   if(level===22)Object.assign(stats,{round:0,live:"walk",results:[],retakes:0});
   if(level===21)Object.assign(stats,{order:[],muted:0});
   if(level===20)Object.assign(stats,{matches:0,disabled:0,taunts:[0,0,0],nextDate:0,badDates:0});
@@ -5672,7 +5782,10 @@ function buildHeights(){
   deck(0,0,57,14,1.2);climb(25,31,15,6,1.2,true);
  }
  if(level===23){
-  roofZ.fill(3.6);deck(0,0,60,15,1.2);climb(27,33,16,6,1.2,true);
+  roofZ.fill(4.1);deck(0,0,62,13,1.2);
+  climb(10,14,14,6,1.2,true);climb(49,53,14,6,1.2,true);
+  // Backstage cut-throughs are drops onto the floor below.
+  for(const line of feeds)feedCells(line,(x,y,across)=>floors[64*y+x]=art.rails[+across]);
  }
  for(let i=0;i<4096;i++)roofZ[i]=Math.max(roofZ[i],baseZ[i]+1.6);
 }
@@ -5724,7 +5837,7 @@ function sectorView(){
     const tex=band?floors[c]:ceilings[c],water=band&&(level===14&&tex===art.ship[7]||level===10&&waterCell(ix,iy)||level===4&&tex===art.tropic[1]||
       level===11&&tex===art.park[0]||level===8&&tex===art.decor[1]);
     const belt=band&&level===5&&tex===art.gymTiles[2],spot=band&&dancing&&litTile(ix,iy);
-    const beltCode=band&&(level===13||level===19)?belts[c]:0;
+    const beltCode=band&&(level===13||level===19||level===23)?belts[c]:0;
     const direction=beltCode?beltDirection(beltCode):0;
     const scroll=direction?Math.floor(clock*256*(beltCode>4?2:2.35)):0;
     const disco=band&&level===15?tex===art.fest[10]&&((ix+iy+pulse)&1):band&&level===12&&tex===art.estate[1]&&((ix+iy+(clock/.46875|0))&1);
@@ -6124,6 +6237,10 @@ function floorPlan(){
       box(px-2,py-2,label.length*6+4,12,ink);type(label,px,py,'#ffdf56');
     }
   }
+  if(level===23){
+    if(stats.run<2)feedCells(feeds[stats.line],(i,j)=>box(x+i*size,y+j*size,2,2,aqua));
+    if(guru.hp)type('APEX',x+guru.x*size-11,y+guru.y*size-4,pink);
+  }
   if(level>=16)for(const a of props)if(a.mark&&!['LILITH','RAVEN','ASH','EDGAR'].includes(a.mark)){
     if(level===20&&a.mark==='BLOCK'&&!secrets[0].open)continue;
     const match=level===20&&a.profile!==undefined;
@@ -6184,12 +6301,22 @@ function overlay(){
   type('TAB / MAP',15,42,aqua);
   panel(9,8,88,17,orange);
   if(level===23){
-    type('MIC '+[1,2,4].map(b=>stats.mics&b?'X':'-').join(' '),14,13,pink);
+    const r=broadcastRig();
+    type(stats.run===3?(stats.reinforcements===3?'GET OUT':'LIFT '+Math.ceil(stats.escape)+'S'):stats.run===2?'ON AIR':(stats.line?'EAST ':'WEST ')+Math.floor(stats.travel)+'M',14,13,pink);
+    if(stats.run===1){
+      const dx=r.x-player.x,dy=r.y-player.y,dist=Math.hypot(dx,dy);
+      const bearing=(Math.round((Math.atan2(dy,dx)-player.dir)*4/Math.PI)%8+8)%8;
+      const label=stats.jam?'JAMMED':stats.noise>0?'JAMMING':stats.boost>0?'BOOST':'LIVE';
+      panel(10,72,113,27,aqua);
+      type(label+' '+Math.ceil(dist)+'M '+['AHEAD','FR','RIGHT','BR','BACK','BL','LEFT','FL'][bearing],14,76,stats.noise||stats.jam?pink:paper);
+      box(14,88,104,4,ink);
+      box(14,88,104*(stats.jam?1:stats.noise>0?stats.noise/2.6:clamp(stats.boost/3,0,1)),4,stats.jam||stats.noise?pink:aqua);
+    }
     if(stats.target){
       const safe=Math.hypot(player.x-stats.target.x,player.y-stats.target.y)>=1.65;
       const l=(w>>1)-44,c=safe?aqua:pink;
-      panel(l,h-34,88,23,c);type(safe?'CLEAR':'MOVE',l+27,h-29,c);
-      box(l+5,h-18,78*stats.delay/1.4,3,c);
+      panel(l,h-62,88,23,c);type(safe?'CLEAR':'MOVE',l+27,h-57,c);
+      box(l+5,h-46,78*stats.delay/1.4,3,c);
     }
   }else if(level===22)tvHUD();else if(level===21){
     if(arena&&guru.wind>0){
@@ -6619,7 +6746,7 @@ function scorecard(end,won){
   const rank=won?(pace===1&&secretsFound===totalSecrets?'S':pace>=.85?'A':pace>=.6?'B':'C'):end?'OUT':'LIVE';
   const entries=[['Soaked',stats.kos+' / '+count],['Secrets',secretsFound+' / '+totalSecrets],
     ['Accuracy',accuracy],['Best chain',stats.best+'×'],['Finishers',stats.finishes||0],['Hits',stats.hits],
-    level===23?['PA stacks',2-stats.towers+' / 2']:level===22?['Retakes',stats.retakes]:level===21?['Amps',stats.broken+' / 2']:level===20?['Vats',stats.broken+' / 3']:['Smashed',stats.broken+' / '+cover.length],['Damage taken',stats.damage]];
+    level===23?['Rig hits / jams',stats.rams+' / '+stats.jams]:level===22?['Retakes',stats.retakes]:level===21?['Amps',stats.broken+' / 2']:level===20?['Vats',stats.broken+' / 3']:['Smashed',stats.broken+' / '+cover.length],['Damage taken',stats.damage]];
   $('report').innerHTML='<header><strong>'+levelNames[level]+'</strong><time>'+time+'</time><em>'+rank+'</em></header>'+
     '<dl>'+entries.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
   $('report').hidden=false;
@@ -6651,7 +6778,7 @@ const chapterText=[
  ['MATCH HQ / 99+ UNREAD',"Someone put Roxy back on the market. Pair identical profiles on opposite sides of the atrium with E. Wrong answers print another idiot. Blast the three marked vats, climb to the CEO and delete your account."],
  ['FOUR MISSED CALLS / ONE GOOD BOY',"Julian kept Biscuit. Settle three old arguments in any order to open his penthouse. Spray Ash’s amps, put Dean on spin with E and use the cameras to expose Marcus. Grab the hose on your right. Bring the dog home."],
  ['LIVE / SEASON ONE',"The audience picks the sabotage. E at a coloured podium buys 60 votes. Hit buzzers in order, spray the villa cameras, hold the trophy zone. Soak each contestant after the trial. Cut the live feed on the north stage."],
- ['B3 / NO REFUNDS',"21 delegations. VIP south, Iron west, Tech east. Bait the red feedback into the crowd. Spray each POWER unit, then E at its gold MIC to wipe the panel. Up the north ramp, blow both PA stacks and soak Apex. E at the skull lift."]
+ ['B3 / PIRATE TV',"Steal the live feed. E at SWITCH chooses west or east. E at RIG starts the broadcast. Spray to boost and ram enemies ahead. Clear saboteurs and E to unjam. Take the tape on the north stage, then run for the southeast lift. Apex is optional."]
 ];
 function readSlot(index){
  try{
@@ -6675,6 +6802,10 @@ function readSlot(index){
   if(index===19&&!r){
    const train=JSON.parse(localStorage.getItem(saveKey+'warehouse'));
    if(train?.inventory&1)return {version:12,level:19,inventory:train.inventory,difficulty:train.difficulty};
+  }
+  if(index===23&&r?.version===12&&r.player&&r.stats?.run===undefined){
+   // The original convention's checkpoints refer to a different floor plan.
+   return {version:12,level:index,inventory:r.inventory,difficulty:r.difficulty};
   }
   if(r?.version===12&&r.player&&((index>=16&&!r.stats?.revised)||(!jobs[index]&&!r.stats?.r20)||(jobs[index]&&!r.stats?.r19)))return {version:12,level:index,inventory:r.entryGear||1,difficulty:r.difficulty};
   if(r?.version===12&&r.level===index&&Number.isInteger(r.inventory)&&(r.inventory&1)&&r.inventory<8192)return r;
@@ -6777,7 +6908,7 @@ function stop(title='PAUSED',end=false){
   if(title==='DEPLATFORMED'){
     $('menu').hidden=true;$('ending').hidden=false;
     $('sip').style.backgroundImage='url('+art.conComic+')';
-    $('credits').textContent='21 DELEGATIONS / ZERO REFUNDS';
+    $('credits').textContent='PIRATE TV / '+(guru.hp?'APEX STILL TALKING':'APEX OFF AIR');
     $('brief').textContent='Next stop / One Last Encore';window.sfx.ending(535);
   }
   if(title==='CANCELLED'){
@@ -6920,7 +7051,7 @@ function stop(title='PAUSED',end=false){
 }
 $('venue').onchange=()=>{
   slotMenu();$('saveNote').textContent='';advance=-1;$('report').hidden=true;
-  $('brief').textContent=Number($('venue').value)>=16?['E ladder / Z duck','E read ritual / Ring bells','Cool the forge / Defend the kit','E operate • Space forks • H fire hose','E pair matching profiles • Spray marked vats • Delete account','Spray amps • E wash and expose • Rescue Biscuit','E rig vote and buzz • Spray cams • Hold trophy • E cut feed','Spray POWER • E steal MIC • North ramp • E lift'][Number($('venue').value)-16]:$('venue').value==='15'?'Feedback / E dive • Z crowd surf • Shoot on green':$('venue').value==='14'?'Ship Happens / Z brace • E operate • Tab map':$('venue').value==='13'?'Final Call / E check in • Tab flight map':$('venue').value==='12'?'Wedding / C champagne • Hold Q to shake • Right-click cork':$('venue').value==='11'?'Wet and Wild / B duck, right-click to pop, E slide':$('venue').value==='10'?'Water Works / Grab the BFG straight ahead.':$('venue').value==='9'?'Corporate Culture / Lift E up, X down':$('venue').value==='8'?'Unsubscribed. Smash the three dishes in any order.':$('venue').value==='7'?'Notice Me, Senpai! Find Mia on the cosplay stage.':$('venue').value==='6'?'Grounds for Divorce. Find the hydrant in the west roastery.':$('venue').value==='5'?'Grab the Super Soaker. Sprint through the west marker with Shift.':$('venue').value==='4'?'Head west to the tiki bar. Find the washer in pool maintenance.':$('venue').value==='3'?'Trip either alarm with E, then climb to Toys.':$('venue').value==='2'?'Restore power northeast. E operates the sound desk.':$('venue').value==='1'?'Start the northwest washer with E.':'Soak the stage crew. Tab marks your targets.';
+  $('brief').textContent=Number($('venue').value)>=16?['E ladder / Z duck','E read ritual / Ring bells','Cool the forge / Defend the kit','E operate • Space forks • H fire hose','E pair matching profiles • Spray marked vats • Delete account','Spray amps • E wash and expose • Rescue Biscuit','E rig vote and buzz • Spray cams • Hold trophy • E cut feed','E switch / start • Spray rig to boost • E tape • Escape SE'][Number($('venue').value)-16]:$('venue').value==='15'?'Feedback / E dive • Z crowd surf • Shoot on green':$('venue').value==='14'?'Ship Happens / Z brace • E operate • Tab map':$('venue').value==='13'?'Final Call / E check in • Tab flight map':$('venue').value==='12'?'Wedding / C champagne • Hold Q to shake • Right-click cork':$('venue').value==='11'?'Wet and Wild / B duck, right-click to pop, E slide':$('venue').value==='10'?'Water Works / Grab the BFG straight ahead.':$('venue').value==='9'?'Corporate Culture / Lift E up, X down':$('venue').value==='8'?'Unsubscribed. Smash the three dishes in any order.':$('venue').value==='7'?'Notice Me, Senpai! Find Mia on the cosplay stage.':$('venue').value==='6'?'Grounds for Divorce. Find the hydrant in the west roastery.':$('venue').value==='5'?'Grab the Super Soaker. Sprint through the west marker with Shift.':$('venue').value==='4'?'Head west to the tiki bar. Find the washer in pool maintenance.':$('venue').value==='3'?'Trip either alarm with E, then climb to Toys.':$('venue').value==='2'?'Restore power northeast. E operates the sound desk.':$('venue').value==='1'?'Start the northwest washer with E.':'Soak the stage crew. Tab marks your targets.';
   $('startBtn').textContent='START LEVEL';
 };
 $('startBtn').onclick=event=>{

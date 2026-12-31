@@ -1035,29 +1035,51 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
               const E=test.enemies;
 
               check(E.length===22&&new Set(E.slice(0,21).map(e=>e.origin)).size===21,'roster');
-              check(test.secrets.length===3&&!path(30,4),'locked stage');
-              use(30,30);check(!test.stats.mics,'live power lock');
-              function spray(x,y){
-                at(x,y+2);for(let j=0;j<16;j++)update(.05);fire();render();
+              check(test.secrets.length===3&&path(30,11)&&path(56,53),'open venue');
+              check(test.props.every(a=>test.map[a.y|0][a.x|0]==='.'),'buried prop');
+              const rig=()=>test.props.find(a=>a.broadcast);
+              keys.add('tab');render();keys.clear();
+              use(56,53);check(!test.stats.run,'early lift');
+              for(const side of [0,1]){
+                reset();at(12,56);
+                if(!side){
+                  for(let i=0;i<3;i++)soak(test.guru,200,1);
+                  check(!test.guru.hp&&!test.stats.run,'boss optional from start');
+                  use(56,53);check(!test.stats.run,'boss kill shortcut');
+                }else use(10,52);
+                use(12,52);check(test.stats.line===side&&test.stats.run===1,'route choice');
+                fire();check(test.stats.boost>0,'boost');
+                // Force an interception. Verify that it survives the checkpoint.
+                const blocker=E[0];
+                Object.assign(E[1],{x:side?13.5:12.5,y:side?52.5:51.5});
+                update(.04);check(test.stats.rams===1&&E[1].hp<=0,'boosted ram');
+                Object.assign(blocker,{x:12.5,y:53.5,stun:0});
+                test.stats.grace=0;test.stats.noise=2.59;update(.04);
+                check(test.stats.jam,'jam');resume();check(test.stats.jam,'saved jam');
+                conUse();check(!test.stats.jam&&test.stats.jams===1,'recover');
+                // Isolate the fastest possible rail run from combat and positioning.
+                let frames=0;
+                while(test.stats.run===1&&frames<3200){
+                  for(const e of E)e.stun=5;
+                  p.hp=100;test.stats.boost=3;
+                  update(.05);frames++;
+                  const r=rig();
+                  check(test.map[r.y|0][r.x|0]==='.'&&!test.props.some(a=>a.r>.1&&Math.hypot(a.x-r.x,a.y-r.y)<.48),'obstructed line');
+                  if(frames===400)resume();
+                  if(frames%100===0)render();
+                }
+                check(test.stats.run===2&&frames>1200,'rail length '+frames);
+                console.log('line',side,frames*.05,test.stats.travel);
+                use(30,11);resume();check(test.stats.run===3&&path(56,53),'escape');
+                test.stats.escape=.02;update(.05);check(test.stats.reinforcements===1,'security wave');
               }
-              for(const [i,x,y,u,v] of [[2,24,41,30,30],[1,55,36,49,25],[0,5,36,11,25]]){
-                check(path(x,y)&&path(u,v),'route '+i);spray(x,y);
-                check(test.stats.power&1<<i,'power '+i);use(u,v);resume();
-                check(test.stats.mics&1<<i,'mic '+i);
-                check(!E.some(e=>e.hall===i&&e.hp>0),'panel '+i);
-              }
-              check(path(30,4),'stage ramp');
-              at(30,12);check(test.arena,'keynote');
-              spray(21,10);spray(39,10);check(!test.stats.towers,'PA');
-              const g=test.guru;
-              for(const phase of [2,3]){soak(g,50,1);update(.05);render();check(g.phase===phase,'phase '+phase)}
-              soak(g,200,1);check(!g.hp&&test.stats.kos===22,'boss');
-              use(30,4);
+              check(test.guru.hp>0,'live Apex extraction');
+              use(56,53);
             }""")
             assert page.inner_text("#heading")=="DEPLATFORMED"
             page.wait_for_function("document.querySelector('#lastLine').textContent.includes('cemetery')")
             page.click("#closeEnd")
-            print("MANOSPHERE roster, routes, power, microphones, saves, PA, boss and exit passed")
+            print("PIRATE TV roster, routes, jamming, boost, saves, escape and optional boss passed")
             page.select_option("#venue","17")
         assert page.input_value("#venue")==str(venue)
         page.click("#startBtn")

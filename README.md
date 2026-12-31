@@ -1,6 +1,6 @@
-# Drenched · R29.1 Set Dressing
+# Drenched · R29.2 Pirate TV
 
-R29.1 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.2 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
 
 ## R29.1 · Return to venues 19–21
 
@@ -12,11 +12,12 @@ Choose **Start Level** for the redesigned maps. Continue keeps the geometry and 
 
 ## Venue 22 · The Manosphere
 
-One delegate from each of the 21 preceding campaign venues has a seat. The two finale previews are outside that roster. Registration leads to VIP in the south, Iron in the west and Tech in the east. Take them in any order.
+The convention is now a broadcast heist. An older Manosphere checkpoint starts at registration with its weapons and difficulty. Other venue checkpoints are unaffected.
 
-- Lure delegates into a red feedback strike, then sprint clear. Each hall has its own projectile, plus chargers and microphone volleys.
-- Spray **POWER** for a three-second stun. Press E at that hall’s **MIC** to knock out the remaining panel, restore health and save. Look for three hidden stashes.
-- Take the north ramp to Apex. Shoot the two **PA** stacks to stop feedback and damage him. His microphone fan widens twice. Press E at the skull lift after he goes down.
+1. Press **E** at the yellow switch to change lines. The west pit has charging guards and tight turns. The east studios have moving belts. Tab shows the selected rail in cyan.
+2. Press **E** at the rig. Run ahead to ambush the delegates or stay close to move the rig faster. Spray it for a three-second boost that rams enemies in front. If someone jams the signal, return to the rig and hit **E**.
+3. Apex hunts you throughout the venue. Soak him to silence feedback, or lure his blasts into the crowd and leave him alive.
+4. Press **E** to steal the tape when the rig reaches the north stage. Take a backstage drop and sprint to the southeast skull lift. After 65 seconds, security starts arriving in waves. Press **E** at the lift to escape.
 
 The offline build includes the original convention track and 14 recorded heckles. Roxy’s new replies play as timed captions. Her existing Patience outbursts retain their audio.
 
@@ -133,7 +134,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.1.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.2.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 
