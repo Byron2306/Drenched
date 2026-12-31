@@ -1,6 +1,15 @@
-# Drenched · R29.17 Balanced Breakfast
+# Drenched · R31 Hell Hath No Fury
 
-R29.17 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+Drenched starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R30 · One Last Encore and R31 · Hell Hath No Fury
+
+The campaign runs through 24 venues. Pick **Campaign → Encore** to jump to the last two. Continue from The Manosphere to keep your arsenal. The final portal carries your gear and difficulty into Hell.
+
+- **The graveyard** has two ways to earn a single revival at 35 HP. Escort the Rose spirit to the vigil or light the band's three memorials with E. Ash and Edgar know where to look. Watch for pink lights before Count Encore teleports.
+- **The skull gate** remembers which two seals you broke. The Styx extends fire interception from four to six tiles. The forge cuts the corners off each boiling patch. The drum kit clears hostile shots every six seconds in the arena.
+- **The Dark Roast** marks your position before boiling it. Step off or spray the glowing rune during the wind-up to interrupt him for eight damage. Spray into the gaps in the last phase to clear incoming embers. Collect your order at the north counter with E.
+- **Curtain call** follows the spoken lines automatically. Credits skips the conversation. View Results exits at any time.
 
 ## R29.17 · Balanced Breakfast
 
@@ -10,7 +19,7 @@ Top up early with R or stand in a pool, water channel or flooded area marked by 
 
 ## R29.16 · Make a Splash
 
-Use Campaign to browse 24 illustrated venues, including the two finale previews. Best times follow the selected difficulty. Return to Title from pause to change venues after saving. Settings keeps mouse, sound, motion, caption size, reticle and automatic refill preferences in this browser. The title spray stops while playing. B equips the duck, C selects Champagne Supernova and H selects the fire hose after pickup.
+Use Campaign to browse 24 illustrated venues, ending with the two Encore venues. Best times follow the selected difficulty. Return to Title from pause to change venues after saving. Settings keeps mouse, sound, motion, caption size, reticle and automatic refill preferences in this browser. The title spray stops while playing. B equips the duck, C selects Champagne Supernova and H selects the fire hose after pickup.
 
 ## R29.15 · She Said No
 
@@ -62,7 +71,7 @@ The opening venues have 26, 26 and 27 starting enemies and five, five and six se
 
 ## R29.6 · Hellbound
 
-Off the Rails, One Last Encore and Service Charge start with 25, 29 and 37 enemies respectively. Each has six secrets. Old mid-level saves for these three maps restart at the entrance with your arsenal and difficulty. The graveyard and Hell remain separately selectable finale previews.
+Off the Rails, One Last Encore and Hell Hath No Fury start with 25, 29 and 37 enemies respectively. Each has six secrets. Old mid-level saves for these three maps restart at the entrance with your arsenal and difficulty. The graveyard and Hell remain separately selectable finale previews.
 
 ## R29.5 · Hostile Takeover
 
@@ -74,7 +83,7 @@ Choose Unsubscribed for a moving target and 38 enemies, The Ex Factor for a resc
 
 ## R29.3 · Exit Strategy
 
-[Campaign design audit and spoilers](Drenched-Level-Audit.md) covers all 22 campaign venues and both previews. Shoot a green SPRAY panel from either side to find a new shortcut in every map. Both ends count as one secret. Start Level gives the current layout. Continue preserves your saved map and adds the new passage only where the wall is intact.
+[Campaign design audit and spoilers](Drenched-Level-Audit.md) covers the original 22 venues and the earlier finale designs. Shoot a green SPRAY panel from either side to find a new shortcut in every map. Both ends count as one secret. Start Level gives the current layout. Continue preserves your saved map and adds the new passage only where the wall is intact.
 
 Twelve venues now offer an alternative to the boss kill. Read the chapter briefing for the skill or exploration route. A successful boss escape earns at least A, and finding every secret on that escape earns S. On Influencer Island, the first vote sets the order of the next two trials. Skip the bot vote and clear a trial without a retake to let the audience eliminate its contestant.
 
@@ -140,13 +149,13 @@ The warehouse carries your loadout forward. Each pair and shattered vat saves a 
 
 The level adds 20 voiced lines and a 48-second instrumental metal loop. The game saves automatically when you board, lift, deliver or park. The train leads here with your equipment. R24B warehouse carryover is available through Continue Campaign in the same browser storage.
 
-## Main campaign and finale previews
+## Campaign finale
 
-The Manosphere now leads into the two playable finale previews, One Last Encore and Service Charge. Both save gear and checkpoints.
+The Manosphere now leads into One Last Encore and Hell Hath No Fury. Both save gear and checkpoints.
 
 - **17 · Off the Rails** — Take the baggage ladder. Use E at a switch to cut power to one roof lane. The striped floor is live. Hold Z through tunnels and take the north hatch. Vent the boiler on the west side within 12 seconds to avoid a burst and an ambush. Alternatively, take the east mail train. Use E at TRANSFER during the three-second tunnel window, then cross north. That route allows 18 seconds to vent. Dodge tickets and pull the brake.
-- **R30 preview · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal. For a peaceful ending, activate VIGIL west of Rose and lead the first spirit to it while looking away. She sings Bat. Ring Moon and enter the portal.
-- **R31 preview · Service Charge** — Two of three seals open the skull gate. Spray a continuous strip across the middle of the Styx, cool the high western forge, or press E at the eastern kit and defend it for ten seconds. Stay in sight and within six tiles of the kit. Leaving pauses the timer. Ascend the central steps and defeat the Dark Roast through three phases. Watch for boiling ground, then weave between the radial blasts. Claim the coffee with E.
+- **R30 · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal. For a peaceful ending, activate VIGIL west of Rose and lead the first spirit to it while looking away. She sings Bat. Ring Moon and enter the portal.
+- **R31 · Hell Hath No Fury** — Two of three seals open the skull gate. Spray a continuous strip across the middle of the Styx, cool the high western forge, or press E at the eastern kit and defend it for ten seconds. Stay in sight and within six tiles of the kit. Leaving pauses the timer. Ascend the central steps and defeat the Dark Roast through three phases. Watch for boiling ground, then weave between the radial blasts. Claim the coffee with E.
 
 The three venues include original music, illustrated introductions and 28 new lines from Mia and Roxy. Checkpoints keep the bell sequence, open gates and cooled tiles.
 
@@ -212,7 +221,7 @@ Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.17.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R31.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

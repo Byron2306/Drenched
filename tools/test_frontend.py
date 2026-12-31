@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'), args=[
-        '--no-zygote', '--disable-gpu', '--disable-dev-shm-usage', '--disable-software-rasterizer'])
+        '--no-zygote','--js-flags=--max-old-space-size=384','--disable-accelerated-2d-canvas', '--disable-gpu', '--disable-dev-shm-usage', '--disable-software-rasterizer'])
     page = browser.new_page(viewport={'width':1280,'height':720})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -17,9 +17,12 @@ with sync_playwright() as pw:
             route.fulfill(content_type='text/javascript',body=path.read_text().replace(
                 'prepare().then(', """window.finishTest=title=>{
                   inventory|=1<<12;
+                  if(level===17)stats.requiem=true;
                   stop(title,true);
                   return [advance,readSlot(advance)?.inventory,localStorage.getItem(saveKey+'last')];
                 };
+                window.ward=()=>stats.ward&&!stats.spent;
+                window.rescue=()=>{guardUntil=0;damage(500);return stats.spent&&player.hp===35};
                 window.gear=()=>inventory;
                 prepare().then("""))
         else:
@@ -27,6 +30,7 @@ with sync_playwright() as pw:
 
     page.route('http://local/**',serve)
     page.goto('http://local/index.html')
+    page.wait_for_function("!document.getElementById('startBtn').disabled")
     page.click('#options')
     page.check('#contrast')
     page.check('#motion')
@@ -51,7 +55,7 @@ with sync_playwright() as pw:
         assert page.input_value('#venue')==str(n)
     page.click('#startBtn')
     page.click('#enter')
-    assert page.evaluate('gear()')&4096
+    assert page.evaluate('gear()')&4096 and page.evaluate('ward()')
     page.keyboard.press('Escape')
     page.click('#home')
     assert page.is_visible('#continue')
@@ -60,6 +64,12 @@ with sync_playwright() as pw:
     assert page.is_checked('#contrast') and page.input_value('#venue')=='18'
     page.click('#continue')
     assert page.evaluate('gear()')&4096 and page.is_hidden('#menu')
+    assert page.evaluate('ward()')
+    assert page.evaluate('rescue()')
+    page.evaluate("finishTest('DECAF')")
+    page.click('#roll')
+    page.wait_for_function("document.querySelector('#credits').innerText.includes('DRENCHED')")
+    page.click('#closeEnd')
     assert not errors,errors
     print('24 cards, settings, pause, Manosphere to Encore to Hell and saved hose passed')
     browser.close()

@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={paperLeak,eraseTape,conUse,tvUse,exUse,dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={quench,paperLeak,eraseTape,conUse,tvUse,exUse,dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -1139,6 +1139,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
           if(v===17){
             use(8,15);check(!test.stats.notes,'ritual required');
             check(path(23,37)&&path(8,15)&&path(38,15)&&path(23,21),'grave routes');
+            use(6,39);use(6,6);use(40,6);reload();
+            check(test.stats.choir===3,'memorials');
             use(23,37);use(8,15);
             const spirit=test.props.find(a=>a.spirit&&!a.used);
             at(8.5,20);check(spirit.id===311,'freeze');p.dir=1.57;update(.02);check(spirit.id===312,'pursuit');
@@ -1164,6 +1166,11 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             check(Object.keys(test.stats.hot).length,'boil');soak(test.guru,40,1);
             for(let j=0;j<17;j++)update(.05);
             check(test.guru.phase===3&&test.cups.length>=16,'hellfire');
+            check(test.stats.tempered&&test.stats.backbeat,'seal rewards');
+            soak(test.guru,99,1);check(test.guru.hp===40,'skipped rune');
+            test.quench();check(test.guru.doused,'counter');
+            for(let j=0;j<10;j++)update(.05);
+            check(!test.guru.casting&&test.guru.hp===32,'backfire');
           }
           soak(test.guru,99,1);check(!test.guru.hp,'boss');
           use(v===16?8:v===17?23:27,v===17?5:4);

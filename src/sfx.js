@@ -333,7 +333,8 @@
     meltdown(){
       silence();next=0;pending.unshift(300);tick();
     },
-    async ending(i){
+    skipDialogue:silence,
+    async ending(i,onBeat){
       silence();pending.length=0;
       // Even a fast checkpoint finish can race the initial audio decode.
       const ticket=serial;
@@ -346,7 +347,9 @@
         returnSong=null;active=true;track(theme);
         if(lines.some(n=>!buffers['line'+n]))await ready;
         function exchange(j){
-          if(ticket!==serial||j>=lines.length)return;
+          if(ticket!==serial)return;
+          onBeat?.(j);
+          if(j>=lines.length)return;
           const n=lines[j],mia=i===291?j===1:j%2===0;
           const text=i===189?(j?'Mia, I’m keeping the pool.':'Roxy? Did you just buy a mansion?'):script[n];
           document.getElementById('lastLine').textContent=(i===535&&!j?'Apex':i===507&&!j?'Max Hype':i===479&&!j?'Julian / Voice note':mia?'Mia':'Roxy')+'  /  “'+text+'”';

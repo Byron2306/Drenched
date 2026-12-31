@@ -6,7 +6,7 @@ const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 let level=0,map,props,spawns,inventory=1,carry=1,entryGear=1,advance=-1;
 let secrets=[],signs={},mist=0;
 const tile=(x,y)=>map[Math.floor(y)]?.[Math.floor(x)]||'1';
-const levelNames=['THE DIVE','SPIN CYCLE','BACKSTAGE PASS','RETAIL THERAPY','SPLASH DAMAGE','NO REP','THE DAILY GRIND','WEEBCON 2026','UNSUBSCRIBED','CORPORATE CULTURE','WATER WORKS','WET AND WILD','TILL DEATH DO US PART','AIRPORT / FINAL CALL','SHIP HAPPENS','FEEDBACK','OFF THE RAILS','ONE LAST ENCORE','SERVICE CHARGE','SOME ASSEMBLY REQUIRED','TERMS AND CONDITIONS','THE EX FACTOR','INFLUENCER ISLAND','THE MANOSPHERE'];
+const levelNames=['THE DIVE','SPIN CYCLE','BACKSTAGE PASS','RETAIL THERAPY','SPLASH DAMAGE','NO REP','THE DAILY GRIND','WEEBCON 2026','UNSUBSCRIBED','CORPORATE CULTURE','WATER WORKS','WET AND WILD','TILL DEATH DO US PART','AIRPORT / FINAL CALL','SHIP HAPPENS','FEEDBACK','OFF THE RAILS','ONE LAST ENCORE','HELL HATH NO FURY','SOME ASSEMBLY REQUIRED','TERMS AND CONDITIONS','THE EX FACTOR','INFLUENCER ISLAND','THE MANOSPHERE'];
 const objectives=[
  ['POOL / BLUE','ARCADE / RED','LIVE / GOLD','NORTH EXIT'],
  ['SOAP / BLUE','DRYERS / RED','RINSE / GOLD','EAST EXIT'],
@@ -1574,7 +1574,7 @@ function graveyard(){
  prop(307,23,5,2.8,.4).portal=true;
  for(const x of [6,40]){
   room(x-2,5,x+2,11);room(x-1,11,x+1,13);
-  prop(309,x,6,1.35,.28);prop(308,x+1,7,1,.31);
+  landmark(309,x,6,x===6?'BASS':'DRUMS',1.35);prop(308,x+1,7,1,.31);
   prop(17,x-1,7,.55,.05);
  }
  for(const x of [18,28])for(const y of [27,32,41])prop(310,x,y,1.72,.28);
@@ -1601,9 +1601,10 @@ function graveyard(){
  room(18,7,20,8,'3');room(26,7,28,8,'3');
  furnish(255,.91,[[4,38],[7,40],[11,38],[3,16],[2,13],[36,40],[41,40],[44,37],[17,19],[29,18]]);
  furnish(257,2.45,[[3,37],[10,40],[2,17],[34,39],[43,34],[15,20],[32,16]]);
- furnish(310,1.6,[[6,39],[12,40],[38,41],[43,38],[24,16]]);
+ furnish(310,1.6,[[12,40],[38,41],[43,38],[24,16]]);
  furnish(17,.5,[[8,39],[34,41],[2,11],[24,14]],.05);
  stash(40,4,0,-1,167);stash(7,42,0,1,185);
+ landmark(310,6,39,'VOCALS',1.6);
  landmark(264,4,20,'VIGIL',1.35);
  guests([[16,34,0],[28,30,1],[11,28,2],[35,28,0],[7,20,1],[36,18,2],[14,12,0],[32,12,1],[22,25,2],[4,18,1],[11,15,0],[7,38,2],[3,32,1],[15,34,2],[20,37,0],
  [26,33,1],[34,37,2],[42,39,0],[39,28,2],[32,23,0],[41,16,1],[29,17,1],
@@ -1697,6 +1698,8 @@ function styxPath(){
  return false;
 }
 function breakSeal(a){
+ if(a?.mark==='FORGE')stats.tempered=true;
+ if(a?.mark==='BLAST')stats.backbeat=true;
  if(a){a.id=287;a.h=.75;a.mark=null}
  stats.notes++;
  if(a)scatter(a.x,a.y,1,32,orange);
@@ -1717,7 +1720,13 @@ function forgeSpray(){
  a.heat=(a.heat??12)-1;scatter(a.x,a.y,1,7,aqua);
  if(a.heat<=0)breakSeal(a);else tell('COOL THE FORGE / '+a.heat);
 }
+// The stage keeps playing after the gate opens. The forge narrows each boil.
 function hellStep(dt){
+ if(!guru.hp)return;
+ if(arena&&stats.backbeat&&clock>=(stats.downbeat||0)){
+  stats.downbeat=clock+6;window.sfx.play('metal');
+  scatter(player.x,player.y,.45,18,aqua);cups.length=0;
+ }
  const a=props.find(p=>p.mark==='BLAST');
  if(a&&stats.solo){
   const d=Math.hypot(a.x-player.x,a.y-player.y);
@@ -1735,7 +1744,7 @@ function hellStep(dt){
  }
  if(arena&&guru.phase===3&&clock>stats.rain){
   stats.rain=clock+3;
-  const angle=Math.atan2(player.y-guru.y,player.x-guru.x);
+  const angle=Math.atan2(player.y-guru.y,player.x-guru.x)+guru.volley*.17;
   for(let i=0;i<16;i++)shootCup(guru,angle+(i+.5)*Math.PI/8,'ember');
   window.sfx.play('burst');
  }
@@ -1810,6 +1819,7 @@ function endHint(){
  if(a?.mark==='FORGE')return 'SPRAY FORGE';
  if(level===18&&stats.notes<2&&!stats.bridge&&player.x>23&&player.x<32&&player.y>28&&player.y<42)return 'COOL STYX N';
  if(stats.solo)return Math.hypot(player.x-44.5,player.y-25.5)<6&&clearLine(player,{x:44.5,y:25.5})?'DEFEND '+Math.ceil(10-stats.solo):'RETURN TO KIT';
+ if(level===17&&a?.lit)return 'LIT / '+stats.choir+' OF 3';
  if(level===17&&a?.mark==='VIGIL'&&stats.vigil)return 'LEAD ROSE HERE';
  if(level===17&&a?.mark==='PORTAL'&&stats.requiem)return 'E / PEACEFUL EXIT';
  if(a)return 'E / '+a.mark;
@@ -1847,8 +1857,16 @@ function endUse(){
   if(n==='HATCH'&&y<28&&!stats.crossed){stats.crossed=true;stats.steam=12;tell('EMERGENCY VENT / WEST')}
   Object.assign(player,{x,y,dir:-Math.PI/2});window.sfx.play('metal');saveRun();return;
  }
- const clue={LILITH:'A ROSE OPENS THE SET',RAVEN:'BATS BEFORE MOONRISE',ASH:'THE BAND IS DEAD / SO WHAT',EDGAR:'THE PIT IS LITERALLY A PIT'};
+ const clue={LILITH:'A ROSE OPENS THE SET',RAVEN:'BATS BEFORE MOONRISE',ASH:'VOCALS SW / BASS NW',EDGAR:'DRUMS NE / LIGHT ALL THREE'};
  if(clue[n])return tell(clue[n]);
+ const tribute={VOCALS:'SHE DIED HOLDING A NOTE',BASS:'HE STILL WANTS A SOLO',DRUMS:'FINALLY ON TIME'};
+ if(tribute[n]){
+  if(a.lit)return tell('REST IN POWER');
+  a.lit=true;stats.choir=(stats.choir||0)+1;
+  window.sfx.bell(stats.choir-1);scatter(a.x,a.y,1,18,aqua);
+  tell(stats.choir===3?'BAND REUNITED / HELL WARD':tribute[n]+' '+stats.choir+'/3');
+  saveRun();return;
+ }
  if(n==='VIGIL'){
   stats.vigil=true;tell('LEAD ROSE GHOST HERE');window.sfx.bell(0);saveRun();return;
  }
@@ -1884,6 +1902,21 @@ function endUse(){
  stop(['LAST STOP','ENCORE FROM HELL','DECAF'][level-16],true);
 }
 function quench(){
+ // Cut a channel through the barrage with any forward spray.
+ for(let i=cups.length-1;i>=0;i--){
+  const b=cups[i],dx=b.x-player.x,dy=b.y-player.y;
+  if(b.kind!=='ember'||dx*cos+dy*sin<0||Math.abs(dx*sin-dy*cos)>.55||
+     dx*dx+dy*dy>(stats.bridge?36:16)||!clearLine(player,b))continue;
+  cups.splice(i,1);scatter(b.x,b.y,b.height,6,aqua);
+ }
+ if(arena&&guru.wind>0&&guru.phase>=2&&!guru.doused){
+  const target={x:guru.tx+.5,y:guru.ty+.5};
+  const dx=target.x-player.x,dy=target.y-player.y;
+  if(dx*dx+dy*dy<16&&dx*cos+dy*sin>-.75&&Math.abs(dx*sin-dy*cos)<.85&&clearLine(player,target)){
+   guru.doused=true;window.sfx.play('shatter');tell('BACKFIRE / SOAK HIM');
+   scatter(target.x,target.y,.3,20,aqua);
+  }
+ }
  let changed=false;
  // A short fan along the shot turns exposed lava to basalt.
  for(let j=0;j<=8;j++)for(let side=-1;side<=1;side++){
@@ -1923,8 +1956,14 @@ function finaleAI(e,dt,dx,dy,d){
     window.sfx.play('metal');e.wait=1.5-e.phase*.28;return;
    }
    if(level===18&&e.phase>=2&&e.tx!==undefined){
+    e.casting=false;
+    if(e.doused){
+     stats.counters=(stats.counters||0)+1;
+     e.wait=2.3;soak(e,8,1);return;
+    }
     // Boil a patch under the last telegraphed position.
     for(let x=e.tx-1;x<=e.tx+1;x++)for(let y=e.ty-1;y<=e.ty+1;y++){
+     if(stats.tempered&&x!==e.tx&&y!==e.ty)continue;
      if(tile(x+.5,y+.5)!=='.'||y>=18||y<5)continue;
      const c=y*64+x;
      stats.hot[c]=true;delete stats.cold[c];floors[c]=art.abyss[6];
@@ -1934,8 +1973,8 @@ function finaleAI(e,dt,dx,dy,d){
   }
   for(let i=-spread;i<=spread;i++)shootCup(e,e.aim+i*.225,level===20?(e.type===1?'letter':'heart'):level===19?(e.type===1?'meatball':'tape'):level===17?'bat':level===16&&e.type===1?'ticket':'ember');
   if(e===guru&&level===17&&e.volley%2===0){
-   const x=e.x>23?20.5:26.5;
-   if(Math.hypot(x-player.x,7.5-player.y)>1){
+   const x=e.blink;
+   if(x&&tile(x,7.5)==='.'&&Math.hypot(x-player.x,7.5-player.y)>1&&!enemies.some(b=>b!==e&&b.hp>0&&Math.hypot(b.x-x,b.y-7.5)<.7)){
     scatter(e.x,e.y,.9,24,aqua);e.x=x;e.y=7.5;scatter(x,7.5,.9,24,aqua);
    }
   }
@@ -1943,8 +1982,12 @@ function finaleAI(e,dt,dx,dy,d){
  }
  if(e.wait<=0){
   e.wind=.66;e.aim=Math.atan2(-dy,-dx);
+  if(e===guru&&level===17){
+   e.blink=e.volley%2?(e.x>23?21.5:25.5):0;
+   if(e.blink){e.wind=1.1;window.sfx.bell(2)}
+  }
   if(e===guru&&level===18&&e.phase>=2){
-   e.tx=player.x|0;e.ty=player.y|0;tell('BOILING / MOVE');e.wind=1.15;
+   e.doused=false;e.tx=player.x|0;e.ty=player.y|0;tell('SPRAY THE RUNE OR MOVE');e.wind=1.15;
   }
   return;
  }
@@ -1954,14 +1997,40 @@ function finaleAI(e,dt,dx,dy,d){
 function finalBoss(dt){
  const e=guru,dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy)||.01;
  arena=e.hp>0&&d<13&&clearLine(player,e);
- if(level===17&&stats.requiem)arena=false;
+ if(level===17&&(stats.requiem||stats.notes<3))arena=false;
  if(!arena)return;
  e.wait-=dt;
  if(level===18&&e.hp<=40&&e.phase===2){
-  e.phase=3;stats.rain=clock+.7;wake(2,21.5,8.5);wake(2,32.5,8.5);tell('HELLFIRE / FIND THE GAPS');
+  e.phase=3;e.casting=true;e.wind=e.wait=0;stats.rain=clock+.7;wake(2,21.5,8.5);wake(2,32.5,8.5);tell('HELLFIRE / FIND THE GAPS');
  }
- if(e.hp<=(level===18?80:35)&&e.phase===1){e.phase=2;e.side*=-1;tell('DOUBLE SHOT / DODGE')}
+ if(e.hp<=(level===18?80:35)&&e.phase===1){e.phase=2;e.side*=-1;
+  if(level===18){e.casting=true;e.wind=e.wait=0}
+  else tell('DOUBLE SHOT / DODGE')}
  finaleAI(e,dt,dx,dy,d);
+}
+// Project small rings against the sector depth buffer, including ramp height.
+function halo(x,y,radius,color,rise){
+ const z=zAt(x,y);
+ for(let i=0;i<24;i++){
+  const angle=clock*2+i*Math.PI/12;
+  const dx=x+radius*Math.cos(angle)-player.x,dy=y+radius*Math.sin(angle)-player.y;
+  const d=dx*cos+dy*sin;if(d<.25||d>17)continue;
+  const u=Math.floor(w*.5+focal*(dy*cos-dx*sin)/d);
+  const v=Math.floor(horizon+(eye-z-.06-rise*((i*.29+clock*.56)%1))*focal/d);
+  if(u>=0&&u<w&&v>=0&&v<h&&screenZ[v*w+u]>=d-.04){
+   ctx.fillStyle=color;ctx.fillRect(u,v,1,2);
+  }
+ }
+}
+function ritualLights(){
+ if(level===17){
+  for(const p of props)if(!p.used&&(p.lit||p.spirit||p.portal&&stats.notes===3||stats.read&&stats.notes<3&&p.mark===tolls[stats.notes]))
+   halo(p.x,p.y,p.portal ? .85 : .48,p.lit||p.id===311?aqua:'#f191ff',p.portal?2.5:1.35);
+  if(arena&&guru.wind>0&&guru.blink)halo(guru.blink,7.5,.46,'#ff80db',1.8);
+ }else if(arena&&guru.wind>0&&guru.phase>=2){
+  const x=guru.tx+.5,y=guru.ty+.5,color=guru.doused?aqua:'#ffad31';
+  halo(x,y,.48,color,1.1);halo(x,y,1.42,color,.1);
+ }
 }
 function finalHUD(){
  const roof=level===16&&player.x>=22;
@@ -1971,6 +2040,7 @@ function finalHUD(){
   if(roof)title=tunnel()?'DUCK NOW':'DUCK IN '+Math.ceil(9-clock%12);
   else if(player.x>=14&&!stats.transfer)title=tunnel()?'ALIGN NOW':'ALIGN '+Math.ceil(9-clock%12)+'S';
  }
+ if(level===18&&stats.ward&&!stats.spent)title+=' / WARD';
  type(title,14,13,roof&&clock%12>=6?orange:aqua);
 }
 // Feedback. The two raised wings have separate ramps and face the same pit.
@@ -4384,7 +4454,7 @@ function bossStep(dt){
 }
 function bossMeter(){
  const left=Math.round(w/2)-85,top=h-33;
- const title=level>=16?['THE CONDUCTOR','COUNT ENCORE','THE DARK ROAST','STORE MANAGER','CEO / CUPID','JULIAN','MAX HYPE','APEX'][level-16]+' / '+guru.phase:level===15?(guru.slam&&guru.wind?'BASS DROP / MOVE':'DJ CATFISH / '+guru.phase):level===14?(guru.wind>0?(guru.volley%2?'LOBSTER / DODGE':'SURGE / BRACE'):'ADMIRAL / SHELLFISH'):level===13?(guru.wind>0?'BELT FLIP / DODGE':'CAPTAIN / EXCESS BAGGAGE'):level===12?(guru.phase===1?'CHADWICK / THE SPEECH':guru.phase===2?'SMASH BOTH SPEAKERS':guru.wind>0?'INDICATING / DODGE':'CHADWICK / GOLF CART'):level===11?(guru.phase===3&&clock>=guru.open?'SHIELD / RIDE SLIDE':guru.wind>0?'DODGE / SURF':'THE MOIST FATHER / '+guru.phase):level===10?(clock<guru.vent?'VENTING / SHIELDED':guru.wind>0?(guru.pulse?'RING / FIND COVER':'DODGE / HIGH PRESSURE'):'PRESSURE KING / '+guru.phase):level===9?(guru.mark&&Math.hypot(guru.mark.x-player.x,guru.mark.y-player.y)<1.6?'MOVE / STAMP '+guru.mark.time.toFixed(1):guru.locked?'SOAK THE TEAM':guru.wind>0?'DODGE / RED TAPE':'KAREN / HR '+guru.phase):level===7?(guru.locked?'FIREWALL / RED NODES':guru.wind>0?'DODGE / BAN WAVE':'SUPREME MOD / '+guru.phase):guru.locked?(guru.phase===3?'SIDESTEP / SPIN':'ON AIR / DODGE WAVES'):activeTower?'SHIELD / '+(guru.phase===2?'WEST':'EAST')+' SPEAKER':guru.wind>0?'DODGE / '+guru.attack:(level===6?'PODCAST KING / ':'THE ALPHA / PHASE ')+guru.phase;
+ const title=level===18&&guru.wind>0&&guru.phase>=2?(guru.doused?'BACKFIRE': 'SPRAY RUNE / MOVE'):level>=16?['THE CONDUCTOR','COUNT ENCORE','THE DARK ROAST','STORE MANAGER','CEO / CUPID','JULIAN','MAX HYPE','APEX'][level-16]+' / '+guru.phase:level===15?(guru.slam&&guru.wind?'BASS DROP / MOVE':'DJ CATFISH / '+guru.phase):level===14?(guru.wind>0?(guru.volley%2?'LOBSTER / DODGE':'SURGE / BRACE'):'ADMIRAL / SHELLFISH'):level===13?(guru.wind>0?'BELT FLIP / DODGE':'CAPTAIN / EXCESS BAGGAGE'):level===12?(guru.phase===1?'CHADWICK / THE SPEECH':guru.phase===2?'SMASH BOTH SPEAKERS':guru.wind>0?'INDICATING / DODGE':'CHADWICK / GOLF CART'):level===11?(guru.phase===3&&clock>=guru.open?'SHIELD / RIDE SLIDE':guru.wind>0?'DODGE / SURF':'THE MOIST FATHER / '+guru.phase):level===10?(clock<guru.vent?'VENTING / SHIELDED':guru.wind>0?(guru.pulse?'RING / FIND COVER':'DODGE / HIGH PRESSURE'):'PRESSURE KING / '+guru.phase):level===9?(guru.mark&&Math.hypot(guru.mark.x-player.x,guru.mark.y-player.y)<1.6?'MOVE / STAMP '+guru.mark.time.toFixed(1):guru.locked?'SOAK THE TEAM':guru.wind>0?'DODGE / RED TAPE':'KAREN / HR '+guru.phase):level===7?(guru.locked?'FIREWALL / RED NODES':guru.wind>0?'DODGE / BAN WAVE':'SUPREME MOD / '+guru.phase):guru.locked?(guru.phase===3?'SIDESTEP / SPIN':'ON AIR / DODGE WAVES'):activeTower?'SHIELD / '+(guru.phase===2?'WEST':'EAST')+' SPEAKER':guru.wind>0?'DODGE / '+guru.attack:(level===6?'PODCAST KING / ':'THE ALPHA / PHASE ')+guru.phase;
  panel(left,top,170,25,activeTower?aqua:orange);
  type(title,left+7,top+5,paper);
  box(left+6,top+16,158,4,'#503344');
@@ -5195,7 +5265,7 @@ window.addEventListener('resize',resize);
 // Story panels are CSS backgrounds. Decode only when their scene is shown.
 // Panorama sheets and summer17 (the slide) are canvas sources.
 const storyPanels=new Set(['chapters','coffee','episode','mia','karen','works','wedding18',
- 'terminal21','liner22','gig23','gig24','gig25','hell24','comic26','love','ex','tv','con'].map(id=>id+'.jpg'));
+ 'terminal21','liner22','gig23','gig24','gig25','encore31','hell24','comic26','love','ex','tv','con'].map(id=>id+'.jpg'));
 async function load(src){
   const panel=storyPanels.has(src);
   const im=panel?{}:new Image();
@@ -5487,6 +5557,7 @@ async function prepare(){
     }
     art[key]=tileAtlas(tiles,4);
   }
+  art.encore=(await load('encore31.jpg')).src;
   art.hellComic=(await load('hell24.jpg')).src;
   const [fiends,relics,night,abyss,skies]=await Promise.all(['demons.png','relics.png','night.png','abyss.png','pit.jpg'].map(load));
   seaCtx.drawImage(skies,0,0,1536,384);art.pitSky=wrapSky(seaCtx);
@@ -5888,8 +5959,14 @@ function soak(e,amount,weapon){
   if(level===21&&!e.extra)return exHit(e,amount);
   if(level>=16&&e===guru){
    if(!arena||e.hp<=0)return;
+   if(level===18&&e.casting)return;
    const minHP=level===20&&e.phase===1?60:level===19&&e.phase===1?65:level===18?[0,80,40,0][e.phase]:0;
    e.hp=Math.max(minHP,e.hp-amount*(rage?2:1));scatter(e.x,e.y,.8,9,aqua);
+   if(!e.hp&&level===18){
+    for(const c of Object.keys(stats.hot)){stats.cold[c]=true;floors[c]=art.abyss[7]}
+    for(const b of enemies)if(b.hp>0&&b.y<18){b.hp=0;stats.kos++;scatter(b.x,b.y,.75,12,aqua)}
+    window.sfx.play('burst');scatter(e.x,e.y,1.3,40,orange);
+   }
    if(!e.hp){stats.kos++;arena=false;cups.length=0;finisher(e);tell(level===20?'DELETE NORTH':level===19?'EXIT NORTH':endHint());saveRun()}
    return;
   }
@@ -6375,6 +6452,11 @@ function damage(amount){
   annoy(amount*1.4);if(level===12)miaRage(amount*1.7);
   stats.damage+=Math.min(player.hp,amount);
   player.hp=Math.max(0,player.hp-amount);
+  if(!player.hp&&level===18&&stats.ward&&!stats.spent){
+   stats.spent=true;player.hp=35;guardUntil=clock+3;
+   tell('ONE LAST ENCORE / +35 HP');window.sfx.bell(2);
+   scatter(player.x,player.y,.6,22,aqua);
+  }
   if(player.hp>0&&player.hp<35&&!arena){
     if(level<10)remark(4);else window.sfx.reaction(279,75);
   }
@@ -8368,6 +8450,7 @@ function render(){
     if(stats.round===2&&stats.live==='trial')floorPatch({x:trophySpot()[0]+.5,y:trophySpot()[1]+.5},'#33ffd4aa');
   }
   objects.length=0;
+  if(level===17||level===18)ritualLights();
   if(level===18){
     // Wind-blown sparks over the open caldera. Fixed budget, no particle allocations.
     for(let j=0;j<54;j++){
@@ -8391,7 +8474,7 @@ function render(){
       }
     }
   }
-  if(level===18&&arena&&guru.wind>0&&guru.tx!==undefined)floorPatch({x:guru.tx+.5,y:guru.ty+.5},'#ff330099');
+  if(level===18&&arena&&guru.wind>0&&guru.tx!==undefined)floorPatch({x:guru.tx+.5,y:guru.ty+.5},guru.doused?'#44ffff99':'#ff330099');
   if(stats.ice)for(const p of stats.ice)floorPatch(p,'#85efffb0');
   if(stats.slicks)for(const p of stats.slicks)if(clock<=p.until)floorPatch(p,'#ffbd47aa');
   if(stats.turret)objects.push(stats.turret);
@@ -8504,7 +8587,43 @@ function credits(){
    if(time===16500){$('ending').classList.add('last');window.sfx.play('pump')}
  },time));
 }
+function curtainCall(){
+ const hell=level===18;
+ const ending=$('ending'),frame=$('sip'),caption=$('lastLine'),title=$('credits');
+ ending.classList.add('encore');
+ frame.style.backgroundImage='url('+art.encore+')';
+ frame.style.backgroundSize='200% 200%';
+ const show=n=>frame.style.backgroundPosition=(n%2*100)+'% '+(n>1?100:0)+'%';
+ show(hell?1:0);
+ title.textContent=hell?'HELL HATH NO FURY':stats.requiem?'REQUIEM / THE LAST NOTE':'ONE LAST ENCORE';
+ caption.textContent='';
+ const pages=[
+  [1,'DRENCHED  /  ONE LAST ENCORE','Game concept and direction  /  Byron'],
+  [0,'THE BAND WOULD LIKE TO THANK YOU','Development  /  OpenAI Codex     •     Illustrations  /  OpenAI'],
+  [1,'THE DARK ROAST','Hell management regrets the delay. Your order was filed under “when Hell freezes over.”'],
+  [2,'THE MORNING AFTER','Roxy and Mia  /  '+stats.kos+' soaked in Hell  •  '+Math.floor(stats.elapsed)+'s  •  '+secrets.filter(s=>s.open).length+' of '+secrets.length+' secrets'],
+  [3,'NO REFUNDS','Mia  /  “You kept the receipt, right?”'],
+  [2,'ONE LAST SHOT','Roxy  /  “Double espresso. And I’m watching you make it.”']
+ ];
+ let rolling=false;
+ function roll(){
+  if(rolling||ending.hidden)return;
+  rolling=true;$('roll').hidden=true;
+  pages.forEach(([n,name,line],i)=>endingTimers.push(setTimeout(()=>{
+   show(n);title.textContent=name;caption.textContent=line;
+  },i*3900)));
+ }
+ $('roll').hidden=!hell;
+ $('roll').onclick=()=>{window.sfx.skipDialogue();roll()};
+ window.sfx.ending(hell?401:393,j=>{
+  if(!hell||rolling)return;
+  if(j===4)endingTimers.push(setTimeout(roll,1700));
+  else show([1,2,2,3][j]);
+ });
+}
 $('closeEnd').onclick=()=>{
+ $('roll').hidden=true;$('roll').onclick=null;
+ $('ending').classList.remove('encore');$('sip').style.backgroundPosition='';
  endingTimers.forEach(clearTimeout);endingTimers=[];
  window.sfx.stopMusic(true);$('ending').hidden=true;$('ending').classList.remove('last');$('menu').hidden=false;
 };
@@ -8520,12 +8639,15 @@ function scorecard(end,won){
     localStorage.setItem(key,Math.min(total,Number(localStorage.getItem(key)??Infinity)));
     if(secretsFound===totalSecrets)award('ALL SECRETS');
     if(stats.damage===0)award('BONE DRY');
+    if(level===17&&stats.choir===3)award('REUNION TOUR');
+    if(level===17&&stats.requiem)award('REQUIEM');
+    if(level===18)award('HELL HATH NO FURY');
   }catch{}
   const escape=won&&guru?.hp>0&&[4,6,11,12,13,14,15,16,17,19,20,21,23].includes(level);
   const rank=won?((pace===1||escape)&&secretsFound===totalSecrets?'S':escape||pace>=.85?'A':pace>=.6?'B':'C'):end?'OUT':'LIVE';
   const entries=[['Soaked',stats.kos+' / '+count],['Secrets',secretsFound+' / '+totalSecrets],
     ['Accuracy',accuracy],escape?['Escape','Boss alive']:['Best chain',stats.best+'×'],['Finishers',stats.finishes||0],['Water earned',stats.reclaimed||0],
-    level===23?['Rig hits / jams',stats.rams+' / '+stats.jams]:level===22?['Retakes',stats.retakes]:level===21?['Amps',stats.broken+' / 2']:level===20?['Lines off',stats.broken+' / 3']:['Smashed',stats.broken+' / '+cover.length],['Damage taken',stats.damage]];
+    level===18?['Backfires',stats.counters||0]:level===17?['Memorials',(stats.choir||0)+' / 3']:level===23?['Rig hits / jams',stats.rams+' / '+stats.jams]:level===22?['Retakes',stats.retakes]:level===21?['Amps',stats.broken+' / 2']:level===20?['Lines off',stats.broken+' / 3']:['Smashed',stats.broken+' / '+cover.length],['Damage taken',stats.damage]];
   $('report').innerHTML='<header><strong>'+levelNames[level]+'</strong><time>'+time+'</time><em>'+rank+'</em></header>'+
     '<dl>'+entries.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
   $('report').hidden=false;
@@ -8551,8 +8673,8 @@ const chapterText=[
  ['EPISODE THREE / DAY TWO','Seal both flooded holds with E. Start the pump north of the piano bar. Hold Z or aim to brace. Launch the west crew boat in the green, then launch east dead centre or soak the Admiral for a wider window. Rescue the laundry duck aft west for a wider escape window. Shoot a bar cart to send it rolling with the deck.'],
  ['EPISODE THREE / DAY THREE','Use the outer ramps west and east. E dives at pink arrows. Or replace Rave with four E taps on green at the drum kit above Thrash. Blast speakers on beat. Hold Z to ride the crowd north. Fire when the ticks turn green for double damage. Four consecutive beats clear projectiles. Earn four consecutive beats or two perfect dives to MUTE without fighting Catfish.'],
  ['MIDNIGHT / OFF THE RAILS','Climb the baggage ladder, pick a safe lane and hold Z through tunnels. Or take the east mail train and press E at TRANSFER during a tunnel. Vent the dining car before pressure bursts to bypass the conductor. Pull the brake.'],
- ['THE CEMETERY / ONE LAST ENCORE','Read the coffin. Ring Rose, Bat, Moon. Looking at a ghost freezes it. For a peaceful crossing, light VIGIL west of Rose with E and lead the first ghost there instead of ringing Bat. Finish at Moon and enter the crypt.'],
- ['HELL / SERVICE CHARGE','Break ANY TWO seals. Spray a connected path up the middle of the Styx from bank to bank. Cool the forge on the west heights. Or start the east drums with E and defend for ten seconds. Climb through the skull gate. Get the damn coffee.'],
+ ['THE CEMETERY / ONE LAST ENCORE','Read the coffin. Ring Rose, Bat, Moon. Looking at a ghost freezes it. For a peaceful crossing, light VIGIL west of Rose with E and lead the first ghost there instead of ringing Bat. Finish at Moon. A peaceful crossing OR lighting three band memorials wins one revival in Hell. Ask Ash and Edgar.'],
+ ['HELL HATH NO FURY','Break ANY TWO seals. Spray a connected path up the middle of the Styx from bank to bank. Cool the forge on the west heights. Or start the east drums with E and defend for ten seconds. Styx extends spray defence, forge shrinks lava, drums clear shots. Spray incoming fire and the glowing rune to backfire his spell.'],
  ['FÜKKEA / SOME ASSEMBLY REQUIRED','Take the hose at the entrance. Pick ONE bay with E. West opens the kitchen, east opens lighting. Deliver to the opposite dock. E boards a forklift. Drive with W/S, steer with the mouse or A/D. Ram racks or drive the bypasses. Space lifts and delivers LOAD. Find the meatballs for a lunch break exit past management.'],
  ['MATCH HQ / 99+ UNREAD',"Someone put Roxy back on the market. E pairs one identical profile across banks and starts the factory. Stop the other lines by matching, shooting vats or recalling live clones with E at the northeast MIRROR. Beat Cupid or make three flawless pairs and find BLOCK for a quiet DELETE."],
  ['FOUR MISSED CALLS / ONE GOOD BOY',"Julian kept Biscuit. Take either stair round the courtyard. Settle three arguments to open the penthouse. Spray Ash’s amps, put Dean on spin with E and use the cameras to expose Marcus. A receipt up the west stairs exposes Marcus instantly. Soak Julian or mute both phones, take Biscuit with E and escape through the flat’s fire stairs to the south entrance."],
@@ -8629,6 +8751,14 @@ function restoreRun(r){
  cover.splice(0,cover.length,...props.filter(p=>p.durability!==undefined));
  guru=level===8?null:enemies.find(e=>e.type===(level>=13?3:level>=11?5:level>=9?3:level===7?6:4));activeTower=props.find(p=>p.tower&&p.x===r.phase);
  if(level===16)railFloor();
+ if(level===17){
+  // Old preview saves already have the same books and angel, without prompts.
+  for(const a of props){
+   if(a.id===309&&a.y===6.5)a.mark=a.x<23?'BASS':'DRUMS';
+   if(a.id===310&&a.x===6.5&&a.y===39.5)a.mark='VOCALS';
+  }
+  if(guru.hp&&tile(guru.x,guru.y)!=='.')Object.assign(guru,{x:23.5,y:8.5});
+ }
  if(level===18){
   for(const c of Object.keys(stats.hot))floors[c]=art.abyss[6];
   for(const c of Object.keys(stats.cold))floors[c]=art.abyss[7];
@@ -8647,7 +8777,7 @@ function restoreRun(r){
 function records(){
  try{
   const best=localStorage.getItem('drenched.best.'+$('venue').value+'.'+$('difficulty').value);
-  const badges=['CITY WATER','SPIN DRY','OFF AIR','ALL SECRETS','BONE DRY','HIGH SCORE','UNBANNED','ICE QUEEN','EXIT INTERVIEW'].filter(k=>localStorage.getItem('drenched.badge.'+k));
+  const badges=['CITY WATER','SPIN DRY','OFF AIR','ALL SECRETS','BONE DRY','HIGH SCORE','UNBANNED','ICE QUEEN','EXIT INTERVIEW','REUNION TOUR','REQUIEM','HELL HATH NO FURY'].filter(k=>localStorage.getItem('drenched.badge.'+k));
   $('records').textContent=(best?'BEST '+best+'s   •   ':'')+badges.join('  /  ');
  }catch{}
 }
@@ -8747,7 +8877,8 @@ function stop(title='PAUSED',end=false){
     $('menu').hidden=true;$('ending').hidden=false;
     $('sip').style.backgroundImage='url('+[art.railComic,art.graveComic,art.hellComic][level-16]+')';
     $('credits').textContent=['REQUEST STOP / MIDNIGHT','ENCORE / HELL ANSWERED','DRENCHED / END OF THE LINE'][level-16];
-    window.sfx.ending([383,393,401][level-16]);
+    if(level===16)window.sfx.ending(383);
+    else curtainCall();
   }
   if(title==='SOUND OFF'){
     $('venue').value='16';
@@ -8843,9 +8974,9 @@ function stop(title='PAUSED',end=false){
       if(title==='GOOD BOY')localStorage.setItem(saveKey+'island',JSON.stringify({inventory,difficulty}));
       if(title==='UNMATCHED')localStorage.setItem(saveKey+'ex',JSON.stringify({inventory,difficulty}));
       if(title==='FULLY ASSEMBLED')localStorage.setItem(saveKey+'dating',JSON.stringify({inventory,difficulty}));
-      if(advance>=0&&!readSlot(advance)?.player)localStorage.setItem(saveKey+advance,JSON.stringify({version:12,level:advance,inventory,difficulty}));
+      if(advance>=0&&!readSlot(advance)?.player)localStorage.setItem(saveKey+advance,JSON.stringify({version:12,level:advance,inventory,difficulty,ward:level===17&&!!(stats.requiem||stats.choir===3)}));
       if(advance>=0)localStorage.setItem(saveKey+'last',advance);
-      localStorage.removeItem(saveKey+level);$('saveNote').textContent=advance>=0?'Next venue unlocked':level===23?'Convention closed':level===22?'Show cancelled':level===21?'Biscuit rescued':level===20?'Account deleted':level===19?'Warehouse complete':'Finale preview complete';
+      localStorage.removeItem(saveKey+level);$('saveNote').textContent=advance>=0?'Next venue unlocked':level===23?'Convention closed':level===22?'Show cancelled':level===21?'Biscuit rescued':level===20?'Account deleted':level===19?'Warehouse complete':'Campaign complete';
     }catch{$('saveNote').textContent='Saving unavailable'}
     slotMenu();
   }
@@ -8867,7 +8998,9 @@ function begin(event){
   if(restart){
     if(restoring&&saved.difficulty!==undefined)$('difficulty').value=saved.difficulty;
     carry=restoring?saved.inventory:advance===Number($('venue').value)?(advance===level?entryGear:inventory):1;
+    const ward=restoring?saved.ward:advance===18&&(level===17?(stats.requiem||stats.choir===3):stats.ward);
     reset();
+    if(level===18)stats.ward=!!ward;
     if(restoring)restoreRun(saved);
     updateRules();
     restoring=false;
@@ -9000,7 +9133,7 @@ function browse(page){
   const label=document.createElement('small'),name=document.createElement('strong');
   const state=readSlot(n);
   label.textContent=String(campaign.indexOf(n)+1).padStart(2,'0')+' / '+
-    (state?.player?'SAVE '+Math.ceil(state.player.hp)+' HP':best?'BEST '+best+'s':state?'CARRY GEAR':page===4?'PREVIEW':'NEW RUN');
+    (state?.player?'SAVE '+Math.ceil(state.player.hp)+' HP':best?'BEST '+best+'s':state?'CARRY GEAR':page===4?'FINALE':'NEW RUN');
   name.textContent=levelNames[n];
   button.append(image,label,name);button.setAttribute('aria-current',n===+$('venue').value);
   button.onclick=()=>{
