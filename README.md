@@ -1,6 +1,10 @@
-# Drenched · R29.5 Hostile Takeover
+# Drenched · R29.6 Hellbound
 
-R29.5 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.6 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.6 · Hellbound
+
+Off the Rails, One Last Encore and Service Charge start with 25, 29 and 37 enemies respectively. Each has six secrets. Old mid-level saves for these three maps restart at the entrance with your arsenal and difficulty. The graveyard and Hell remain separately selectable finale previews.
 
 ## R29.5 · Hostile Takeover
 
@@ -14,7 +18,7 @@ Choose Unsubscribed for a moving target and 38 enemies, The Ex Factor for a resc
 
 [Campaign design audit and spoilers](Drenched-Level-Audit.md) covers all 22 campaign venues and both previews. Shoot a green SPRAY panel from either side to find a new shortcut in every map. Both ends count as one secret. Start Level gives the current layout. Continue preserves your saved map and adds the new passage only where the wall is intact.
 
-Eleven venues now offer an alternative to the boss kill. Read the chapter briefing for the skill or exploration route. A successful boss escape earns at least A, and finding every secret on that escape earns S. On Influencer Island, the first vote sets the order of the next two trials. Skip the bot vote and clear a trial without a retake to let the audience eliminate its contestant.
+Twelve venues now offer an alternative to the boss kill. Read the chapter briefing for the skill or exploration route. A successful boss escape earns at least A, and finding every secret on that escape earns S. On Influencer Island, the first vote sets the order of the next two trials. Skip the bot vote and clear a trial without a retake to let the audience eliminate its contestant.
 
 Run `python tools/test_exploration.py` with Playwright Chromium installed to check the passages, alternative victories, fire stairs and vote branches.
 
@@ -82,9 +86,9 @@ The level adds 20 voiced lines and a 48-second instrumental metal loop. The game
 
 Influencer Island leads into The Manosphere, the current campaign endpoint. The two finale previews have separate checkpoints.
 
-- **17 · Off the Rails** — Take the baggage ladder. Use E at a switch to cut power to one roof lane. The striped floor is live. Hold Z through tunnels and take the north hatch. Vent the boiler on the west side within 12 seconds to avoid a burst and an ambush. Dodge tickets and pull the brake.
-- **R30 preview · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal.
-- **R31 preview · Service Charge** — Spray the lava to cool it. Soak the western forge and press E at the eastern kit. Stay within six tiles for ten seconds of drum blasts. Leaving pauses the timer. Ascend the central steps and defeat the Dark Roast through three phases. Watch for boiling ground, then weave between the radial blasts. Claim the coffee with E.
+- **17 · Off the Rails** — Take the baggage ladder. Use E at a switch to cut power to one roof lane. The striped floor is live. Hold Z through tunnels and take the north hatch. Vent the boiler on the west side within 12 seconds to avoid a burst and an ambush. Alternatively, take the east mail train. Use E at TRANSFER during the three-second tunnel window, then cross north. That route allows 18 seconds to vent. Dodge tickets and pull the brake.
+- **R30 preview · One Last Encore** — Ask the goths about the ritual and read the open coffin with E. Look at the spirits to freeze them. The bells open the crypt. Wrong notes reset the ritual. Soak Count Encore before crossing the portal. For a peaceful ending, activate VIGIL west of Rose and lead the first spirit to it while looking away. She sings Bat. Ring Moon and enter the portal.
+- **R31 preview · Service Charge** — Two of three seals open the skull gate. Spray a continuous strip across the middle of the Styx, cool the high western forge, or press E at the eastern kit and defend it for ten seconds. Stay in sight and within six tiles of the kit. Leaving pauses the timer. Ascend the central steps and defeat the Dark Roast through three phases. Watch for boiling ground, then weave between the radial blasts. Claim the coffee with E.
 
 The three venues include original music, illustrated introductions and 28 new lines from Mia and Roxy. Checkpoints keep the bell sequence, open gates and cooled tiles.
 
@@ -150,7 +154,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.5.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.6.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

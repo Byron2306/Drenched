@@ -1411,7 +1411,7 @@ function express(){
  for(const x of [4,12]){prop(304,x,6,1.96,.4);prop(303,x,3,2.12,.42)}
  landmark(301,6,19,'VENT');
  prop(306,11,24,1.1,.33);
- stash(13,35,1,0,185);
+ stash(3,36,-1,0,185);
  // Open coupler between the sleeper and baggage cars.
  room(4,42,12,45);
  for(const x of [4,12])prop(305,x,43,.9,.23);
@@ -1421,8 +1421,25 @@ function express(){
  landmark(244,8,4,'BRAKE');prop(245,6,3);prop(245,10,3);
  prop(17,7,19,.55,.05);prop(17,25,32,.55,.05);pickup(9,38,3);
  stash(3,49,-1,0,166);
- guests([[8,47,0],[6,38,1],[10,34,0],[25,35,2],[28,29,1],[26,22,2],[10,21,1],[7,12,2],[8,8,3]]);
- arrive(8,55);
+ // Parallel mail train. A timed transfer is possible when the cars align.
+ room(13,48,18,51);room(15,44,19,54);room(16,39,18,45);
+ room(14,30,19,39);room(16,26,18,30,'X');room(14,16,19,25);
+ room(11,22,15,24);room(14,12,17,18);
+ room(16,34,17,35,'3');room(15,47,16,48,'3');
+ room(7,49,8,50,'3');room(8,36,9,37,'3');room(6,9,7,10,'3');
+ room(22,28,23,31);room(29,31,32,35);room(30,20,32,28);
+ room(31,29,32,30);room(30,22,32,23,'3');
+ furnish(241,1.12,[[15,31],[17,33],[18,38],[16,45],[18,49],[15,53],[18,21],[15,18]]);
+ furnish(242,1.05,[[19,37],[15,36],[14,22],[18,16],[17,51]]);
+ furnish(246,.58,[[23,41],[29,38],[31,32],[30,26],[24,18]]);
+ furnish(17,.52,[[18,32],[16,13],[31,28],[6,36]],.05);
+ landmark(299,17,31,'TRANSFER');
+ stash(20,52,1,0,167);stash(16,11,0,-1,185);stash(30,37,1,0,166);
+ guests([[8,47,0],[6,38,1],[10,34,0],[25,35,2],[28,29,1],[26,22,2],[10,21,1],[7,12,2],[9,50,1],[4,47,2],[7,44,0],[18,52,1],[17,46,0],[16,38,2],
+ [19,32,1],[15,24,0],[17,17,2],[5,16,1],[9,24,0],[24,32,2],[29,31,1],
+ [31,27,2],[23,20,1],[11,7,0],[8,8,3]]);
+ Object.assign(player,{x:8.5,y:55.5,dir:-Math.PI/2});
+ pickup(6,48,1);if(!(inventory&16))prop(84,18,47,.8,.06);
 }
 const tolls=['ROSE','BAT','MOON'];
 function graveyard(){
@@ -1461,8 +1478,27 @@ function graveyard(){
  for(const x of [8,37])prop(17,x,32,.52,.05);
  pickup(22,34,3);if(!(inventory&64))prop(109,24,34,.85,.06);
  stash(3,28,-1,0,166);stash(43,29,1,0,185);
- guests([[16,34,0],[28,30,1],[9,28,2],[35,28,0],[7,20,1],[36,18,2],[14,12,0],[32,12,1],[22,25,2],[23,8,3]]);
- arrive(23,43);
+ // The memorial walk folds around two mausoleums and a raised bell court.
+ room(2,15,5,24);room(1,10,4,18);room(2,31,4,39);room(3,37,12,41);
+ room(11,35,13,38);room(32,37,39,42);room(37,35,39,38);
+ room(39,39,44,41);room(43,31,44,39);room(39,32,44,34);
+ room(23,26,25,32,'3');room(19,29,20,34,'3');room(27,26,27,30,'3');
+ room(9,19,10,23,'3');room(7,27,10,28,'3');room(4,33,5,35,'3');
+ room(34,19,36,21,'3');room(38,23,39,24,'3');room(35,31,36,33,'3');
+ room(14,19,20,21);room(26,16,33,18);
+ room(16,12,18,14,'3');room(28,12,30,14,'3');
+ room(18,7,20,8,'3');room(26,7,28,8,'3');
+ furnish(255,.91,[[4,38],[7,40],[11,38],[3,16],[2,13],[36,40],[41,40],[44,37],[17,19],[29,18]]);
+ furnish(257,2.45,[[3,37],[10,40],[2,17],[34,39],[43,34],[15,20],[32,16]]);
+ furnish(310,1.6,[[6,39],[12,40],[38,41],[43,38],[24,16]]);
+ furnish(17,.5,[[8,39],[34,41],[2,11],[24,14]],.05);
+ stash(40,4,0,-1,167);stash(7,42,0,1,185);
+ landmark(264,4,20,'VIGIL',1.35);
+ guests([[16,34,0],[28,30,1],[11,28,2],[35,28,0],[7,20,1],[36,18,2],[14,12,0],[32,12,1],[22,25,2],[4,18,1],[11,15,0],[7,38,2],[3,32,1],[15,34,2],[20,37,0],
+ [26,33,1],[34,37,2],[42,39,0],[39,28,2],[32,23,0],[41,16,1],[29,17,1],
+ [17,21,2],[26,20,0],[21,12,2],[25,9,1],[39,10,2],[8,9,0],[23,8,3]]);
+ Object.assign(player,{x:23.5,y:43.5,dir:-Math.PI/2});
+ pickup(19,35,1);if(!(inventory&16))prop(84,36,38,.8,.06);
 }
 // The forge and the bone stage flank a broken causeway. Walkable lava can
 // always be quenched, including the new patches thrown down by the boss.
@@ -1500,10 +1536,30 @@ function inferno(){
  for(const x of [41,47])prop(292,x,24,2.15,.35);
  for(const x of [10,43]){prop(17,x,33,.55,.05);prop(17,x,27,.55,.05)}
  stash(2,34,-1,0,185);stash(52,26,1,0,167);stash(27,58,0,1,17);
- guests([[26,44,0],[30,43,2],[17,43,1],[37,40,0],[12,37,2],[42,34,1],[6,32,0],[13,27,1],[49,29,0],[39,26,2],[27,31,2],[27,24,0],[22,14,1],[32,14,2],[27,10,3]]);
- arrive(27,56);
- if(!(inventory&512))prop(166,29,52,.85,.06);
- if(!(inventory&64))prop(109,25,52,.85,.06);
+ // A sunken river cuts the nave in two. The western foundry curls back
+ // under the cliffs, the eastern amphitheatre climbs to a choir gallery.
+ room(4,39,11,47);room(9,44,16,47);room(4,36,7,41);
+ room(2,16,12,22);room(7,13,11,17);room(15,21,17,24,'3');
+ room(11,28,13,31,'3');room(5,33,7,34,'3');room(8,40,9,44,'3');
+ room(42,38,51,45);room(37,45,48,48);room(46,17,51,23);
+ room(43,13,51,18);room(43,38,45,41,'3');room(48,32,49,35,'3');
+ room(23,31,24,37,'2');room(30,32,31,36,'2');
+ room(19,44,22,45,'2');room(32,43,34,45,'2');
+ room(15,11,16,12,'3');room(24,7,25,9,'3');room(30,11,31,13,'3');
+ furnish(284,3.6,[[5,20],[11,16],[4,42],[12,45],[48,14],[50,21],[51,41],[40,47],[19,6],[35,5]]);
+ furnish(290,2.55,[[7,17],[5,45],[50,44],[44,15]]);
+ furnish(287,1.24,[[9,14],[5,22],[7,43],[13,46],[48,42],[50,18],[46,46],[42,38]]);
+ furnish(298,1.85,[[22,42],[32,42],[22,35],[32,35],[27,47]]);
+ furnish(17,.52,[[8,14],[48,16],[10,46],[46,41],[26,22]],.05);
+ stash(8,12,0,-1,167);stash(49,12,0,-1,166);
+ guests([[26,44,0],[30,43,2],[17,43,1],[37,40,0],[12,37,2],[42,34,1],[6,32,0],[13,27,1],[49,29,0],[39,26,2],[27,31,2],[27,24,0],[22,14,1],[32,14,2],[22,48,1],[32,49,0],[14,46,2],[6,46,1],[5,38,0],[9,32,2],
+ [4,21,1],[9,16,2],[16,29,0],[22,31,2],[32,34,0],[28,38,1],[29,26,2],
+ [42,46,1],[48,39,2],[47,35,0],[44,31,1],[49,24,2],[48,19,0],[45,16,1],
+ [18,12,2],[36,9,1],[27,10,3]]);
+ Object.assign(player,{x:27.5,y:56.5,dir:-Math.PI/2});
+ pickup(23,49,1);if(!(inventory&16))prop(84,38,46,.8,.06);
+ if(!(inventory&512))prop(166,31,52,.85,.06);
+ if(!(inventory&64))prop(109,23,52,.85,.06);
 }
 const lava=(x,y)=>y===47&&Math.abs(x-27)>1||
  y>=39&&y<=46&&Math.abs(y-43-2*Math.sin(x*.6))<=1.35||
@@ -1517,14 +1573,30 @@ function wake(type,x,y){
     enemies.some(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<.7))return;
  summon(type,x,y);scatter(x,y,.7,12,orange);
 }
+// Reward a continuous cooled path from bank to bank, not scattered hits.
+function styxPath(){
+ const seen=new Set(),stack=[];
+ for(let x=25;x<=29;x++)stack.push(38*64+x);
+ while(stack.length){
+  const c=stack.pop(),x=c&63,y=c>>6;
+  if(x<25||x>29||y<30||y>38||!stats.cold[c]||seen.has(c))continue;
+  if(y===30)return true;
+  seen.add(c);stack.push(c+1,c-1,c+64,c-64);
+ }
+ return false;
+}
 function breakSeal(a){
- a.id=287;a.h=.75;a.mark=null;stats.notes++;
- scatter(a.x,a.y,1,32,orange);window.sfx.play('shatter');
+ if(a){a.id=287;a.h=.75;a.mark=null}
+ stats.notes++;
+ if(a)scatter(a.x,a.y,1,32,orange);
+ window.sfx.play('shatter');
  if(stats.notes===2){
+  stats.solo=0;
+  for(const p of props)if(p.mark==='BLAST'||p.mark==='FORGE')p.mark=null;
   room(24,18,30,18);
   const door=props.find(p=>p.gate);door.used=true;refreshCover();
   tell('SKULL GATE OPEN');window.sfx.call(399);
- }else tell('ONE SEAL LEFT');
+ }else tell(stats.bridge?'FORGE OR DRUMS':'ONE LEFT / COOL STYX');
  saveRun();
 }
 function forgeSpray(){
@@ -1538,7 +1610,7 @@ function hellStep(dt){
  const a=props.find(p=>p.mark==='BLAST');
  if(a&&stats.solo){
   const d=Math.hypot(a.x-player.x,a.y-player.y);
-  if(d<6){
+  if(d<6&&clearLine(player,a)){
    stats.solo+=dt;
    if(Math.floor(stats.solo)!==Math.floor(stats.solo-dt)){
     scatter(a.x,a.y,1,14,orange);window.sfx.play('metal');
@@ -1560,8 +1632,11 @@ function hellStep(dt){
 // Shunt power away from one of two live roof lanes. The centre gangway
 // separates the circuits, so the choice determines the available fight.
 function railStep(dt){
+ if(stats.transfer&&!stats.crossed&&player.x>=14&&player.x<20&&player.y<26){
+  stats.crossed=true;stats.steam=18;tell('MAIL CAR / VENT WEST');saveRun();
+ }
  if(player.y<46)window.sfx.call(379);
- if(player.x>20){
+ if(player.x>=22){
   if(clock%12>=6)window.sfx.call(381);
   if(tunnel()&&!keys.has('z')&&stats.bonk!==Math.floor(clock/12)){
    damage(18);stats.bonk=Math.floor(clock/12);tell('TUNNEL / HOLD Z');
@@ -1583,6 +1658,14 @@ function railStep(dt){
  }
 }
 function haunt(dt){
+ // Guide the first spirit into the vigil. It sings the second note for you.
+ if(stats.vigil&&stats.notes===1){
+  const ghost=props.find(p=>p.spirit);
+  if(Math.hypot(ghost.x-4.5,ghost.y-20.5)<2.1&&clearLine(ghost,{x:4.5,y:20.5})){
+   ghost.used=true;stats.notes=2;stats.requiem=true;
+   scatter(4.5,20.5,1,24,aqua);window.sfx.bell(1);tell('SHE SANG BAT / MOON NEXT');saveRun();
+  }
+ }
  if(stats.notes===3){
   if(clock>stats.spark){
    const a=props.find(p=>p.portal);stats.spark=clock+.09;scatter(a.x,a.y,.9,3,'#dc7bff');
@@ -1609,29 +1692,40 @@ function nearEnd(){
  return props.find(a=>a.mark&&Math.hypot(a.x-player.x,a.y-player.y)<1.95&&clearLine(player,a));
 }
 function endHint(){
- if(level===16&&player.x>20&&clock%12>=6)return keys.has('z')?'STAY LOW':'Z / DUCK NOW';
+ if(level===16&&player.x>=22&&clock%12>=6)return keys.has('z')?'STAY LOW':'Z / DUCK NOW';
  const a=nearEnd();
+ if(a?.mark==='TRANSFER')return tunnel()?'E CROSS NOW':'ALIGN IN '+Math.ceil(9-clock%12);
  if(a&&a.mark==='HATCH'&&player.y>30)return stats.lane?'HATCH NORTH':'E AT LEFT OR RIGHT';
  if(a?.mark==='FORGE')return 'SPRAY FORGE';
- if(stats.solo)return Math.hypot(player.x-44.5,player.y-25.5)<6?'DEFEND '+Math.ceil(10-stats.solo):'RETURN TO KIT';
+ if(level===18&&stats.notes<2&&!stats.bridge&&player.x>23&&player.x<32&&player.y>28&&player.y<42)return 'COOL STYX N';
+ if(stats.solo)return Math.hypot(player.x-44.5,player.y-25.5)<6&&clearLine(player,{x:44.5,y:25.5})?'DEFEND '+Math.ceil(10-stats.solo):'RETURN TO KIT';
+ if(level===17&&a?.mark==='VIGIL'&&stats.vigil)return 'LEAD ROSE HERE';
+ if(level===17&&a?.mark==='PORTAL'&&stats.requiem)return 'E / PEACEFUL EXIT';
  if(a)return 'E / '+a.mark;
- if(level===16&&player.x>20){
+ if(level===16&&player.x>=22){
   if(!stats.lane)return 'PICK LANE SOUTH';
   if(player.y>24)return stats.lane<0?'LEFT SAFE':'RIGHT SAFE';
  }
  if(level===16&&stats.steam>0&&guru.hp)return 'VENT / '+Math.ceil(stats.steam);
- if(level===16)return player.x>20?'HATCH NORTH':player.y>28?'CLIMB / CAR 2':guru.hp&&!stats.vented?'SOAK CONDUCTOR':'BRAKE NORTH';
- if(level===17)return !stats.read?'FIND RITUAL':stats.notes<3?['ROSE WEST','BAT EAST','MOON CENTRE'][stats.notes]:guru.hp?'CRYPT NORTH':'ENTER PORTAL';
- return stats.notes<2?(props.some(a=>a.mark==='FORGE')?'SPRAY FORGE W':'DRUM KIT E'):guru.hp?'SKULL GATE N':'CLAIM COFFEE';
+ if(level===16&&player.x>=14&&player.x<20)return stats.transfer?'DINING CAR WEST':'TRANSFER NORTH';
+ if(level===16)return player.x>=22?'HATCH NORTH':player.y>28?'ROOF OR MAIL E':guru.hp&&!stats.vented?'SOAK CONDUCTOR':'BRAKE NORTH';
+ if(level===17)return !stats.read?'FIND RITUAL':stats.notes<3?['ROSE WEST','BAT OR VIGIL','MOON CENTRE'][stats.notes]:guru.hp&&!stats.requiem?'CRYPT NORTH':'ENTER PORTAL';
+ return stats.notes<2?(stats.bridge?'FORGE W / KIT E':!stats.notes?'TWO OF THREE':props.some(a=>a.mark==='FORGE')?'FORGE OR STYX':'KIT OR STYX'):guru.hp?'SKULL GATE N':'CLAIM COFFEE';
 }
 function endUse(){
  const a=nearEnd();if(!a)return;
  const n=a.mark;
+ if(n==='TRANSFER'){
+  if(!tunnel())return tell('WAIT FOR TUNNEL / '+Math.ceil(9-clock%12));
+  stats.transfer=true;a.mark=null;room(16,26,18,30);tell('BRIDGE LOCKED / GO NORTH');
+  window.sfx.play('metal');saveRun();return;
+ }
  if(n==='LEFT'||n==='RIGHT'){
   stats.lane=n==='LEFT'?-1:1;room(23,23,29,23);window.sfx.play('metal');
   tell(n+' SAFE / OTHER LIVE');railFloor();saveRun();return;
  }
  if(n==='VENT'){
+  if(!stats.crossed)return tell('CROSS THE TRAIN FIRST');
   stats.vented=stats.crossed&&stats.steam>0;stats.steam=0;a.mark=null;window.sfx.play('geyser');tell('PRESSURE RELEASED');
   for(const e of enemies)if(e.y<28&&e!==guru&&e.x<16&&e.hp>0)soak(e,8,4);
   saveRun();return;
@@ -1644,6 +1738,9 @@ function endUse(){
  }
  const clue={LILITH:'A ROSE OPENS THE SET',RAVEN:'BATS BEFORE MOONRISE',ASH:'THE BAND IS DEAD / SO WHAT',EDGAR:'THE PIT IS LITERALLY A PIT'};
  if(clue[n])return tell(clue[n]);
+ if(n==='VIGIL'){
+  stats.vigil=true;tell('LEAD ROSE GHOST HERE');window.sfx.bell(0);saveRun();return;
+ }
  if(n==='RITUAL'){
   stats.read=true;window.sfx.call(389,391);tell('ENCORE / ROSE BAT MOON');saveRun();return;
  }
@@ -1652,7 +1749,7 @@ function endUse(){
   if(stats.notes===3)return;
   window.sfx.bell(tolls.indexOf(n));
   if(n!==tolls[stats.notes]){
-   stats.notes=0;for(const p of props)if(p.spirit)p.used=true;tell('WRONG NOTE / START AGAIN');saveRun();return;
+   stats.notes=0;stats.requiem=false;for(const p of props)if(p.spirit)p.used=true;tell('WRONG NOTE / START AGAIN');saveRun();return;
   }
   const ghosts=props.filter(p=>p.spirit);
   Object.assign(ghosts[stats.notes],{used:false,x:a.x,y:a.y+2});
@@ -1672,16 +1769,21 @@ function endUse(){
   stats.solo=.01;window.sfx.play('burst');tell('DEFEND THE DRUM KIT');
   wake(0,40.5,28.5);wake(2,48.5,27.5);wake(1,45.5,32.5);return;
  }
- if(guru.hp&&!(level===16&&stats.vented))return tell('SOAK THE BOSS FIRST');
+ if(guru.hp&&!(level===16&&stats.vented||level===17&&stats.requiem))return tell('SOAK THE BOSS FIRST');
  stop(['LAST STOP','ENCORE FROM HELL','DECAF'][level-16],true);
 }
 function quench(){
+ let changed=false;
  // A short fan along the shot turns exposed lava to basalt.
  for(let j=0;j<=8;j++)for(let side=-1;side<=1;side++){
   const x=Math.floor(player.x+cos*j*.5-sin*side*.6),y=Math.floor(player.y+sin*j*.5+cos*side*.6);
   const c=y*64+x;
   if(!(lava(x,y)||stats.hot[c])||stats.cold[c]||!clearLine(player,{x:x+.5,y:y+.5}))continue;
+  if(y>=30&&y<=38&&x>=25&&x<=29)changed=true;
   floors[c]=art.abyss[7];stats.cold[c]=true;scatter(x+.5,y+.5,.14,4,aqua);
+ }
+ if(changed&&!stats.bridge&&stats.notes<2&&styxPath()){
+  stats.bridge=true;breakSeal(null);window.sfx.bell(2);
  }
 }
 function railFloor(lane=stats.lane){
@@ -1741,6 +1843,7 @@ function finaleAI(e,dt,dx,dy,d){
 function finalBoss(dt){
  const e=guru,dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy)||.01;
  arena=e.hp>0&&d<13&&clearLine(player,e);
+ if(level===17&&stats.requiem)arena=false;
  if(!arena)return;
  e.wait-=dt;
  if(level===18&&e.hp<=40&&e.phase===2){
@@ -1750,8 +1853,14 @@ function finalBoss(dt){
  finaleAI(e,dt,dx,dy,d);
 }
 function finalHUD(){
- const roof=level===16&&player.x>20;
- type(level===16?roof?'DUCK IN '+Math.max(0,Math.ceil(9-clock%12)):'EXPRESS':level===17?'BELLS '+stats.notes+'/3':'SEALS '+stats.notes+'/2',14,13,roof&&clock%12>=6?orange:aqua);
+ const roof=level===16&&player.x>=22;
+ let title=level===17?'BELLS '+stats.notes+'/3':'SEALS '+stats.notes+'/2';
+ if(level===16){
+  title='EXPRESS';
+  if(roof)title=tunnel()?'DUCK NOW':'DUCK IN '+Math.ceil(9-clock%12);
+  else if(player.x>=14&&!stats.transfer)title=tunnel()?'ALIGN NOW':'ALIGN '+Math.ceil(9-clock%12)+'S';
+ }
+ type(title,14,13,roof&&clock%12>=6?orange:aqua);
 }
 // Feedback. The two raised wings have separate ramps and face the same pit.
 const fans=[];
@@ -2312,7 +2421,7 @@ function zone(x,y){
  if(level===21)return y<17&&x<19?'ARCHIVE':y<17&&x>42?'GANTRY':['STUDIO','THE FLAT','DARKROOM','PENTHOUSE'][exZone(x,y)]||'MEMORY LANE';
  if(level===20)return x>=44&&y<11?'SCANNER':x<14&&y<11?'ARCHIVE':y<11?'CEO SUITE':y<25?'CLONE LAB':x<16?'WEST BANK':x>40?'EAST BANK':'MATCH HQ';
  if(level===19)return y>=54?'RETURNS':y<15?'DISPATCH':x<15&&y>26&&y<34?'MEATBALLS':y<35?'STOCKROOM':x<17?'BEDROOMS':x<28?'KITCHENS':x<40?'LOUNGE':'LIGHTING';
- if(level===16)return x>20?'ROOFTOP':y>44?'QUIET CAR':y>28?'BAGGAGE':y>14?'DINING CAR':'ENGINE';
+ if(level===16)return x>=22?'ROOFTOP':x>=14?'MAIL TRAIN':y>44?'QUIET CAR':y>28?'BAGGAGE':y>14?'DINING CAR':'ENGINE';
  if(level===17)return y<11?'CRYPT':y>36?'LAST RITES':x<16?'ROSE GARDEN':x>30?'BAT WALK':'MOON COURT';
  if(level===18)return y<18?"THE DARK ROAST":y>46?"HELLMOUTH":x<19?"THE FORGE":x>36?"BONE STAGE":"STYX";
  if(level===15)return festZone(x,y);
@@ -4703,6 +4812,12 @@ async function prepare(){
   art.hellComic=(await load('hell24.jpg')).src;
   const [fiends,relics,night,abyss,skies]=await Promise.all(['demons.png','relics.png','night.png','abyss.png','pit.jpg'].map(load));
   seaCtx.drawImage(skies,0,0,1536,384);art.pitSky=wrapSky(seaCtx);
+  const stone=await load('brimstone.jpg');
+  art.brim=Array.from({length:4},(_,i)=>{
+   const g=surface(256,256);
+   g.drawImage(stone,(i&1)*256,(i>>1)*256,256,256,0,0,256,256);
+   return new Uint32Array(g.getImageData(0,0,256,256).data.buffer);
+  });
   art.abyss=Array.from({length:16},(_,i)=>texture(cut(abyss,i%4*128,(i>>2)*128,128,128)));
   function atlas(image,rows,cols=[]){
     return [0,1,2,3].map(r=>{
@@ -5068,7 +5183,7 @@ function reset(){
   if(level===11){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='THE MOIST FATHER'}
   if(level===10){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='PRESSURE KING'}
   if(level===9){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='KAREN / HR'}
-  stats={detours:true,offScript:true,r20:true,shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
+  stats={descent:true,detours:true,offScript:true,r20:true,shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
   if(level>=12)Object.assign(stats,{pressure:0,vx:0,vy:0,slicks:[]});
   if(level===23)Object.assign(stats,{run:0,line:0,leg:1,travel:0,noise:0,jams:0,boost:0,grace:4,rams:0,reinforcements:0,panels:0,pulse:9,nextBark:15});
   if(level===22)Object.assign(stats,{round:0,live:"walk",results:[],retakes:0});
@@ -5252,10 +5367,11 @@ function fire(){
   if(level===22&&slot!==7&&(rage||player.ammo))tvShot();
   if(level===21&&slot!==7&&(rage||player.ammo))ampShot();
   if(level===20&&slot!==7&&(rage||player.ammo))crackVat();
+  if(level===18&&slot!==7&&(rage||player.ammo)){quench();forgeSpray()}
   if(slot===12)return !rage&&!player.ammo?reload():hose();
   if(slot===7)return sprinkler();
   if(!rage&&!player.ammo)return reload();
-  if(level===18){quench();forgeSpray()}
+
   cooldown=slot===1 && boosted?.42:spec().delay;if(rage)cooldown*=.48;flash=.1;if(!rage)player.ammo--;stats.shots++;
   if(slot===11&&stats.pressure>=1&&(rage||player.ammo>=7)){
     if(!rage)player.ammo-=7;
@@ -5856,7 +5972,10 @@ function dress(){
         walls[i]=b[y<11?(x%3?4:5):y<16?13:y<30?(x%3?0:14):11];ceilings[i]=b[7];
       }else{
         floors[i]=b[lava(x,y)?6:y<18?(x%5===2&&y%5===0?8:7):x<19?5:x>36?7:4];
-        walls[i]=b[y<18?[1,12,0,2][(x+y)%4]:x<19?13:x>36?0:y>48?2:14];ceilings[i]=b[10];
+        const shrine=y<=16||x>=37&&y<33;
+        walls[i]=a.brim[shrine?((x+y)%4===0?2:1):((x*3+y)%7===0?2:0)];
+        if(!lava(x,y)&&(y===48||y===41||x<14&&y===25||y<15&&(x===23||x===32)))floors[i]=a.brim[3];
+        ceilings[i]=b[10];
       }
       continue;
     }
@@ -6099,21 +6218,37 @@ function buildHeights(){
   for(let i=0;i<4096;i++)if(slopeZ[i])floors[i]=art.fest[5];
  }
  if(level===16){
-  deck(22,14,30,44,1.3);
-  for(let i=0;i<4096;i++)roofZ[i]=i%64>20?40:2.25;
+  deck(22,14,33,44,1.3);
+  deck(14,10,20,18,.84);climb(14,19,19,5,.84,true);
+  deck(14,30,19,34,.75);climb(14,19,35,4,.75);
+  for(let y=26;y<30;y++)deck(16,y,18,y,.15*(y-25));
+  deck(4,3,12,8,.82);climb(4,12,9,5,.82);
+  for(let i=0;i<4096;i++)roofZ[i]=i%64>20?40:3.2;
   for(let y=42;y<=45;y++)for(let x=4;x<=12;x++)roofZ[y*64+x]=40;
+  for(let y=26;y<=30;y++)for(let x=16;x<=18;x++)roofZ[64*y+x]=40;
   railFloor(0);
  }
  if(level===17){
   deck(16,4,30,10,1);climb(16,30,11,5,1,true);
-  for(let i=0;i<4096;i++)if((i>>6)<=10)roofZ[i]=3.7;
+  deck(1,2,14,16,1.28);climb(1,14,17,6,1.28,true);
+  deck(32,2,43,18,1.45);climb(32,43,19,7,1.45,true);
+  deck(20,19,26,22,.8);climb(20,26,23,4,.8);
+  for(let j=0;j<4;j++)deck(20,15+j,26,15+j,.2*(j+1));
+  deck(32,37,44,42,-.68);for(let y=34;y<37;y++)deck(32,y,44,y,-.17*(y-33));
+  for(let i=0;i<4096;i++)if((i>>6)<=10)roofZ[i]=4.25;
  }
  if(level===18){
-  deck(0,0,54,18,1.68);climb(21,33,19,7,1.68,true);
+  deck(14,0,40,18,1.68);climb(21,33,19,7,1.68,true);
+  deck(1,10,13,25,1.6);climb(2,13,26,8,1.6,true);
+  deck(37,10,52,25,1.32);climb(37,52,26,7,1.32,true);
+  deck(43,10,52,17,2.52);climb(46,51,18,6,1.2,true);
+  for(let y=18;y<24;y++)for(let x=46;x<=51;x++)baseZ[y*64+x]+=1.32;
+  for(let y=27;y<=41;y++)deck(25,y,29,y,-.2*Math.min(4,y-26,42-y));
+  deck(14,50,40,59,1.26);for(let y=44;y<=49;y++)deck(23,y,31,y,.18*(y-43));
   for(let i=0;i<4096;i++){
    const x=i%64,y=i>>6;
-   roofZ[i]=y<=8?6:y>49?3.9:40;
-   if(slopeZ[i])floors[i]=art.abyss[15];
+   roofZ[i]=y<=5&&x>=20&&x<=34?6:40;
+   if(slopeZ[i]&&!lava(x,y))floors[i]=art.brim[3];
   }
  }
  if(level===19){
@@ -6194,15 +6329,20 @@ function shotLimit(dx,dy,max,pitch){
  }
  return max;
 }
+// Every ray samples the same panorama row at a given screen height.
+let skyOffsets=new Int32Array(0);
 function sectorView(){
  if(screenZ.length!==w*h)screenZ=new Float32Array(w*h);
- const onTrain=level===16&&player.x>20,underpass=onTrain&&tunnel();
- const drift=level===18?1152:onTrain?Math.floor(clock*75)%1536:0;
+ const onTrain=level===16&&player.x>=22,underpass=onTrain&&tunnel();
+ const drift=level===18?1152:level===16?Math.floor(clock*75)%1536:0;
  eye=(stats.driving?.94:onTrain&&keys.has('z')?.31:.64)+feet(player);
  if(stats.dive)eye=.64+1.2*(1-stats.dive.t)+1.75*Math.sin(Math.PI*stats.dive.t);
  else if(level===15)eye+=stats.rideHeight||0;
  const panorama=level===22?art.tvSky:level===18?art.pitSky:level===16?art.railSky:level===17?art.graveSky:level===15?art.festSky:level===14?art.storm:[4,8,11,12].includes(level)?art.sea:art.sky;
- const skyRow=level===22?301:level>=14?248:panorama===art.sea?335:383;
+ const skyRow=level===18?200:level===22?301:level>=14?248:panorama===art.sea?335:383;
+ if(skyOffsets.length!==h)skyOffsets=new Int32Array(h);
+ for(let j=0;j<h;j++)skyOffsets[j]=clamp(skyRow-Math.floor((horizon-j)*245/focal),0,383)*1536;
+ const lavaX=Math.floor(clock*14),lavaY=Math.floor(clock*27);
  const surge=level===11?Math.cos(clock*.7)*180:0;
  const pulse=level===15?Math.floor(festBeat()):0;
  const dancing=level===12&&stats.onAir&&!stats.remixed;
@@ -6238,11 +6378,11 @@ function sectorView(){
     for(let j=start,i=j*w+x;j<end;j++,i+=w){
      const t=num/(j-horizon+offset||1e-8);
      screenZ[i]=sky?1e5:t;
-     if(sky){pixels[i]=panorama[clamp(skyRow-Math.floor((horizon-j)*245/focal),0,383)*1536+az];continue}
+     if(sky){pixels[i]=panorama[skyOffsets[j]+az];continue}
      const u=((player.x+t*dx)*256)&255,v=((player.y+t*dy)*256)&255;
      const k=Math.max(level>=13?110:85,Math.floor(252/(1+.085*t)));
      if(level===18&&tex===art.abyss[6]){
-      pixels[i]=tex[((u+Math.floor(clock*14))&255)+(((v+Math.floor(clock*27))&255)<<8)];
+      pixels[i]=tex[((u+lavaX)&255)+(((v+lavaY)&255)<<8)];
      }else if(direction){
       const bx=direction===1?u:direction===2?v:direction===3?255-u:255-v;
       const by=direction===1?v:direction===2?255-u:direction===3?255-v:u;
@@ -6262,17 +6402,21 @@ function sectorView(){
    const lip=solid?bottom:clamp(Math.ceil(horizon+(eye-z)*focal/d),lintel,bottom);
    if(!solid&&lintel===top&&lip===bottom)continue;
    const key='BRG'.indexOf(m),placard=level===2?backSigns[iy*37+ix]:undefined;
-   const tex=solid?(m==='X'?(level===22?art.setGate[iy===43?(ix>=52?1:0):iy===29?(stats.reverseShow?0:1):2]:level===19&&(ix===29||ix===38)&&iy<30?art.shop[8]:art.shutter):m==='S'?art.secret:art.doors[key]||signs[iy*map[0].length+ix]||art.directions[placard]||walls[c]):level===14&&seaDepth(ix,iy)?art.ship[7]:level===15?art.fest[14]:level===10?art.plant[5]:level===22?art.tvTiles[3]:art.wood;
+   const tex=solid?(m==='X'?(level===22?art.setGate[iy===43?(ix>=52?1:0):iy===29?(stats.reverseShow?0:1):2]:level===19&&(ix===29||ix===38)&&iy<30?art.shop[8]:art.shutter):m==='S'?art.secret:art.doors[key]||signs[iy*map[0].length+ix]||art.directions[placard]||walls[c]):level===14&&seaDepth(ix,iy)?art.ship[7]:level===15?art.fest[14]:level===10?art.plant[5]:level===22?art.tvTiles[3]:level===18?art.brim[0]:level===17?art.grave[0]:level===16?art.rail[4]:art.wood;
    const u=side?wy:wx;
    const wide=level===14&&solid&&tex===art.ship[8]||level===13&&solid&&tex===art.air[3];
    const facing=(side?dx>0:dy<0)?1:-1;
    const col=Math.floor(facing*u*(wide?64:256))&255;
-   const k=Math.max(wide?246:level===22?225:level===21?205:level>=13?153:78,Math.min(256,Math.floor((side?226:255)/(1+.075*d)+Math.max(0,flash)*300)));
+   const k=Math.max(level===18?200:wide?246:level===22?225:level===21?205:level>=13?153:78,Math.min(256,Math.floor((side?226:255)/(1+.075*d)+Math.max(0,flash)*300)));
    // At an outdoor entrance the high ceiling marks sky. Limit the
    // doorway fascia and adjoining facade to the indoor roofline.
    let skyline=Infinity;
    if(roof===40){
-    skyline=solid?floor+(onTrain?.28:level===18?2.6:1.45):roofZ[next]+.24;
+    skyline=solid?floor+(onTrain?.28:1.45):roofZ[next]+.24;
+    if(onTrain&&solid&&(m==='S'||m==='X'))skyline=floor+2.25;
+    if(solid&&level===18){
+     skyline=floor+(m==='2'?.28:m==='X'||iy<10?3.8:iy>=45?1.85:ix<14||ix>40?3.25:1.6);
+    }
     if(solid&&level===22){
      // The facade wraps around both entrances. Keep the waterfront low
      // enough to see the sea without changing the collision perimeter.
@@ -6293,7 +6437,7 @@ function sectorView(){
     const v=solid?Math.floor((1-(height-floor)/(level===13&&roof-floor>2.4?roof-floor:Math.min(roof-floor,2.25)))*256)&255:Math.floor((z-height)*256)&255;
     if(height>skyline){
      if(az<0)az=Math.floor((Math.atan2(dy,dx)/(2*Math.PI)+1)*1536+drift)%1536;
-     pixels[i]=panorama[clamp(skyRow-Math.floor((horizon-j)*245/focal),0,383)*1536+az];screenZ[i]=1e5;continue;
+     pixels[i]=panorama[skyOffsets[j]+az];screenZ[i]=1e5;continue;
     }
     pixels[i]=!solid&&j===lip?0xff6ae6ff:shade(tex[col+(v<<8)],k);screenZ[i]=d;
    }
@@ -6634,6 +6778,7 @@ function floorPlan(){
   if(level===21&&stats.rescue){
     type('STAIRS',x+18*size-18,y+41*size,aqua);type('HOME',x+30*size-12,y+56*size,pink);
   }
+  if(level===18&&!stats.bridge&&stats.notes<2)type('STYX',x+27*size-12,y+34*size-4,aqua);
   if(level===23){
     if(stats.run<2)feedCells(feeds[stats.line],(i,j)=>box(x+i*size,y+j*size,2,2,aqua));
     if(guru.hp)type('APEX',x+guru.x*size-11,y+guru.y*size-4,pink);
@@ -7015,6 +7160,15 @@ function render(){
     if(stats.round===2&&stats.live==='trial')floorPatch({x:trophySpot()[0]+.5,y:trophySpot()[1]+.5},'#33ffd4aa');
   }
   objects.length=0;
+  if(level===18){
+    // Wind-blown sparks over the open caldera. Fixed budget, no particle allocations.
+    for(let j=0;j<54;j++){
+      const u=Math.floor((j*137+Math.sin(j+clock)*8+clock*5)%w);
+      const v=h-1-Math.floor((j*89+clock*(12+j%23))%h);
+      if(screenZ[v*w+u]<4)continue;
+      ctx.fillStyle=j%4?'#ff6029ba':'#ffd77c';ctx.fillRect(u,v,1,1+j%2);
+    }
+  }
   if(level===18&&stats.solo){
     const drums=props.find(a=>a.mark==='BLAST');
     if(drums)floorPatch(drums,'#ff550066');
@@ -7149,7 +7303,7 @@ function scorecard(end,won){
     if(secretsFound===totalSecrets)award('ALL SECRETS');
     if(stats.damage===0)award('BONE DRY');
   }catch{}
-  const escape=won&&guru?.hp>0&&[4,6,11,12,13,14,15,16,19,20,21,23].includes(level);
+  const escape=won&&guru?.hp>0&&[4,6,11,12,13,14,15,16,17,19,20,21,23].includes(level);
   const rank=won?((pace===1||escape)&&secretsFound===totalSecrets?'S':escape||pace>=.85?'A':pace>=.6?'B':'C'):end?'OUT':'LIVE';
   const entries=[['Soaked',stats.kos+' / '+count],['Secrets',secretsFound+' / '+totalSecrets],
     ['Accuracy',accuracy],escape?['Escape','Boss alive']:['Best chain',stats.best+'×'],['Finishers',stats.finishes||0],['Hits',stats.hits],
@@ -7178,9 +7332,9 @@ const chapterText=[
  ['EPISODE THREE / 18:45','Mia booked a surprise trip. Press E to check in, grab the pink case off the west carousel and scan at A7. Ride the arrows or reverse them at the skybridge switch. Missed boarding? Rebook southeast. Board in the first half of the B12 countdown on your first try to bypass the Captain.'],
  ['EPISODE THREE / DAY TWO','Seal both flooded holds with E. Start the pump north of the piano bar. Hold Z or aim to brace. Launch the west crew boat in the green, then launch east dead centre or soak the Admiral for a wider window. Tab shows both leaks.'],
  ['EPISODE THREE / DAY THREE','Use the outer ramps west and east. Press E at each pink arrow to dive. Hold Z to ride the crowd north. Fire when the ticks turn green for double damage. Four consecutive beats clear projectiles. Earn four consecutive beats or two perfect dives to MUTE without fighting Catfish.'],
- ['MIDNIGHT / OFF THE RAILS','Car two is blocked. Press E at the ladder. Pick a safe lane with E. Hold Z through tunnels. Take the far hatch, vent left within 12 seconds to reach the brake without soaking the conductor.'],
- ['THE CEMETERY / ONE LAST ENCORE','The goths want one last gig. Press E at the open coffin to read the ritual. Ask the locals about the bells. Look at the ghosts to stop them moving. Ring them in order, soak Count Encore and step through the portal with E.'],
- ['HELL / SERVICE CHARGE','Spray a path through lava. Cool the western forge with a sustained jet. Start the drums in the east with E and defend the kit for ten seconds. Beyond the skull gate, watch the floor. Coffee awaits.'],
+ ['MIDNIGHT / OFF THE RAILS','Climb the baggage ladder, pick a safe lane and hold Z through tunnels. Or take the east mail train and press E at TRANSFER during a tunnel. Vent the dining car before pressure bursts to bypass the conductor. Pull the brake.'],
+ ['THE CEMETERY / ONE LAST ENCORE','Read the coffin. Ring Rose, Bat, Moon. Looking at a ghost freezes it. For a peaceful crossing, light VIGIL west of Rose with E and lead the first ghost there instead of ringing Bat. Finish at Moon and enter the crypt.'],
+ ['HELL / SERVICE CHARGE','Break ANY TWO seals. Spray a connected path up the middle of the Styx from bank to bank. Cool the forge on the west heights. Or start the east drums with E and defend for ten seconds. Climb through the skull gate. Get the damn coffee.'],
  ['FÜKKEA / SOME ASSEMBLY REQUIRED','Take the hose at the entrance. Pick ONE bay with E. West opens the kitchen, east opens lighting. Deliver to the opposite dock. E boards a forklift. Drive with W/S, steer with the mouse or A/D. Ram racks or drive the bypasses. Space lifts and delivers LOAD. Find the meatballs for a lunch break exit past management.'],
  ['MATCH HQ / 99+ UNREAD',"Someone put Roxy back on the market. E pairs one identical profile across banks and starts the factory. Stop the other lines by matching, shooting vats or recalling live clones with E at the northeast MIRROR. Beat Cupid or make three flawless pairs and find BLOCK for a quiet DELETE."],
  ['FOUR MISSED CALLS / ONE GOOD BOY',"Julian kept Biscuit. Take either stair round the courtyard. Settle three arguments to open the penthouse. Spray Ash’s amps, put Dean on spin with E and use the cameras to expose Marcus. A receipt up the west stairs exposes Marcus instantly. Soak Julian or mute both phones, take Biscuit with E and escape through the flat’s fire stairs to the south entrance."],
@@ -7210,6 +7364,8 @@ function readSlot(index){
    const train=JSON.parse(localStorage.getItem(saveKey+'warehouse'));
    if(train?.inventory&1)return {version:12,level:19,inventory:train.inventory,difficulty:train.difficulty};
   }
+  if([16,17,18].includes(index)&&r?.version===12&&r.player&&!r.stats?.descent)
+   return {version:12,level:index,inventory:r.inventory,difficulty:r.difficulty};
   if([19,20,23].includes(index)&&r?.version===12&&r.player&&!r.stats?.detours)
    return {version:12,level:index,inventory:r.inventory,difficulty:r.difficulty};
   if([8,21,22].includes(index)&&r?.version===12&&r.player&&!r.stats?.offScript){
@@ -7463,7 +7619,7 @@ function stop(title='PAUSED',end=false){
 }
 $('venue').onchange=()=>{
   slotMenu();$('saveNote').textContent='';advance=-1;$('report').hidden=true;
-  $('brief').textContent=Number($('venue').value)>=16?['E ladder / Z duck','E read ritual / Ring bells','Cool the forge / Defend the kit','E operate • Space forks • H fire hose','E pair • Spray vats or recall at MIRROR','Spray amps • E wash and expose • Rescue Biscuit','E rig vote and buzz • Spray cams • Hold trophy • E cut feed','E switch / start • Spray rig to boost • E tape • Lift SE or uplink NE'][Number($('venue').value)-16]:$('venue').value==='15'?'Feedback / E dive • Z crowd surf • Shoot on green':$('venue').value==='14'?'Ship Happens / Z brace • E operate • Tab map':$('venue').value==='13'?'Final Call / E check in • Tab flight map':$('venue').value==='12'?'Wedding / C champagne • Hold Q to shake • Right-click cork':$('venue').value==='11'?'Wet and Wild / B duck, right-click to pop, E slide':$('venue').value==='10'?'Water Works / Grab the BFG straight ahead.':$('venue').value==='9'?'Corporate Culture / Lift E up, X down':$('venue').value==='8'?'Unsubscribed. Smash the three dishes in any order.':$('venue').value==='7'?'Notice Me, Senpai! Find Mia on the cosplay stage.':$('venue').value==='6'?'Grounds for Divorce. Find the hydrant in the west roastery.':$('venue').value==='5'?'Grab the Super Soaker. Sprint through the west marker with Shift.':$('venue').value==='4'?'Head west to the tiki bar. Find the washer in pool maintenance.':$('venue').value==='3'?'Trip either alarm with E, then climb to Toys.':$('venue').value==='2'?'Restore power northeast. E operates the sound desk.':$('venue').value==='1'?'Start the northwest washer with E.':'Soak the stage crew. Tab marks your targets.';
+  $('brief').textContent=Number($('venue').value)>=16?['E ladder or mail / Z duck','Ritual / Bells / Vigil','Two seals of three / Cool the Styx','E operate • Space forks • H fire hose','E pair • Spray vats or recall at MIRROR','Spray amps • E wash and expose • Rescue Biscuit','E rig vote and buzz • Spray cams • Hold trophy • E cut feed','E switch / start • Spray rig to boost • E tape • Lift SE or uplink NE'][Number($('venue').value)-16]:$('venue').value==='15'?'Feedback / E dive • Z crowd surf • Shoot on green':$('venue').value==='14'?'Ship Happens / Z brace • E operate • Tab map':$('venue').value==='13'?'Final Call / E check in • Tab flight map':$('venue').value==='12'?'Wedding / C champagne • Hold Q to shake • Right-click cork':$('venue').value==='11'?'Wet and Wild / B duck, right-click to pop, E slide':$('venue').value==='10'?'Water Works / Grab the BFG straight ahead.':$('venue').value==='9'?'Corporate Culture / Lift E up, X down':$('venue').value==='8'?'Unsubscribed. Smash the three dishes in any order.':$('venue').value==='7'?'Notice Me, Senpai! Find Mia on the cosplay stage.':$('venue').value==='6'?'Grounds for Divorce. Find the hydrant in the west roastery.':$('venue').value==='5'?'Grab the Super Soaker. Sprint through the west marker with Shift.':$('venue').value==='4'?'Head west to the tiki bar. Find the washer in pool maintenance.':$('venue').value==='3'?'Trip either alarm with E, then climb to Toys.':$('venue').value==='2'?'Restore power northeast. E operates the sound desk.':$('venue').value==='1'?'Start the northwest washer with E.':'Soak the stage crew. Tab marks your targets.';
   $('startBtn').textContent='START LEVEL';
 };
 $('startBtn').onclick=event=>{

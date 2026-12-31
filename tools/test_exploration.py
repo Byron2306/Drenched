@@ -74,7 +74,7 @@ window.audit=()=>{
   load(22);stats.cast=cast;stats.cleanTrial=clean;tvDuel();
   check(stats.round===Number(!cast&&clean),'vote');
  }
- for(const n of [8,19,20,21,22,23]){
+ for(const n of [8,16,17,18,19,20,21,22,23]){
   load(n);
   if([19,20,23].includes(n)){
    check(secrets.length===(n===20?5:6),'secret count');
@@ -113,6 +113,48 @@ window.audit=()=>{
    check(stats.round===next&&pathTo(28,[50,37,23,8][next]),'voted gate '+vote+second+' '+k);
    if(i===0)check(!pathTo(28,vote?37:23),'trial skip');
   }
+ }
+ // Both guarded transfer points and the ghost escort use the real sim clock.
+ for(const n of [16,17,18]){
+  load(n);check(secrets.length===6,'secret count');
+  if(n===16)room(7,28,9,28);
+  if(n===17)room(16,10,30,10);
+  if(n===18)room(24,18,30,18);
+  for(const d of secrets){
+   check(map[d.y][d.x]==='S','panel '+d.x+','+d.y);
+   if(d.passage)continue;
+   if(n===16&&d.x>=22){player.x=26.5;player.y=43.5}
+   else if(n===16){player.x=8.5;player.y=55.5}
+   check(pathTo(d.x-d.dx,d.y-d.dy),'secret route '+d.x+','+d.y);
+  }
+ }
+ load(16);
+ check(pathTo(17,32)&&!pathTo(8,5),'mail train closed');
+ at('TRANSFER');clock=5;endUse();check(!stats.transfer,'early transfer');
+ clock=10;endUse();check(stats.transfer&&pathTo(8,5),'crossing');
+ player.x=17.5;player.y=25.5;railStep(.05);
+ check(stats.steam>17,'mail vent');at('VENT');endUse();at('BRAKE');endUse();win();
+ load(17);at('RITUAL');endUse();at('ROSE');endUse();
+ check(pathTo(4,19)&&!pathTo(23,6),'vigil route');
+ at('VIGIL');endUse();player.x=3.5;player.y=20.5;cos=-1;sin=0;
+ for(let i=0;i<95;i++)haunt(.05);
+ check(stats.requiem&&stats.notes===2,'spirit escort');
+ at('MOON');endUse();check(pathTo(23,6),'crypt stair');at('PORTAL');endUse();win();
+ for(const direct of [true,false]){
+  load(18);
+  check(pathTo(8,14)&&pathTo(48,16)&&!pathTo(27,5),'high paths');
+  player.x=27.5;cos=0;sin=-1;player.y=39.5;quench();
+  check(!stats.bridge,'partial causeway');
+  for(let y=38;y>=30;y--){player.y=y+.5;quench()}
+  check(stats.bridge&&stats.notes===1&&!pathTo(27,5),'one seal');
+  if(direct){
+   player.x=9.5;player.y=26.5;
+   for(let j=0;j<12;j++)forgeSpray();
+  }else{
+   at('BLAST');endUse();player.y+=1;
+   for(let j=0;j<205;j++)hellStep(.05);
+  }
+  check(stats.notes===2&&pathTo(27,5)&&!props.some(a=>a.mark==='FORGE'||a.mark==='BLAST'),'Styx combination');
  }
  // Drive with the real vehicle radius, including turns at grid centres.
  const driveTo=(x,y)=>{
@@ -174,7 +216,7 @@ window.audit=()=>{
  player.x=59.5;player.y=13.5;
  for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
  check(stats.aired&&stats.wave===3,'broadcast');win();
- return '48 passage crossings, 11 alternate exits, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
+ return '48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))
