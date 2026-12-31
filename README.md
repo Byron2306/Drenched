@@ -1,6 +1,10 @@
-# Drenched · R29.4 Off Script
+# Drenched · R29.5 Hostile Takeover
 
-R29.4 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.5 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.5 · Hostile Takeover
+
+FÜKKEA starts with 32 enemies and six secrets, Match HQ with 32 and five, and The Manosphere with 36 and six. Pre-R29.5 mid-level checkpoints for these three maps restart at the entrance with the saved arsenal and difficulty. Other maps keep their existing checkpoint rules.
 
 ## R29.4 · Off Script
 
@@ -16,20 +20,20 @@ Run `python tools/test_exploration.py` with Playwright Chromium installed to che
 
 ## R29.1 · Return to venues 19–21
 
-Terms and Conditions keeps its R29.1 layout. Older mid-level checkpoints in Unsubscribed, The Ex Factor and Influencer Island restart at their new entrances with the saved arsenal and difficulty.
+Older mid-level checkpoints in Unsubscribed, The Ex Factor and Influencer Island restart at their new entrances with the saved arsenal and difficulty.
 
-- **Terms and Conditions** has 19 opening enemies, a double-height lobby, bank booths and reinforced lab wings.
+- **Terms and Conditions** now uses the R29.5 clone factory rules below.
 - **The Ex Factor** has four exes and 29 supporting enemies around a closed courtyard. The west archive holds evidence against Marcus.
 - **Influencer Island** has four contestants and 32 crew. Crew can be soaked during trials even while a contestant has immunity.
 
 ## Venue 22 · The Manosphere
 
-The convention is now a broadcast heist. An older Manosphere checkpoint starts at registration with its weapons and difficulty. Other venue checkpoints are unaffected.
+The convention has 36 opening enemies and six secrets. The catwalk joins the east rail to the transmitter above the studios.
 
 1. Press **E** at the yellow switch to change lines. The west pit has charging guards and tight turns. The east studios have moving belts. Tab shows the selected rail in cyan.
 2. Press **E** at the rig. Run ahead to ambush the delegates or stay close to move the rig faster. Spray it for a three-second boost that rams enemies in front. If someone jams the signal, return to the rig and hit **E**.
-3. Apex hunts you throughout the venue. Soak him to silence feedback, or lure his blasts into the crowd and leave him alive.
-4. Press **E** to steal the tape when the rig reaches the north stage. Take a backstage drop and sprint to the southeast skull lift. After 65 seconds, security starts arriving in waves. Press **E** at the lift to escape.
+3. Apex hunts you throughout the venue. Soak him to silence feedback, or lure his blasts into the crowd and leave him alive. Find MIX in the upper west loft and press E to suppress feedback and prevent jams on either line.
+4. Press **E** to steal the tape when the rig reaches the north stage. Take a backstage drop and sprint to the southeast skull lift. After 65 seconds, security starts arriving in waves. Press **E** at the lift to escape. Alternatively, take the tape to the northeast UPLINK and press E. Stay within four tiles in sight of the transmitter for twelve seconds across three waves. Leaving pauses the broadcast. The lift remains available.
 
 The offline build includes the original convention track and 14 recorded heckles. Roxy’s new replies play as timed captions. Her existing Patience outbursts retain their audio.
 
@@ -57,19 +61,19 @@ Three secret stashes, a new instrumental metal loop and fourteen exchanges. Ash 
 
 ## Venue 19 · Terms and Conditions
 
-1. Grab the Industrial Fire Hose to the right of the entrance. At either bank, press E on a profile. Cross the atrium and press E on his identical profile. Tab shows the names and highlights your selection. The east bank shuffles on each new run.
-2. A bad match raises Patience and can print an extra suitor. Pick again on the original side to change your selection. Three matches unlock the north factory. Check the south face of the central booth for a spam filter.
-3. Spray the three marked vats. Each replaces its missing clone every nine seconds. Breaking the glass recalls that line's active copy. Dodge the letters or get slowed.
-4. Take the ramp, dodge Cupid's heart volleys and watch for him to swap sides. At half health he upgrades to Premium. Press E at DELETE after soaking him.
+1. Take the hose near the entrance. Use E on identical profiles at opposite banks. Tab highlights the selected name. The east bank shuffles on each run.
+2. The first match opens the lab and shuts down its own line. Each active vat replaces a missing clone every nine seconds. Mix and match the remaining methods freely.
+3. Pair the remaining profiles, spray their vats or climb the northeast scanner ramp and press E at MIRROR. Keep the route clear as the copies walk back to the scanner. For a quiet exit, make three flawless pairs and find BLOCK behind the central booth.
+4. Otherwise take the centre ramp and dodge Cupid’s heart volleys. At half health he upgrades to Premium. Press E at DELETE after soaking him.
 
 The warehouse carries your loadout forward. Each pair and shattered vat saves a checkpoint. The 28 voiced lines include eleven suitor exchanges, the CEO, one call from Mia and a closing exchange. Nearby men build Patience just by talking.
 
 ## Venue 18 · FÜKKEA
 
-1. Find SHIFT A in the west bedrooms, then SHIFT B in east lighting. E moves the partitions. Shoot the secret panel north of the bedrooms for meatballs and a full Patience meter.
-2. Take the industrial hose on the stockroom approach. H selects it, left click blasts a wide jet and right click narrows it for damage. R refills. Clear incoming projectiles or hold the jet on a rack to bring it down.
-3. Press E by a forklift. W and S accelerate and reverse. Steer with the mouse or A/D. Shift boosts an empty truck. Drive into the marked racks to flatten enemies behind them and open the cross aisle. Watch the moving belt.
-4. Press Space beside LOAD to raise the pallet. Drive west and press Space at DOCK to lower it. E parks an empty truck. The ramp to dispatch is now open.
+1. Grab the hose ahead. Choose **one** bay with E. WEST opens the kitchen and sends your pallet east. EAST opens lighting and sends it west. Look behind the bedrooms for the lunch that lets you avoid the manager.
+2. H selects the hose, left click blasts a wide jet and right click narrows it for damage. R refills. Clear incoming projectiles or hold the jet on a rack to bring it down.
+3. Press E by a forklift. W and S accelerate and reverse. Steer with the mouse or A/D. Shift boosts an empty truck. Drive into the marked racks to flatten enemies behind them and open the cross aisle. Watch the moving belt. To keep the racks standing, take the southern freight ramp around the west rack and the northern service lane around the east rack.
+4. Press Space beside LOAD to raise the pallet. Drive to the opposite bay and press Space at DOCK to lower it. E parks an empty truck. Both dispatch approaches open.
 5. Bait the Store Manager into charging, dodge the meatballs and hit him when he stalls. Get out at the north exit on foot.
 
 The level adds 20 voiced lines and a 48-second instrumental metal loop. The game saves automatically when you board, lift, deliver or park. The train leads here with your equipment. R24B warehouse carryover is available through Continue Campaign in the same browser storage.
@@ -146,7 +150,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.4.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.5.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

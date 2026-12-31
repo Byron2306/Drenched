@@ -796,9 +796,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
                 return false;
               }
               for(const e of test.enemies)check(test.map[e.y|0][e.x|0]==='.'&&!test.props.some(a=>!a.used&&!a.parcel&&a.x===e.x&&a.y===e.y),'bad spawn '+e.x+' '+e.y);
-              check(path(7,39)&&!path(43,27),'showroom');use(7,39);check(test.stats.shiftA&&path(49,50),'A');
-              use(49,50);check(test.stats.shiftB&&path(43,27),'B');
-              at(43,32);check(test.slot===12,'hose pickup');at(43,23,Math.PI);
+              check(path(7,39)&&path(49,50)&&!path(43,27),'showroom');
+              at(28,53);check(test.slot===12,'hose pickup');
+              use(49,50);check(test.stats.bay==='EAST'&&path(43,27),'east bay');
+              at(43,23,Math.PI);
               for(let j=0;j<27;j++){fire();update(.06)}
               render();check(test.map[23][38]==='.'&&test.stats.broken===1,'hose collapse');
               use(43,27);check(test.stats.driving&&path(34,24),'forklift');
@@ -845,7 +846,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
               for(const e of test.enemies)check(test.map[e.y|0][e.x|0]==='.'&&!test.props.some(a=>!a.used&&!a.parcel&&a.x===e.x&&a.y===e.y),'bad spawn '+e.x+' '+e.y);
 
               keys.add('tab');render();keys.clear();
-              check(test.enemies.length===19,'opening roster');
+              check(test.enemies.length===32,'opening roster');
               check(test.props.every(a=>test.map[a.y|0][a.x|0]==='.'),'scenery embedded in wall');
               check(new Set(test.props.map(a=>a.y*64+a.x)).size===test.props.length,'overlapping scenery');
               check(!path(28,13)&&path(11,28)&&path(45,28),'lab locked');
@@ -853,18 +854,17 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
               const right=k=>test.props.find(a=>a.side===1&&a.profile===k).y|0;
               use(45,right(1));check(test.stats.badDates===1&&!test.stats.matches,'wrong match');
               use(45,right(0));resume();check(test.stats.matches===1,'save pair');
-              for(let k=1;k<3;k++){use(45,right(k));use(11,44-8*k)}
-              check(test.stats.matches===7&&path(28,13)&&!path(28,4),'lab open');
+              check(test.stats.matches===1&&test.stats.disabled===1&&path(28,13)&&!path(28,4),'lab open');
               if(!(test.inventory&4096))at(30,50);else{keys.clear();document.dispatchEvent(new KeyboardEvent("keydown",{key:"h"}))}check(test.slot===12,'hose');
               test.time(test.stats.batch+.1);update(.02);render();
               const clones=()=>test.enemies.filter(e=>e.copy!==undefined&&e.hp>0);
-              check(clones().length===3,'batch '+clones().length);
+              check(clones().length===2,'batch '+clones().length);
               const n=test.enemies.length;soak(clones()[0],99,4);test.time(test.stats.batch+.1);update(.02);
-              check(clones().length===3&&test.enemies.length===n,'clone recycling');
-              for(const [i,x] of [10,28,46].entries()){
+              check(clones().length===2&&test.enemies.length===n,'clone recycling');
+              for(const [i,x] of [[1,28],[2,46]]){
                 at(x,18);for(let j=0;j<26;j++){fire();update(.05)}render();
                 check(test.stats.disabled===(2<<i)-1&&!clones().some(e=>e.copy===i),'vat '+i);
-                if(i===0)resume();
+                if(i===1)resume();
               }
               check(path(28,2),'ramp');
               at(28,9);check(test.arena,'arena');const g=test.guru;g.wait=0;
@@ -1040,8 +1040,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
 
               const E=test.enemies;
 
-              check(E.length===22&&new Set(E.slice(0,21).map(e=>e.origin)).size===21,'roster');
-              check(test.secrets.length===4&&path(30,11)&&path(56,53),'open venue');
+              check(E.length===36&&new Set(E.slice(0,21).map(e=>e.origin)).size===21,'roster');
+              check(test.secrets.length===6&&path(30,11)&&path(56,53),'open venue');
               check(test.props.every(a=>test.map[a.y|0][a.x|0]==='.'),'buried prop');
               const rig=()=>test.props.find(a=>a.broadcast);
               keys.add('tab');render();keys.clear();

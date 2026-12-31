@@ -74,8 +74,12 @@ window.audit=()=>{
   load(22);stats.cast=cast;stats.cleanTrial=clean;tvDuel();
   check(stats.round===Number(!cast&&clean),'vote');
  }
- for(const n of [8,21,22]){
+ for(const n of [8,19,20,21,22,23]){
   load(n);
+  if([19,20,23].includes(n)){
+   check(secrets.length===(n===20?5:6),'secret count');
+   for(const d of secrets)check(map[d.y][d.x]==='S','lost panel '+d.x+','+d.y);
+  }
   const cells=new Set();
   for(const a of [...props,...enemies]){
    check(tile(a.x,a.y)==='.'&&!cells.has(cellOf(a)),'spawn '+a.x+','+a.y);
@@ -110,7 +114,67 @@ window.audit=()=>{
    if(i===0)check(!pathTo(28,vote?37:23),'trial skip');
   }
  }
- return '48 passage crossings, 11 alternate exits, rescue stairs and audience gate paths passed';
+ // Drive with the real vehicle radius, including turns at grid centres.
+ const driveTo=(x,y)=>{
+  const start=cellOf(player),goal=y*64+x,q=[start],prev=new Map([[start,null]]);
+  for(const c of q){
+   if(c===goal)break;
+   const u=(c&63)+.5,v=(c>>6)+.5;
+   for(const id of [c+1,c-1,c+64,c-64]){
+    const a=(id&63)+.5,b=(id>>6)+.5;
+    if(prev.has(id)||tile(a,b)!=='.'||!stepOK({x:u,y:v},a,b))continue;
+    if(props.some(p=>!p.used&&!p.parcel&&Math.hypot(p.x-a,p.y-b)<.34+p.r))continue;
+    prev.set(id,c);q.push(id);
+   }
+  }
+  check(prev.has(goal),'truck route '+x+','+y);
+  const path=[];
+  for(let c=goal;c!==start;c=prev.get(c))path.unshift(c);
+  for(const id of path){
+   const dx=((id&63)+.5-player.x)/10,dy=((id>>6)+.5-player.y)/10;
+   for(let i=0;i<10;i++)move(player,dx,dy,.34);
+   check(cellOf(player)===id,'truck blocked '+(id&63)+','+(id>>6));
+  }
+ };
+ for(const west of [true,false]){
+  load(19);enemies.forEach(e=>e.hp=0);
+  check(pathTo(7,38)&&pathTo(49,49)&&!pathTo(21,22),'both bays');
+  at(west?'WEST':'EAST');storeUse();
+  const x=west?20:43,y=west?20:26;
+  check(pathTo(x,y)&&!pathTo(21,8),'stock only');
+  player.x=x+.5;player.y=y+.5;storeUse();check(stats.driving,'board');
+  driveTo(35,24);forks();check(stats.load,'lift');
+  driveTo(west?48:15,west?25:20);forks();
+  check(stats.docked&&pathTo(21,8)&&pathTo(46,8),'dispatch stairs');
+ }
+ load(20);
+ check(!pathTo(28,8)&&pathTo(11,29)&&pathTo(45,29),'banks');
+ for(let i=0;i<3;i++){
+  for(const side of [0,1]){
+   const a=props.find(p=>p.side===side&&p.profile===i);
+   player.x=a.x;player.y=a.y+1;dateUse();
+  }
+  check(stats.disabled===(2<<i)-1,'matched line '+i);
+  check(pathTo(50,6)&&pathTo(28,8)===(i===2),'lab access');
+ }
+ at('BLOCK');dateUse();check(stats.backdoor,'clean delete');
+ load(20);stats.factory=true;stats.batch=0;stats.disabled=0;
+ enemies.forEach(e=>e.hp=0);dateStep();
+ at('MIRROR');dateUse();player.x=48.5;player.y=6.5;
+ for(let j=0;j<1600&&stats.disabled!==7;j++){
+  clock+=.05;dateStep();
+  for(const e of enemies)if(e.hp&&e.copy!==undefined)pursue(e,.05);
+ }
+ check(stats.disabled===7,'scanner '+stats.disabled+' '+JSON.stringify(enemies.filter(e=>e.hp).map(e=>[e.x,e.y])));
+ load(23);check(pathTo(4,18)&&pathTo(59,13),'gallery access');
+ at('MIX');conUse();check(stats.scramble,'mix');
+ at('UPLINK');conUse();check(!stats.upload,'early uplink');
+ stats.run=3;stats.escape=65;conUse();player.x=30.5;player.y=11.5;
+ conStep(.05);check(stats.upload===12,'distance');
+ player.x=59.5;player.y=13.5;
+ for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
+ check(stats.aired&&stats.wave===3,'broadcast');win();
+ return '48 passage crossings, 11 alternate exits, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))
