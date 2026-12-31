@@ -1,22 +1,26 @@
-# Drenched · R29.3 Exit Strategy
+# Drenched · R29.4 Off Script
 
-R29.3 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.4 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.4 · Off Script
+
+Choose Unsubscribed for a moving target and 38 enemies, The Ex Factor for a rescue, or Influencer Island to change the route by voting. Tab shows objectives. Look for green SPRAY panels along the way.
 
 ## R29.3 · Exit Strategy
 
 [Campaign design audit and spoilers](Drenched-Level-Audit.md) covers all 22 campaign venues and both previews. Shoot a green SPRAY panel from either side to find a new shortcut in every map. Both ends count as one secret. Start Level gives the current layout. Continue preserves your saved map and adds the new passage only where the wall is intact.
 
-Eleven venues now offer an alternative to the boss kill. Read the chapter briefing for the skill or exploration route. A successful boss escape earns at least A, and finding every secret on that escape earns S. On Influencer Island, A opens the west route and B opens the east route after the first two trials. Skip the bot vote and clear a trial without a retake to let the audience eliminate its contestant.
+Eleven venues now offer an alternative to the boss kill. Read the chapter briefing for the skill or exploration route. A successful boss escape earns at least A, and finding every secret on that escape earns S. On Influencer Island, the first vote sets the order of the next two trials. Skip the bot vote and clear a trial without a retake to let the audience eliminate its contestant.
 
 Run `python tools/test_exploration.py` with Playwright Chromium installed to check the passages, alternative victories, fire stairs and vote branches.
 
 ## R29.1 · Return to venues 19–21
 
-Choose **Start Level** for the redesigned maps. Continue keeps the geometry and cast of an existing checkpoint. The new renderer applies to both.
+Terms and Conditions keeps its R29.1 layout. Older mid-level checkpoints in Unsubscribed, The Ex Factor and Influencer Island restart at their new entrances with the saved arsenal and difficulty.
 
 - **Terms and Conditions** has 19 opening enemies, a double-height lobby, bank booths and reinforced lab wings.
-- **The Ex Factor** has four exes and 11 supporting enemies. The flat, recording stage, portrait galleries and penthouse each have different cover.
-- **Influencer Island** has four contestants and 16 crew enemies. Crew can be soaked during trials even while a contestant has immunity. The voting phase gives you a breather.
+- **The Ex Factor** has four exes and 29 supporting enemies around a closed courtyard. The west archive holds evidence against Marcus.
+- **Influencer Island** has four contestants and 32 crew. Crew can be soaked during trials even while a contestant has immunity.
 
 ## Venue 22 · The Manosphere
 
@@ -33,10 +37,10 @@ The offline build includes the original convention track and 14 recorded heckles
 
 The audience and live chat are simulated locally. For the first twelve seconds of each heat, use E beside either coloured podium to throw sixty extra votes behind that rule. You get one intervention per poll. A timeout resets the trial with extra time. Finish the trial to break immunity, then soak the contestant to open the next set.
 
-1. **Jax, Buzzer Run** — Hit 1 west, 2 north and 3 east with E. The audience chooses crosswinds or targeted water bombs.
-2. **Brody, Paparazzi** — Follow the northwest opening into the villa and spray three marked cameras. Drones fire from intact cameras or Blitz accelerates Brody’s volleys.
-3. **Zen, Immunity** — Take the northeast opening and spend ten seconds in total within 3.3 tiles of the trophy. Tides push you off course or Barrage adds coconut projectiles.
-4. **Max Hype, Final Cut** — Climb north. The three winning votes return in order during his three phases. Dodge the red circles and press E at CUT after he goes down.
+1. **Jax, Buzzer Run** — Hit 1 west, 2 north and 3 east with E. Gusts opens the villa first. Bombs opens the east pier to the lagoon first.
+2. **Brody, Paparazzi** — Spray the three cameras around the villa recording pit. Drones fire from intact cameras or Blitz accelerates Brody’s volleys.
+3. **Zen, Immunity** — Follow the trophy across the lagoon. Hold the centre for three seconds, the west for three and the east for four. Watch for tides or a coconut barrage.
+4. **Max Hype, Final Cut** — After both trials, climb north from the lagoon. The beach, villa and lagoon votes return during his three phases. Dodge the red circles and press E at CUT after he goes down.
 
 Each poll result and elimination saves a checkpoint. Three secret stashes, 28 recorded lines and an instrumental surf-metal loop are included in the offline file.
 
@@ -46,8 +50,8 @@ Julian has Biscuit. You can clear the first three rooms in any order. Each win s
 
 - **South studio** — Spray both amps to cut Ash's feedback shield. Grab the hose to your right if you arrived without one.
 - **West flat** — Laundry slows you down. Press E at the washer to start an eight-second spin cycle and soak Dean.
-- **East darkroom** — Marcus hides behind doubles. Use either camera with E to expose him for seven seconds. Repeat as needed.
-- **Penthouse** — Climb the north ramp after the three fights. Mute the two red phones with E to narrow Julian's volleys. Step clear of the red target before it goes off. After the fight, press E beside Biscuit.
+- **East darkroom** — Marcus hides behind doubles. Use either camera with E to expose him for seven seconds. Repeat as needed. Find the receipt above the west flat first to end the argument with one camera.
+- **Penthouse** — Climb the north ramp after the three fights. Mute the two red phones with E to narrow Julian's volleys. Step clear of the red target before it goes off. Mute both and grab Biscuit to flee through the west fire stairs under pursuit, or beat Julian and collect Biscuit directly.
 
 Three secret stashes, a new instrumental metal loop and fourteen exchanges. Ash and Marcus speak. Dean and Julian send texts. Roxy answers all four aloud. The previous Match HQ completion unlocks Continue Campaign in the same browser storage.
 
@@ -125,7 +129,7 @@ Each of these maps has three secrets. Shoot the cracked panels to open hidden ro
 - **No Rep** — Sprint with Shift through the RUN markers in Lockers, Weights and Steam. The east ramp loops back to the stairs. Cross the steam jets to reach the café.
 - **The Daily Grind** — Pick up the brew in the west roastery. Reach the east drive-through within 42 seconds. If it goes cold, take the open shortcuts back and brew again. Climb to the loft mic and head north.
 - **WeebCon** — Grab the sprinkler at check-in. Press 8 and fire near each LINK. Keep the sprinkler within 3.5 tiles with a clear line for 1.5 seconds. It recharges after 11 seconds. Beating Star Panic with E links the arcade for free. Climb the east gallery and the stage steps.
-- **Unsubscribed** — Both wings are open. Destroy the west, studio and suite transmitters in any order. Pick up the Ice Queen west of the raised studio. Take the roof stairs and leave through the north exit.
+- **Unsubscribed** — Hunt the LIVE drone around the studio and pool. Each optional dish jams it for seven seconds and permanently slows it. Grab the dropped tape, climb either wing and press E at ERASE before leaving north.
 - **Corporate Culture** — Shoot the cameras marked CAM on each of the first three floors. Break glass and desks to open firing lanes into the upper offices. Disable both shredders in Records. Use E to ride up and X to return. Dodge the stamp and soak the team to break Karen’s shield.
 - **Wet & Wild** — Press B for the duck and right-click to detonate. Ride the south and northwest slides with E and break the aquarium glass. Climb from the launch deck to VIP. Use the arena slides to expose the Moist Father in phase three.
 - **Till Death Do Us Part** — Shoot the LIVE rig in the rose maze. Press E at the DJ desk. Defend Mia for nine seconds of progress. Pink tiles move every 2.25 seconds and accelerate the takeover 2.5×. Leaving the ballroom pauses progress. Take the kitchen passage north to the marquee. Break both speakers during the shield phase and sidestep the golf cart.
@@ -142,7 +146,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.3.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.4.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

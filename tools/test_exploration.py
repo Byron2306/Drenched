@@ -68,17 +68,46 @@ window.audit=()=>{
  load(19);at('EXIT');stats.docked=true;storeUse();locked();at('LUNCH');storeUse();at('EXIT');storeUse();win();
  load(20);stats.matches=7;at('DELETE');dateUse();locked();at('BLOCK');dateUse();at('DELETE');dateUse();win();
  load(21);room(27,19,33,19);at('BISCUIT');exUse();locked();stats.muted=2;exUse();locked();
- check(stats.rescue&&map[40][30]==='X'&&pathTo(30,56),'fire stairs');
+ check(stats.rescue&&map[41][22]==='X'&&map[41][18]==='.'&&pathTo(30,56),'fire stairs');
  player.x=30.5;player.y=56.5;exStep(.01);win();
  for(const [cast,clean] of [[true,true],[false,false],[false,true]]){
   load(22);stats.cast=cast;stats.cleanTrial=clean;tvDuel();
   check(stats.round===Number(!cast&&clean),'vote');
  }
- for(const vote of [0,1]){
-  load(22);stats.results=[vote,vote,vote];stats.cleanTrial=true;
+ for(const n of [8,21,22]){
+  load(n);
+  const cells=new Set();
+  for(const a of [...props,...enemies]){
+   check(tile(a.x,a.y)==='.'&&!cells.has(cellOf(a)),'spawn '+a.x+','+a.y);
+   cells.add(cellOf(a));
+   if(a.id!==undefined)check(feet(a)+a.h<=roofZ[cellOf(a)]+.01,'headroom '+a.id+' '+a.x+','+a.y);
+  }
+ }
+ load(8);
+ check(!pathTo(23,1)&&pathTo(23,6),'roof access');
+ const air=props.find(a=>a.aircast);
+ Object.assign(player,{x:23.5,y:41.5,dir:-Math.PI/2,pitch:0});cos=0;sin=-1;fire();
+ check(air.durability<36,"pistol vs drone");
+ for(let i=0;i<850;i++){
+  broadcastStep(.05);
+  check(tile(air.x,air.y)==='.'&&!props.some(p=>p!==air&&p.r>.1&&Math.hypot(air.x-p.x,air.y-p.y)<.5),'drone collision '+air.x+','+air.y);
+ }
+ crumble(props.find(a=>a.relay),8);
+ const x=air.x,y=air.y;broadcastStep(.05);check(x===air.x&&y===air.y,'jam');
+ crumble(air,36);player.x=x;player.y=y;broadcastStep(.05);
+ player.x=23.5;player.y=6.5;eraseTape();check(stats.erased&&pathTo(23,1),'erase');
+ load(21);check(!pathTo(30,4)&&pathTo(14,14),'archive');
+ at('RECEIPT');exUse();at('PROOF');exUse();check(!enemies[2].hp,'alibi');
+ for(const vote of [0,1])for(const second of [0,1]){
+  load(22);stats.results=[vote,second,second];stats.cleanTrial=true;
+  const order=vote?[0,2,1,3]:[0,1,2,3];
   for(let i=0;i<3;i++){
-   player.y=[50,37,23][i];tvDuel();
-   check(stats.round===i+1&&pathTo(28,[37,23,8][i]),'voted gate '+i);
+   const k=order[i],next=order[i+1];
+   player.x=28.5;player.y=[50,37,23][k]+.5;
+   check(!pathTo(28,8),'early stage');
+   tvDuel();
+   check(stats.round===next&&pathTo(28,[50,37,23,8][next]),'voted gate '+vote+second+' '+k);
+   if(i===0)check(!pathTo(28,vote?37:23),'trial skip');
   }
  }
  return '48 passage crossings, 11 alternate exits, rescue stairs and audience gate paths passed';

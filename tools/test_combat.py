@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={conUse,tvUse,exUse,dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={eraseTape,conUse,tvUse,exUse,dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -350,7 +350,13 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.click("#continue")
     assert page.evaluate("test.stats.offline===1&&test.slot===8&&!test.guru")
     page.evaluate("""()=>{
-      test.cover.filter(p=>p.relay&&p.durability).forEach(p=>test.crumble(p,8));
+      const drone=test.cover.find(p=>p.aircast);
+      test.crumble(drone,36);
+      Object.assign(test.player,{x:drone.x,y:drone.y});test.update(.03);
+      if(!test.stats.tape)throw Error('Tape pickup');
+      Object.assign(test.player,{x:23.5,y:6.5});
+      test.eraseTape();
+      if(!test.stats.erased)throw Error('Erase');
       Object.assign(test.player,{x:23.5,y:1.5});test.update(.03)
     }""")
     assert page.inner_text("#heading")=="OFFLINE"
@@ -903,7 +909,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
 
               check(!path(30,4)&&path(5,32)&&path(50,22),'three branches');
               keys.add('tab');render();keys.clear();
-              check(test.enemies.length===15,'opening roster');
+              check(test.enemies.length===33,'opening roster');
               check(test.props.every(a=>test.map[a.y|0][a.x|0]==='.'),'scenery embedded in wall');
               check(new Set(test.props.map(a=>a.y*64+a.x)).size===test.props.length,'overlapping scenery');
               const e=test.enemies;
@@ -962,7 +968,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
 
 
               const E=test.enemies;
-              check(test.enemies.length===20,'opening roster');
+              check(test.enemies.length===36,'opening roster');
               check(test.props.every(a=>test.map[a.y|0][a.x|0]==='.'),'scenery embedded in wall');
               check(new Set(test.props.map(a=>a.y*64+a.x)).size===test.props.length,'overlapping scenery');
               check(test.inventory&4096,'R27 hose carry');
@@ -974,15 +980,15 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
               }
               keys.add('tab');render();keys.clear();
               check(path(10,50)&&path(46,50)&&!path(28,37),'beach gates');
-              poll(30,55,1);soak(E[0],100,4);check(E[0].hp===28,'immunity');
+              poll(26,55,0);soak(E[0],100,4);check(E[0].hp===28,'immunity');
               const crew=E.find(a=>a.extra);
               soak(crew,50,4);check(crew.hp<=0&&E[0].hp===28&&test.stats.round===0,'crew immunity leak');
               use(46,50);check(!test.stats.progress,'order');
               use(10,50);test.stats.left=.01;update(.05);check(test.stats.retakes===1&&!test.stats.progress,'retake');
-              test.stats.event=0;update(.05);check(test.stats.target,'bomb');
+              test.stats.event=0;update(.05);check(test.stats.results[0]===0,'villa vote');
               use(10,50);use(28,46);use(46,50);soak(E[0],100,4);
               check(path(7,35)&&!path(27,23),'villa opened');
-              poll(14,40,0);resume();check(test.stats.results.join()==='1,0','saved votes');
+              poll(14,40,0);resume();check(test.stats.results.join()==='0,0','saved votes');
               at(7,38);test.stats.event=0;update(.05);check(test.cups.some(a=>a.kind==='tvDrone'),'drones');
               for(const [x,y] of [[7,38],[27,34],[47,40]]){
                 at(x,y);for(let j=0;j<16;j++)update(.05);fire();render();
@@ -990,9 +996,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
               check(test.stats.live==='duel','camera hits '+test.stats.progress);soak(E[1],99,4);
               check(path(27,23)&&!path(28,4),'lagoon opened');
               poll(41,26,1);at(27,24);
-              for(let j=0;j<208;j++){p.hp=100;update(.05)}
+              for(const [x,y,frames] of [[27,24,62],[13,20,62],[42,25,84]]){at(x,y);for(let j=0;j<frames;j++){p.hp=100;update(.05)}}
               check(test.stats.live==='duel','hold');soak(E[2],99,4);resume();
-              check(path(28,4)&&test.stats.results.join()==='1,0,1','stage ramp');
+              check(path(28,4)&&test.stats.results.join()==='0,0,1','stage ramp');
               at(28,11);check(test.arena,'finale');const g=test.guru;
               for(const hp of [84,42,0]){soak(g,300,4);update(.05);render();check(g.hp===hp,'phase '+hp)}
               use(28,4);
@@ -1176,6 +1182,11 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
           const can=reachable();
           for(const a of props)if((a.task&&a.bit===bit||v===8&&a.relay)&&!can(a.x,a.y))throw Error('Goal '+v);
           if(v!==12)credit(bit);
+        }
+        if(v===8){
+          const drone=cover.find(a=>a.aircast);
+          test.crumble(drone,36);Object.assign(p,{x:drone.x,y:drone.y});update(.03);
+          Object.assign(p,{x:23.5,y:6.5});test.eraseTape();
         }
         if(v===12){
           test.crumble(cover.find(a=>a.radioRig),10);

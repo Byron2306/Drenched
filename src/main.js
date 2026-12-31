@@ -263,7 +263,7 @@ function backlot(){
  room(22,38,23,40,'3');room(33,31,34,33,'3');
  room(12,21,14,22,'3');room(36,23,38,24,'3');
  room(23,6,24,7,'3');room(32,6,33,7,'3');
- furnish(395,3.8,[[22,52],[34,52],[8,50],[47,52],[13,45],[43,45],[11,24],[42,25],[31,18]]);
+ furnish(395,3.8,[[22,52],[34,52],[8,50],[47,52],[13,45],[43,45],[11,24],[45,24],[31,18]]);
  furnish(396,1.04,[[20,55],[35,54],[22,51],[33,51],[16,49],[38,49],[25,38],[32,38],[28,31],[24,18],[32,19],[13,25],[41,22]]);
  furnish(397,2.25,[[16,55],[40,55],[9,46],[46,46],[17,23],[34,23]],.49);
  furnish(398,2.05,[[23,45],[33,45],[18,31],[37,31],[9,33],[46,34]],.46);
@@ -273,7 +273,7 @@ function backlot(){
  furnish(402,1.67,[[24,53],[32,49],[13,38],[42,34],[22,21],[30,10],[38,9]]);
  furnish(403,3.9,[[16,4],[40,4],[22,9],[35,9],[24,44],[32,44],[19,27],[35,27]]);
  furnish(404,2.5,[[19,5],[37,5],[24,10],[32,10],[23,31],[31,31]]);
- furnish(405,1.66,[[24,56],[37,52],[14,52],[42,51],[23,25],[32,18]]);
+ furnish(405,1.66,[[24,56],[37,52],[14,53],[42,51],[23,25],[32,18]]);
  furnish(406,.81,[[31,54],[22,48],[30,35],[39,37],[19,9],[33,5],[26,5]]);
  for(const y of [46,52])furnish(407,1.55,[[12,y],[44,y]]);
  for(const x of [15,18,21,35,38,41])furnish(407,1.55,[[x,11]]);
@@ -291,22 +291,22 @@ function memoryRooms(){
  room(23,53,25,53,'3');room(36,46,38,46,'3');
  room(5,35,7,35,'3');room(14,24,15,26,'3');
  room(47,31,49,31,'3');room(52,25,54,25,'3');
- room(24,26,26,26,'3');room(34,33,36,33,'3');
+ room(28,21,29,21,'3');room(32,23,33,23,'3');
  furnish(419,1.5,[[32,45],[27,43]]);
- furnish(420,1.2,[[24,52],[33,52],[39,50],[22,46],[32,48],[19,56],[25,32]]);
+ furnish(420,1.2,[[24,52],[33,52],[39,50],[22,46],[32,48],[19,56],[24,26]]);
  furnish(421,1.7,[[20,52],[40,48],[17,21]]);
- furnish(422,1.16,[[27,50],[37,54],[6,28],[14,36],[11,21],[34,28]]);
- furnish(423,2.25,[[4,22],[4,26],[12,20],[9,36],[17,32],[24,30],[36,25]]);
+ furnish(422,1.16,[[27,50],[37,54],[6,28],[14,36],[8,21],[36,27]]);
+ furnish(423,2.25,[[4,22],[4,26],[13,20],[9,36],[17,32],[22,27],[36,25]]);
  furnish(424,1.59,[[8,23],[13,26],[11,33],[17,35],[5,38]]);
  furnish(354,.58,[[7,30],[12,38],[16,25],[9,25]]);
  for(const x of [43,55]){
   furnish(425,2.8,[[x,24],[x,34]]);
   furnish(426,2.1,[[x,21],[x,37]]);
  }
- furnish(426,2.02,[[48,26],[52,32],[24,22],[36,36],[26,9],[35,9],[23,4],[37,4]]);
+ furnish(426,2.02,[[48,26],[52,32],[24,22],[38,36],[26,9],[35,9],[23,4],[37,4]]);
  furnish(425,2.56,[[25,43],[35,43],[27,4],[33,4]]);
  for(const x of [22,38])furnish(413,2.08,[[x,54],[x,44],[x,10],[x,15]]);
- for(const x of [27,33])furnish(411,2.35,[[x,35],[x,25],[x,15]]);
+ for(const x of [27,33])furnish(411,2.35,[[x,25],[x,15]]);
 }
 function headquarters(){
  room(13,39,14,40,'3');room(42,34,43,35,'3');
@@ -340,13 +340,20 @@ const production=[
  [22,50,0],[34,50,1],[9,52,2],[42,47,0],[30,47,2],
  [11,35,0],[20,38,1],[31,34,2],[44,37,1],
  [17,26,1],[26,19,0],[33,21,2],[40,23,0],
- [21,8,0],[36,8,1],[30,6,2]
+ [21,8,0],[36,8,1],[30,6,2],
+ [7,49,2],[15,54,0],[29,52,1],[41,55,2],[49,51,1],
+ [8,34,1],[17,31,0],[26,40,2],[36,37,1],[46,33,0],
+ [11,22,2],[23,20,1],[32,25,0],[44,18,2],[18,7,0],[39,6,1]
 ];
 const entourage=[
  [24,49,0],[36,51,1],[28,46,2],
  [10,24,1],[16,31,2],[8,37,0],
  [46,23,0],[54,32,1],[48,36,2],
- [26,12,0],[34,12,2]
+ [26,12,0],[34,12,2],
+ [18,51,2],[39,53,0],[31,43,1],[23,56,1],[40,46,2],
+ [7,13,2],[13,15,1],[4,30,0],[14,23,2],[18,39,1],
+ [48,14,0],[55,17,2],[52,24,1],[44,33,2],[52,39,0],
+ [30,6,2],[24,14,0],[36,5,1]
 ];
 function supportStep(e,dt){
  const tv=level===22,k=tv?tvZone(player.y):exZone(player.x,player.y);
@@ -374,6 +381,13 @@ function supportStep(e,dt){
 // Influencer Island. All audience events run on the simulation clock.
 const tvNames=['JAX','BRODY','ZEN','MAX HYPE'];
 const tvHP=[28,36,32,126];
+const trophySpots=[[27,23],[13,20],[42,25]];
+function trophySpot(){return trophySpots[stats.progress<3?0:stats.progress<6?1:2]}
+function placeTrophy(){
+ const a=props.find(p=>p.id===370),[x,y]=trophySpot();
+ // The lit target is a floor pickup, not a collision wall.
+ a.x=x+.5;a.y=y+.5;a.mark='HOLD';a.r=0;a.parcel=true;
+}
 const tvShows=['BUZZER RUN','PAPARAZZI','IMMUNITY','FINAL CUT'];
 const tvChoices=[['GUSTS','BOMBS'],['DRONES','BLITZ'],['TIDE','BARRAGE']];
 const tvDoors=[[14,43,18,43],[37,29,41,29],[25,15,31,15]];
@@ -406,29 +420,54 @@ function island(){
  landmark(370,27,23,'HOLD',1.48);
  landmark(374,28,4,'CUT',1.93);
  for(const [x,y] of [[8,52],[47,48],[13,32],[39,38],[17,25],[34,17],[17,7],[39,7]])prop(17,x,y,.5,.05);
- stash(4,51,-1,0,166);stash(51,34,1,0,185);stash(7,21,-1,0,167);
- backlot();guests([[28,50,0],[28,37,1],[27,18,2],[28,8,3],...production]);
+ stash(4,51,-1,0,166);stash(4,35,-1,0,185);stash(7,21,-1,0,167);
+ backlot();
+ // Tidal cuts force the beach run onto two piers and a raised promenade.
+ room(13,50,19,52,'3');room(23,47,26,51,'3');
+ room(31,46,32,48,'3');room(38,50,42,50,'3');
+ room(31,55,33,57,'3');room(9,56,13,57,'3');
+ room(43,56,47,57,'3');room(5,53,7,54,'3');
+ for(let y=44;y<61;y++)for(let x=1;x<57;x++)if(map[y][x]==='3'&&
+   (y>=55||x<5||x>=51||x>=13&&x<=19&&y>=50))map[y][x]='2';
+ // Villa galleries wrap a sunken recording pit.
+ room(15,35,16,38,'3');room(22,33,25,35,'3');
+ room(27,38,31,40,'3');room(36,33,39,34,'3');
+ room(24,30,25,31,'3');room(40,36,41,37,'3');
+ // Lagoon boardwalk, spectator boxes and western bypass.
+ room(15,24,19,24,'3');room(23,26,30,28,'3');
+ room(31,21,32,23,'3');room(40,19,42,21,'3');
+ room(15,16,18,17,'3');room(8,25,10,26,'3');
+ room(14,7,15,9,'3');room(37,8,37,10,'3');
+ // A vote for B takes the outside express pier straight to the lagoon.
+ room(47,24,55,26);room(53,24,55,50);room(50,48,53,50);
+ room(53,43,55,43,'X');
+ furnish(407,1.6,[[52,24],[55,31],[53,38],[55,46]]);
+ prop(17,54,35,.5,.05);
+ guests([[28,50,0],[28,37,1],[27,18,2],[28,8,3],...production]);
  Object.assign(player,{x:28.5,y:58.5,dir:-Math.PI/2});
  if(!(inventory&4096))prop(328,30,57,.83,.05);
  pickup(26,57,1);
 }
-function tvZone(y){return y>=43?0:y>=29?1:y>=15?2:3}
+function tvZone(y,x=player.x){return x>=52&&y<43?2: y>=43?0:y>=29?1:y>=15?2:3}
 function tvLabel(a){
+ if(a.poll===0)return a.side?'PIER':'VILLA';
  if(a.poll!==undefined)return tvChoices[a.poll][a.side];
  return a.mark;
 }
 function tvHint(){
  const a=nearEnd(),r=stats.round;
  if(!guru.hp)return 'E / CUT FEED';
+ if(r===3&&tvZone(player.y)===1)return stats.returnGate?.[0]>28?'LAGOON NE':'LAGOON NW';
  if(r===3)return arena?(stats.target?'DODGE THE MARK':'SOAK MAX HYPE'):'RAMP NORTH';
  if(tvZone(player.y)!==r){
-  const right=stats.gate?stats.gate[0]>28:r===2;
-  return (r===1?'VILLA ':'LAGOON ')+(right?'NE':'NW');
+  if(stats.reverseShow&&r===2)return 'PIER EAST / NORTH';
+  if(stats.reverseShow&&r===1)return stats.gate[0]>28?'VILLA / SE':'VILLA / SW';
+  return (r===1?'VILLA ':'LAGOON ')+(stats.gate?.[0]>28?'NE':'NW');
  }
  if(stats.live==='poll')return stats.cast?'VOTE RIGGED':a?.poll===r?'E / '+tvLabel(a):'NO VOTE / 1 TRY';
  if(stats.live==='duel')return 'SOAK '+tvNames[r];
  if(r===0)return 'E / BUZZ '+(stats.progress+1);
- return r===1?'SPRAY CAMERAS':'HOLD TROPHY';
+ return r===1?'SPRAY CAMERAS':stats.progress<3?'HOLD MID':stats.progress<6?'HOLD WEST':'HOLD EAST';
 }
 function tvStart(){
  const r=stats.round;
@@ -448,7 +487,7 @@ function tvUse(){
   stats.cast=true;stats.ballot[a.side]+=60;
   window.sfx.bell(2);tell('BOT FARM / 60 VOTES');return;
  }
- if(stats.live!=='trial')return;
+ if(stats.live!=='trial'||tvZone(player.y)!==r)return;
  if(r===0&&a.buzz!==undefined){
   if(a.buzz!==stats.progress)return tell('FIND BUZZ '+(stats.progress+1));
   a.mark=null;stats.progress++;window.sfx.bell(stats.progress-1);
@@ -468,7 +507,7 @@ function tvShot(){
 function tvTrial(){
  const r=stats.round;
  stats.live='trial';stats.left=[36,42,32][r]+Math.min(15,5*stats.strikes);
- stats.progress=0;stats.event=1.5;stats.target=null;
+ stats.progress=0;if(r===2)placeTrophy();stats.event=1.5;stats.target=null;
  for(const a of props){
   if(a.poll===r)a.mark=null;
   if(r===0&&a.buzz!==undefined)a.mark='BUZZ '+(a.buzz+1);
@@ -505,10 +544,15 @@ function tvHit(e,amount){
  stats.kos++;stats.target=null;arena=false;cups.length=0;finisher(e);
  if(k===3){stats.live='off';window.sfx.call(505);tell('E / CUT THE FEED')}
  else{
-  // Live votes also decide which way the crew moves the set.
-  const east=stats.results[k]===1;
-  const gate=k===0&&east?[38,43,42,43]:k===1&&!east?[15,29,19,29]:tvDoors[k];
-  room(...gate);stats.gate=gate;stats.round++;stats.live='walk';
+  // East opens the offshore pier. Reverse runs return through the lagoon
+  // after the villa rather than bypassing either trial.
+  if(k===0)stats.reverseShow=stats.results[0]===1;
+  const first=stats.reverseShow?2:1;
+  const next=k===0?first:k===first?3-k:3;
+  const gate=next===3?tvDoors[2]:k===0?(stats.reverseShow?[53,43,55,43]:tvDoors[0]):
+   stats.results[k]===1?tvDoors[1]:[15,29,19,29];
+  room(...gate);if(next===3)stats.returnGate=stats.gate;
+  stats.gate=gate;stats.round=next;stats.live='walk';
   player.hp=Math.min(100,player.hp+30);window.sfx.call(485+6*k);
   tell(tvNames[k]+' OUT / '+tvHint());
  }
@@ -529,7 +573,7 @@ function tvStep(dt){
   }
   if(stats.left<=0){
    const [a,b]=stats.ballot;
-   stats.results.push(a===b?Number(Math.random()<.5):Number(b>a));
+   stats.results[r]=a===b?Number(Math.random()<.5):Number(b>a);
    window.sfx.call(483+6*r);tvTrial();saveRun();
   }
   return;
@@ -539,9 +583,13 @@ function tvStep(dt){
   if(stats.left<=0){
    stats.cleanTrial=false;stats.strikes++;stats.retakes++;annoy(25);tvTrial();tell('RETAKE / EXTRA TIME');return;
   }
-  if(r===2&&Math.hypot(player.x-27.5,player.y-23.5)<3.3){
-   stats.progress+=dt;
-   if(stats.progress>=10){tvDuel();return}
+  if(here&&r===2){
+   const spot=trophySpot(),[x,y]=spot;
+   if(Math.hypot(player.x-x-.5,player.y-y-.5)<2.35&&clearLine(player,{x:x+.5,y:y+.5})){
+    stats.progress+=dt;
+    if(stats.progress>=10){tvDuel();return}
+    if(trophySpot()!==spot){placeTrophy();tell(tvHint());window.sfx.play('fill')}
+   }
   }
  }
  if(!here)return;
@@ -582,7 +630,7 @@ function tvStep(dt){
 }
 function tvHUD(){
  const r=stats.round;
- type(r===3?'FINAL':'LIVE '+r+'/3',14,13,pink);
+ type(r===3?'FINAL':'LIVE '+(r&&stats.reverseShow?3-r:r)+'/3',14,13,pink);
  if(stats.live==='poll'){
   const [a,b]=stats.ballot,total=a+b,pct=total?Math.round(100*a/total):50;
   const l=(w>>1)-87;
@@ -620,8 +668,17 @@ const exNames=['ASH','DEAN','MARCUS','JULIAN'];
 const exLife=[42,48,40,120];
 function exHouse(){
  newVenue(61,61);
- room(23,22,37,37);room(27,19,33,42);
- room(19,27,41,32);
+ // The recording studio has two loading stairs. No interior crossroads.
+ room(21,20,39,24);room(27,20,33,26);
+ room(17,20,24,23);room(36,21,44,24);
+ room(14,38,24,40);room(21,40,24,43);
+ room(37,36,46,39);room(37,38,40,43);
+ room(41,37,43,37,'3');
+ room(4,10,11,20);room(9,12,18,16);
+ room(51,11,56,20);room(43,11,53,15);
+ room(6,14,7,16,'3');room(50,13,52,13,'3');
+ room(22,25,24,29);room(36,25,38,30);
+ room(25,38,26,39);
  room(16,42,44,58);
  for(const x of [26,34]){
   prop(357,x,47,1.95,.26);
@@ -629,12 +686,23 @@ function exHouse(){
  }
  prop(349,29,45,1.12,.35);
  room(3,19,19,40);room(41,19,57,40);
+ room(17,27,19,31,'3');room(41,27,44,30,'3');
+ room(23,54,27,55,'3');room(35,55,37,56,'3');
+ room(30,46,31,48,'3');room(26,46,27,46,'3');
+ room(21,20,22,21,'3');room(38,23,39,24,'3');
+ room(10,20,12,22,'3');room(48,20,50,21,'3');
+ room(39,37,40,37,'3');
  room(20,2,40,18);room(27,19,33,19,'X');
  for(const x of [21,37]){
   room(x,48,x+1,51,'3');room(x,6,x+1,8,'3');
   prop(349,x,44,1.3,.36);prop(359,x,16,1.7,.28);
  }
- for(const x of [25,35])for(const y of [24,35])prop(359,x,y,1.65,.3);
+ for(const x of [25,35])prop(359,x,24,1.65,.3);
+ landmark(355,15,14,'RECEIPT',1.2);
+ furnish(351,1,[[5,12],[8,17],[13,12],[18,16]]);
+ furnish(425,2,[[44,12],[49,15],[55,12]]);
+ furnish(420,1.2,[[24,28],[38,28],[23,21],[37,21]]);
+ prop(17,46,13,.5,.05);prop(17,29,24,.5,.05);
  for(const x of [18,42])landmark(347,x,46,'AMP',1.6).rig=true;
  prop(348,25,44,1.4);prop(348,36,52,1.3);
  for(const x of [18,42])prop(349,x,55,1.2);
@@ -647,11 +715,11 @@ function exHouse(){
   prop(357,x,20,1.65,.32);prop(358,x,38,.85,.32);
  }
  for(const y of [22,37])landmark(355,50,y,'PROOF',1.35);
- for(const x of [42,56])prop(356,x,29,1.9,.25);
+ for(const x of [45,56])prop(356,x,29,1.9,.25);
  for(const x of [23,37])landmark(360,x,12,'MUTE',1.3);
  landmark(361,30,4,'BISCUIT',.92);
  prop(362,30,2,1.85,.45);
- for(const [x,y] of [[19,53],[40,53],[16,30],[8,39],[43,31],[55,23],[30,29],[20,10],[40,10]])prop(17,x,y,.5,.05);
+ for(const [x,y] of [[19,53],[40,53],[16,30],[8,39],[43,31],[55,23],[30,25],[20,10],[40,10]])prop(17,x,y,.5,.05);
  stash(15,49,-1,0,185);stash(2,29,-1,0,166);stash(58,33,1,0,167);
  memoryRooms();guests([[30,52,0],[8,29,1],[51,29,2],[30,9,3],...entourage]);
  Object.assign(player,{x:30.5,y:56.5,dir:-Math.PI/2});
@@ -660,7 +728,7 @@ function exHouse(){
 }
 function exZone(x,y){return y>=42?0:x<=20?1:x>=40?2:y<19?3:-1}
 function exHint(){
- if(stats.rescue)return player.y<28?'DOG / WEST VIA FLAT':player.y<42?'FLAT SW / FIRE EXIT':'HOME / SOUTH CENTRE';
+ if(stats.rescue)return player.y<20?'DOWN SOUTH RAMP':player.y<28?'DOG / WEST FLAT':player.y<42?'FIRE EXIT / SE':'HOME / SOUTH CENTRE';
  const a=nearEnd(),k=exZone(player.x,player.y),e=enemies[k];
  if(a?.mark==='PROOF'&&e?.open>clock)return 'SOAK MARCUS';
  if(a?.mark==='WASH'&&e?.open>clock)return 'SOAK DEAN';
@@ -677,13 +745,20 @@ function exHint(){
 }
 function exUse(){
  const a=nearEnd();if(!a)return;
+ if(a.mark==='RECEIPT'){
+  stats.receipt=true;a.mark=null;
+  tell('RECEIPT / CONFRONT MARCUS');saveRun();return;
+ }
  if(a.mark==='BISCUIT'){
   if(guru.hp){
    if(stats.muted!==2)return tell('MUTE BOTH OR SOAK JULIAN');
    stats.rescue=true;a.used=true;a.mark=null;refreshCover();
    // Julian shutters the studio. Use the flat's fire stair on the way back.
-   room(27,40,33,40,'X');room(17,41,19,41);
-   for(const [x,y] of [[21,29],[15,37],[23,48],[31,54]]){
+   room(17,41,19,41);
+   for(const [l,r] of [[21,24],[37,40]])for(let x=l;x<=r;x++){
+    if(!enemies.some(e=>e.hp>0&&Math.abs(e.y-41.5)<.8&&Math.abs(e.x-x-.5)<.8))map[41][x]='X';
+   }
+   for(const [x,y] of [[23,22],[15,37],[23,48],[31,54]]){
     const n=enemies.length;wake(n%3,x+.5,y+.5);
     if(enemies.length>n)Object.assign(enemies[n],{extra:true,section:exZone(x,y),origin:2});
    }
@@ -698,7 +773,12 @@ function exUse(){
   const e=enemies[1];if(clock<e.open)return;e.open=clock+8;e.wind=0;e.wait=2;
   stats.slowUntil=0;annoy(15);window.sfx.play('burst');tell('SPIN CYCLE / FIRE');
  }else if(a.mark==='PROOF'){
-  const e=enemies[2];if(clock<e.open)return;e.open=clock+7;e.hidden=false;e.wind=0;e.wait=2;
+  const e=enemies[2];if(clock<e.open)return;
+  if(stats.receipt&&e.hp){
+   // A timestamp and the original receipt disprove his entire alibi.
+   e.hidden=false;e.started=true;exHit(e,e.hp);tell('ALIBI SHREDDED');saveRun();return;
+  }
+  e.open=clock+7;e.hidden=false;e.wind=0;e.wait=2;
   window.sfx.play('fill');tell('TIMESTAMP / REAL ONE EXPOSED');
  }else return tell('AIM AT THE AMP AND SPRAY');
 }
@@ -735,7 +815,7 @@ function exHit(e,amount){
   stats.order.push(k);window.sfx.call(457+6*k);
   if(stats.order.length===3)room(27,19,33,19);
  }else patience=100;
- for(const p of props)if(p.mark&&exZone(p.x,p.y)===k&&p.mark!=='BISCUIT')p.mark=null;
+ for(const p of props)if(p.mark&&p.mark!=='RECEIPT'&&exZone(p.x,p.y)===k&&p.mark!=='BISCUIT')p.mark=null;
  tell(exHint());saveRun();
 }
 function exStep(dt){
@@ -1151,6 +1231,13 @@ function hose(){
  let connected=false;
  const wall=trace(cos,sin);
  if(wall<=14&&Math.abs(player.pitch*wall)<.45)uncover();
+ if(level===8)for(const a of cover){
+  const x=a.x-player.x,y=a.y-player.y,d=x*cos+y*sin;
+  if(a.durability&&d>0&&d<Math.min(14,wall)&&Math.abs(x*sin-y*cos)<.55&&
+    Math.abs(feet(player)+.64+player.pitch*d-feet(a)-(a.bob||0)-a.h/2)<.62&&clearLine(player,a)){
+   connected=true;crumble(a,2);
+  }
+ }
  for(let i=cups.length-1;i>=0;i--){
   const b=cups[i],dx=b.x-player.x,dy=b.y-player.y,d=dx*cos+dy*sin;
   if(d>0&&d<Math.min(14,wall)&&Math.abs(dx*sin-dy*cos)<.55){
@@ -2096,8 +2183,8 @@ function boardingHUD(){
 
 function zone(x,y){
  if(level===23)return panels[hall(x,y)];
- if(level===22)return ['BEACH','VILLA','LAGOON','LIVE SET'][tvZone(y)];
- if(level===21)return ['STUDIO','THE FLAT','DARKROOM','PENTHOUSE'][exZone(x,y)]||'MEMORY LANE';
+ if(level===22)return x>=52?'PIER':['BEACH','VILLA','LAGOON','LIVE SET'][tvZone(y,x)];
+ if(level===21)return y<17&&x<19?'ARCHIVE':y<17&&x>42?'GANTRY':['STUDIO','THE FLAT','DARKROOM','PENTHOUSE'][exZone(x,y)]||'MEMORY LANE';
  if(level===20)return y<11?'CEO SUITE':y<25?'CLONE LAB':x<16?'WEST BANK':x>40?'EAST BANK':'MATCH HQ';
  if(level===19)return y<15?'DISPATCH':x<15&&y>26&&y<34?'MEATBALLS':y<35?'STOCKROOM':x<17?'BEDROOMS':x<28?'KITCHENS':x<40?'LOUNGE':'LIGHTING';
  if(level===16)return x>20?'ROOFTOP':y>44?'QUIET CAR':y>28?'BAGGAGE':y>14?'DINING CAR':'ENGINE';
@@ -2110,7 +2197,7 @@ function zone(x,y){
  if(level===11)return y<12?'VIP DECK':y>=40?'ENTRY':y>=33&&y<37?'LAZY RIVER':x<15?'PIRATES':x>=34?'AQUARIUM':y<18?'SERVICE':'WAVE POOL';
  if(level===10)return y<11?'TURBINE':x<13?'INTAKE':x>29?'OUTFLOW':y>34?'TEST BAY':'PUMP HALL';
  if(level===9)return ['LOBBY','CUBICLES','RECORDS','HR'][floorAt({x,y})];
- if(level===8)return y<15?'ROOFTOP':x<15?'WEST WING':x>33?'PENTHOUSE':y<30?'STUDIO':'POOL PARTY';
+ if(level===8)return y<15?'ROOFTOP':x<15?'WEST WING':x>33?'EAST SUITE':y<30?'STUDIO':'POOL PARTY';
  if(level===7)return y<14?(x<12?'VIP LOUNGE':'COSPLAY'):x<13?(y<29?'ARCADE':'MERCH'):x>=35?(y>=30?'GARAGE':'PANELS'):y<32?'ART ALLEY':'CHECK IN';
  if(level===6)return y<14?'STUDIO':y>=32?'TERRACE':x<17?'ROASTERY':x>28?'DRIVE THRU':y<21?'LOFT':'CAFE';
  if(level===5)return y<12?(x>31?'CAFE':'STEAM ROOM'):x<12?'LOCKERS':x>=29?'FREE WEIGHTS':y<23?'BOXING':'CARDIO';
@@ -2924,38 +3011,69 @@ function reviewHit(amount){
 
 function villa(){
  newVenue(47,46);
- room(14,31,32,42);room(20,42,26,44);room(17,34,19,37,'2');room(27,34,29,37,'2');
- room(3,29,11,41);room(11,38,14,39);room(4,18,10,29);
+ room(14,31,32,42);room(20,42,26,44);
+ room(17,34,19,37,'2');room(27,34,29,37,'2');
+ room(3,29,11,41);room(11,38,14,39);room(4,17,10,29);
  room(6,32,8,35,'2');room(7,22,8,25,'2');
- room(10,20,16,20);lock(12,20,0);
- room(16,17,30,28);room(20,20,21,24,'2');room(25,20,26,24,'2');
- room(23,28,23,31);lock(23,30,0);
- room(35,18,42,40);room(38,22,40,25,'2');room(37,31,39,35,'2');
- room(30,26,35,26);lock(33,26,1);
- room(32,38,35,38);lock(33,38,1);
- room(23,12,23,17);lock(23,14,2);
- room(12,2,34,12);room(16,5,17,7,'2');room(29,5,30,7,'2');
- room(22,1,24,2);
+ room(10,19,16,21);room(16,17,30,28);
+ // Suspended mixing desk above a sunken dance floor. Both wings climb to the roof.
+ room(20,20,21,24,'2');room(25,20,26,24,'2');
+ room(35,17,42,40);room(38,22,40,25,'2');room(37,31,39,35,'2');
+ room(30,18,35,20);room(30,26,35,28);room(32,38,35,39);
+ room(5,9,10,17);room(36,7,40,17);
+ room(5,3,18,10);room(13,5,37,10);room(30,2,40,8);
+ room(11,6,13,7,'2');room(31,5,32,7,'2');
+ room(17,2,26,6);room(22,1,24,2);room(21,8,26,10,'3');
+ room(18,11,28,13);room(17,10,19,11);room(27,10,29,11);
+ room(22,2,24,2,'X');
  stash(2,37,-1,0,30);stash(43,28,1,0,17);
- for(const [id,x,y] of [[27,5,19],[28,29,18],[29,41,19],[25,23,1]])prop(id,x,y,.94,.06);
- if(!(inventory&256))prop(149,14,20,.9,.06);
+ prop(25,23,1,.94,.06);
+ Object.assign(prop(134,23,39,.65,.46),{aircast:true,bob:.36,leg:1,parcel:true,durability:36});
+ if(!(inventory&256))prop(149,14,21,.9,.06);
  pickup(15,38,1);pickup(10,30,2);pickup(39,37,3);
  if(!(inventory&16))prop(84,24,33,.87,.07);
  if(!(inventory&64))prop(109,35,22,.9,.08);
  if(!(inventory&128))prop(130,20,27,.78,.08);
- for(const [x,y] of [[16,40],[30,40],[15,32],[31,32],[13,10],[33,10],[34,38]])prop(138,x,y,1.25,.29);
- for(const [x,y] of [[17,33],[28,39],[4,34],[36,30],[31,10]])prop(142,x,y,.75,.29);
- for(const [x,y] of [[21,36],[25,38],[21,40]])prop(143,x,y,.58,.19);
- for(const [x,y] of [[4,27],[10,37],[16,18],[22,24],[28,19],[30,27],[36,37],[40,28],[20,7],[26,7]])prop(135,x,y,1.17,.18);
+ for(const [x,y] of [[16,40],[30,40],[15,32],[31,32],[13,10],[33,10],[35,37]])prop(138,x,y,1.25,.29);
+ for(const [x,y] of [[17,33],[28,39],[4,34],[37,30],[31,10]])prop(142,x,y,.75,.29);
+ for(const [x,y] of [[21,36],[25,37],[21,40]])prop(143,x,y,.58,.19);
+ for(const [x,y] of [[4,27],[10,37],[16,18],[22,24],[28,19],[30,27],[37,37],[40,28],[20,7],[26,7]])prop(135,x,y,1.17,.18);
  for(const [x,y] of [[18,19],[28,21],[40,36],[7,30],[18,11],[28,11]])prop(136,x,y,1.1,.21);
- for(const [x,y] of [[17,23],[24,18],[41,26]])prop(144,x,y,.95);
- for(const [x,y] of [[4,40],[9,19],[16,27],[27,26],[41,38],[35,19],[14,6],[32,6]])prop(17,x,y,.5,.05);
- for(const [x,y] of [[14,4],[32,4],[23,8]])Object.assign(prop(146,x,y,1.1,.33),{relay:8});
- for(const [x,y,t] of [[13,37,'WEST'],[13,40,'WEST'],[15,19,'ICE'],[22,29,'STUDIO'],[24,29,'STUDIO'],[33,37,'SUITE'],[32,25,'SUITE'],[22,15,'ROOF'],[24,15,'ROOF'],[23,0,'EXIT']])sign(x,y,t);
+ for(const [x,y] of [[17,23],[24,19],[41,26]])prop(144,x,y,.95);
+ for(const [x,y] of [[4,40],[9,19],[16,27],[27,26],[41,38],[35,19],[14,6],[33,6]])prop(17,x,y,.5,.05);
+ for(const [i,[x,y]] of [[5,19],[29,19],[41,19]].entries())
+  Object.assign(prop(146,x,y,1.1,.33),{relay:8,bit:1<<i});
+ landmark(145,23,5,'ERASE',1.25);
+ sign(23,0,'EXIT');
  guests([[23,37,1],[26,33,0],[15,35,3],[9,39,2],[5,36,0],[10,32,1],[5,27,3],[9,21,0],
  [18,22,1],[23,25,2],[24,22,0],[28,23,3],[27,18,1],[36,27,0],[40,29,2],[41,35,1],[36,39,3],[36,21,3],[41,20,0],
- [19,9,0],[26,5,2],[27,8,1],[14,8,3],[31,9,0]]);
+ [19,9,0],[26,5,2],[27,8,1],[14,8,3],[31,9,0],
+ [7,11,2],[9,5,0],[6,6,1],[17,6,0],[24,12,3],[34,6,2],[39,9,1],[37,14,0],
+ [13,21,3],[31,19,0],[23,19,2],[5,31,2],[32,39,0],[40,33,2]]);
  Object.assign(player,{x:23.5,y:43.5,dir:-Math.PI/2});
+}
+// A single unbroken circuit. The drone flies above pickups and cannot pin actors.
+const broadcastLoop=[[23,39],[5,39],[5,20],[17,20],[17,18],[36,18],[36,38],[23,38]];
+function broadcastStep(dt){
+ if(stats.tape)return;
+ const a=props.find(p=>p.aircast);
+ if(!a.durability){
+  if(Math.hypot(a.x-player.x,a.y-player.y)<1.25&&clearLine(player,a)){
+   stats.tape=true;a.used=true;tell('TAPE / ROOF VIA WINGS');window.sfx.play('fill');saveRun();
+  }
+  return;
+ }
+ const [x,y]=broadcastLoop[a.leg],dx=x+.5-a.x,dy=y+.5-a.y,d=Math.hypot(dx,dy);
+ const travel=Math.min(d,dt*(clock<stats.jammed?0:4.3-.86*(stats.offline||0)));
+ if(d){a.x+=dx*travel/d;a.y+=dy*travel/d}
+ if(travel===d)a.leg=(a.leg+1)%broadcastLoop.length;
+ a.bob=.42+.065*Math.sin(clock*6);
+}
+function eraseTape(){
+ if(nearEnd()?.mark!=='ERASE')return;
+ if(!stats.tape)return tell('BRING THE TAPE');
+ if(stats.erased)return;
+ stats.erased=true;room(22,2,24,2);tell('STREAM DELETED / NORTH');window.sfx.call(197);saveRun();
 }
 function poolTile(x,y){return level===8&&x>=20&&x<27&&y>=35&&y<42}
 function spawnFan(e,type){
@@ -3583,19 +3701,14 @@ function layoutChallenge(){
   }
  }else{
   props=props.filter(a=>!old.includes(a));
-  if(level===8){
-   // All three wings accessible at once. Only the roof is locked.
-   props.filter(a=>a.relay).forEach((a,i)=>Object.assign(a,{x:old[i].x,y:old[i].y,bit:1<<i}));
-   for(const g of gates)map[g.y][g.x]='.';
-   map[14][23]='X';gates=[];
-  }
+
  }
 }
 function credit(bit,msg){
  if(!bit||cards&bit)return;
  cards|=bit;
  for(const g of gates)if(bit===1<<g.key)map[g.y][g.x]='.';
- if(level===8&&cards===7){map[14][23]='.';window.sfx.call(197)}
+
  const obj=props.find(a=>a.task&&a.bit===bit);
  if(obj)obj.used=true;
  window.sfx.play('fill');grin=1;
@@ -3658,7 +3771,13 @@ function currentHint(){
 function challengeHint(){
  if(level===6&&cards===1)return 'SERVE EAST '+Math.ceil(stats.hot)+'S';
  if(level===7&&!(inventory&128))return 'SPRINKLER / LOBBY';
- if(level===8)return cards===7?'ROOF / NORTH':'SMASH DISH '+(stats.offline||0)+'/3';
+ if(level===8){
+  if(stats.erased)return 'EXIT / ROOF NORTH';
+  if(stats.tape)return 'E ERASE / ROOF N';
+  const a=props.find(p=>p.aircast);
+  if(!a.durability)return 'GRAB TAPE / TAB';
+  return 'DRONE / '+zone(a.x,a.y);
+ }
  const i=!(cards&1)?0:!(cards&2)?1:2;
  if(level===4)return ['SPRAY WEST','SPRAY EAST','SPRAY NW'][i];
  if(level===5)return ['SHIFT RUN NW','SHIFT RUN NE','SHIFT RUN STEAM'][i];
@@ -4046,7 +4165,7 @@ function earlyGoal(){
  if(level>=13)return;
  for(const p of props){
   if(p.used||Math.hypot(player.x-p.x,player.y-p.y)>.89)continue;
-  if(p.id===25 && (level===12?stats.remixed:cards===7)){
+  if(p.id===25 && (level===8?stats.erased:level===12?stats.remixed:cards===7)){
     if(earnedExit()&&guru.hp>0){
       stop(({4:'HIGH TIDE',6:'CAFFEINATED',11:'ALL DRY',12:'JUST DRENCHED'})[level],true);
       return;
@@ -4055,7 +4174,7 @@ function earlyGoal(){
     if(level===11){if(guru.hp>0)tell('DEFLATE THE BOSS');else stop('ALL DRY',true);return}
     if(level===10){if(guru.hp>0)tell('DRAIN THE TANK');else stop('HIGH PRESSURE',true);return}
     if(level===9){if(guru.hp>0)tell('FINISH YOUR REVIEW');else stop('RESIGNED',true);return}
-    if(level===8){if(stats.offline===3)stop('OFFLINE',true);else tell('SPRAY ALL 3 DISHES');return}
+    if(level===8){stop('OFFLINE',true);return}
     if((level===4||level>=6)&&guru.hp>0){tell(level===7?(guru.locked?'RED NODES':'BAN THE MOD'):level===6?'CUT THE FEED':'SOAK THE ALPHA');continue}stop(level===7?'MIA RESCUED':level===6?'CAFFEINATED':level===5?'NO REP':level===4?'HIGH TIDE':level===3?'SOLD OUT':level?'CLEAN GETAWAY':'BAR CLEARED',true);return}
   const k=p.id===24?p.key:p.id-27;
   if(k<0||k>2)continue;
@@ -4090,7 +4209,7 @@ const passages=[
  [34, 39, 1, 0, 3, "ASH PIT"],
  [38, 35, 1, 0, 2, "FLAT PACK"],
  [15, 42, 1, 0, 4, "FIREWALL"],
- [38, 37, 1, 0, 3, "BACK DOOR"],
+ [10, 21, 1, 0, 3, "DUMBWAITER"],
  [14, 47, 0, 1, 2, "CAMERA RUN"],
  [33, 17, 0, 1, 4, "PRESS PASS"],
 ];
@@ -4531,7 +4650,7 @@ const parent=new Int16Array(4096),queue=new Int16Array(4096),solid=new Uint8Arra
 const cellOf=a=>(a.y|0)*64+(a.x|0);
 function refreshCover(){
   solid.fill(0);
-  for(const p of props)if(!p.used&&(p.id<66||p.id>67)&&p.r>.1)solid[cellOf(p)]=1;
+  for(const p of props)if(!p.used&&!p.aircast&&(p.id<66||p.id>67)&&p.r>.1)solid[cellOf(p)]=1;
 }
 function route(e){
   const start=cellOf(e),goal=e.goal;
@@ -4602,7 +4721,10 @@ function dressCover(){
     p.durability=2;cover.push(p);
   }
   if(level===4)cover.push(...props.filter(p=>p.task));
-  if(level===8)for(const t of props)if(t.relay){t.durability=8;cover.push(t)}
+  if(level===8)for(const t of props){
+    if(t.relay)t.durability=8;
+    if(t.relay||t.aircast)cover.push(t);
+  }
   refreshCover();
 }
 function scatter(x,y,height,count,color){
@@ -4616,6 +4738,14 @@ function crumble(p,force){
   if(p.dj&&guru.phase!==2)return;
   if(!p.durability)return;
   p.durability=Math.max(0,p.durability-force);
+  if(p.aircast){
+    scatter(p.x,p.y,.8,10,aqua);
+    if(!p.durability){
+      p.bob=0;p.id=429;p.h=.54;p.r=0;stats.broken++;
+      tell('DRONE DOWN / GRAB TAPE');window.sfx.play('shatter');saveRun();
+    }
+    return;
+  }
   if(level===4&&p.task){
     scatter(p.x,p.y,.8,24,aqua);
     if(!p.durability){
@@ -4657,7 +4787,7 @@ function crumble(p,force){
     scatter(p.x,p.y,.8,18,'#ff50df');
     if(!p.durability){
       p.id=147;p.r=0;stats.broken++;stats.offline=(stats.offline||0)+1;credit(p.bit);
-      refreshCover();window.sfx.play('metal');tell(stats.offline===3?'OFF AIR / NORTH':'OFFLINE '+stats.offline+'/3');
+      refreshCover();window.sfx.play('metal');stats.jammed=clock+7;tell('DRONE JAMMED / 7S');
     }else window.sfx.play('splat');
     return;
   }
@@ -4813,7 +4943,7 @@ function reset(){
   if(level===11){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='THE MOIST FATHER'}
   if(level===10){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='PRESSURE KING'}
   if(level===9){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='KAREN / HR'}
-  stats={r20:true,shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
+  stats={offScript:true,r20:true,shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
   if(level>=12)Object.assign(stats,{pressure:0,vx:0,vy:0,slicks:[]});
   if(level===23)Object.assign(stats,{run:0,line:0,leg:1,travel:0,noise:0,jams:0,boost:0,grace:4,rams:0,reinforcements:0,panels:0,pulse:9,nextBark:15});
   if(level===22)Object.assign(stats,{round:0,live:"walk",results:[],retakes:0});
@@ -4836,7 +4966,7 @@ function reset(){
   }
   if(level===21||level===22)enemies.slice(4).forEach((e,i)=>{
     e.extra=true;e.hp=3+e.type;e.wait=1.2+i%4*.55;
-    e.section=level===22?tvZone(e.y):exZone(e.x,e.y);
+    e.section=level===22?tvZone(e.y,e.x):exZone(e.x,e.y);
     if(level===21)e.origin=[2,0,20,7][e.section];
   });
   if(level===23)enemies.forEach((e,i)=>{
@@ -4869,7 +4999,7 @@ function trace(dx,dy){
 }
 function move(a,dx,dy,r){
   function clear(x,y){
-    if(level===22&&a!==player&&a.type!==undefined&&tvZone(y)!==(a.section??a.type))return false;
+    if(level===22&&a!==player&&a.type!==undefined&&tvZone(y,x)!==(a.section??a.type))return false;
     if(level===21&&a!==player&&a.type!==undefined&&exZone(x,y)!==(a.section??a.type))return false;
     if(level>=14&&a!==player&&(player.x-x)**2+(player.y-y)**2<.115)return false;
     return stepOK(a,x,y)&&tile(x-r,y-r)==='.' && tile(x+r,y-r)==='.' &&
@@ -5062,7 +5192,7 @@ function fire(){
     for(const p of cover){
       if(!p.durability)continue;
       const x=p.x-player.x,y=p.y-player.y,d=x*dx+y*dy;
-      if(d<=0||d>=nearest||Math.abs(x*dy-y*dx)>p.r||eyeZ-feet(p)+player.pitch*d>p.h||eyeZ-feet(p)+player.pitch*d<0)continue;
+      if(d<=0||d>=nearest||Math.abs(x*dy-y*dx)>p.r||eyeZ-feet(p)+player.pitch*d>p.h+(p.bob||0)||eyeZ-feet(p)+player.pitch*d<(p.bob||0))continue;
       obstacle=p;nearest=d;
     }
     if(slot===4||slot===6)jetDistance=Math.min(nearest,maxRange);
@@ -5224,6 +5354,7 @@ function update(dt){
   }
   if(level>=8){
     waterGarden(dt);if(level===9)officeTick(dt);
+    if(level===8)broadcastStep(dt);
     if(level===8&&clock>.2&&!stats.called){window.sfx.call(193,194);stats.called=true}
     if(stats.ice)for(let i=stats.ice.length-1;i>=0;i--)if(clock>stats.ice[i].end)stats.ice.splice(i,1);
   }
@@ -5557,9 +5688,10 @@ function dress(){
       floors[i]=b[r+2];ceilings[i]=b[r+3];walls[i]=b[r+Number((x+y)%4===0)];continue;
     }
     if(level===22){
-      const b=a.tvTiles,r=tvZone(y);
+      const b=a.tvTiles,r=tvZone(y,x);
       floors[i]=b[r===0?(x>24&&x<32?3:2):r===1?6:r===2?(x<22||x>33?14:15):10];
       walls[i]=b[r===0?((x+2*y)%5===0?1:0):r===1?((x%6===0&&y%3===0)?4:5):r===2?((x+y)%5===0?13:0):8+Number(x%4===0)];
+      if(x>=52)floors[i]=b[3];
       if(r===1&&(y===36||x===27||x===28))floors[i]=b[3];
       if(r===0&&y<49&&x>=24&&x<=32)floors[i]=b[2];
       if(r===0&&y>=53&&(x<27||x>29))floors[i]=b[2];
@@ -5788,12 +5920,17 @@ function buildHeights(){
   for(let i=1;i<=3;i++)deck(31+i,18,31+i,19,.2*i);
  }
  if(level===8){
-  deck(12,0,34,12,1.5);climb(23,23,13,4,.8);
-  for(let j=13;j<=16;j++)baseZ[j*64+23]+=.7;
-  deck(16,17,30,28,.7);climb(23,23,29,3,.7,true);
-  for(let i=1;i<=4;i++){
-   deck(11+i,20,11+i,20,.14*i);deck(35-i,26,35-i,26,.14*i);
+  deck(3,0,42,13,1.55);
+  climb(5,10,14,7,1.55,true);climb(36,40,14,7,1.55,true);
+  deck(16,17,30,28,.85);
+  for(let j=18;j<=28;j++)for(let i=1;i<=4;i++){
+   baseZ[j*64+11+i]=.17*i;baseZ[j*64+35-i]=.17*i;
   }
+  deck(17,10,29,13,2.3);
+  for(let y=7;y<10;y++)for(let x=17;x<=19;x++){
+   baseZ[y*64+x]=1.55+(y-7)*.25;slopeZ[y*64+x]=.25;
+  }
+  for(let y=14;y<=28;y++)for(let x=4;x<=42;x++)roofZ[y*64+x]=3.9;
  }
  if(level===9)for(const y of [0,30]){
   deck(0,y,61,y+9,.75);climb(0,30,y+10,3,.75);
@@ -5860,19 +5997,26 @@ function buildHeights(){
   deck(0,0,56,11,1.12);climb(24,32,12,5,1.12,true);
  }
  if(level===21){
-  roofZ.fill(3.25);
-  for(let y=19;y<41;y++)for(let x=3;x<=19;x++)roofZ[y*64+x]=2.38;
+  roofZ.fill(4.35);
+  for(let y=19;y<41;y++)for(let x=3;x<=19;x++)roofZ[y*64+x]=2.82;
   deck(0,0,60,18,1.1);climb(27,33,19,5,1.1,true);
-  // Flat to studio, three steps. Keep these heights on checkpoint reload.
-  for(let y=39;y<=41;y++)for(let x=17;x<=19;x++){
-   const i=y*64+x;baseZ[i]=(y-39)*.62/3;slopeZ[i]=.62/3;
+  // Separate levels for the archive, darkroom gantry and recording stage.
+  deck(3,10,18,15,1.24);climb(4,11,16,5,1.24,true);
+  deck(43,11,56,15,1.52);climb(51,56,16,6,1.52,true);
+  deck(16,42,44,46,.84);climb(16,44,47,4,.84,true);
+  for(const [l,r] of [[17,19],[21,24],[37,40]])for(let y=38;y<=41;y++)for(let x=l;x<=r;x++){
+   const i=y*64+x;baseZ[i]=(y-38)*.21;slopeZ[i]=.21;
   }
-  deck(16,42,44,46,.62);climb(16,44,47,3,.62,true);
-  for(let y=39;y<=41;y++)for(let x=27;x<=33;x++){const i=y*64+x;baseZ[i]=(y-39)*.62/3;slopeZ[i]=.62/3}
+  for(let y=10;y<22;y++)for(let x=3;x<=57;x++)if(x<20||x>40)roofZ[y*64+x]=4.3;
+  for(let y=20;y<=29;y++)for(let x=20;x<=40;x++)roofZ[y*64+x]=40;
  }
  if(level===22){
-  for(let i=0;i<4096;i++)roofZ[i]=tvZone(i>>6)===1?3.2:40;
-  for(let y=30;y<=42;y++)for(let x=24;x<=31;x++)roofZ[y*64+x]=4.1;
+  for(let i=0;i<4096;i++)roofZ[i]=tvZone(i>>6,i&63)===1?4.5:40;
+  for(let y=30;y<=42;y++)for(let x=24;x<=31;x++)roofZ[y*64+x]=4.6;
+  deck(21,44,33,47,1.05);climb(21,33,48,5,1.05,true);
+  deck(19,30,35,33,1.15);climb(19,35,34,5,1.15,true);
+  deck(8,18,14,21,.9);climb(8,14,22,4,.9,true);
+  deck(39,16,46,19,1.15);climb(39,46,20,5,1.15,true);
   deck(0,0,57,14,1.2);climb(25,31,15,6,1.2,true);
  }
  if(level===23){
@@ -5966,7 +6110,7 @@ function sectorView(){
    const lip=solid?bottom:clamp(Math.ceil(horizon+(eye-z)*focal/d),lintel,bottom);
    if(!solid&&lintel===top&&lip===bottom)continue;
    const key='BRG'.indexOf(m),placard=level===2?backSigns[iy*37+ix]:undefined;
-   const tex=solid?(m==='X'?(level===22?art.setGate[iy===43?0:iy===29?1:2]:level===19&&(ix===29||ix===38)&&iy<30?art.shop[8]:art.shutter):m==='S'?art.secret:art.doors[key]||signs[iy*map[0].length+ix]||art.directions[placard]||walls[c]):level===14&&seaDepth(ix,iy)?art.ship[7]:level===15?art.fest[14]:level===10?art.plant[5]:level===22?art.tvTiles[3]:art.wood;
+   const tex=solid?(m==='X'?(level===22?art.setGate[iy===43?(ix>=52?1:0):iy===29?(stats.reverseShow?0:1):2]:level===19&&(ix===29||ix===38)&&iy<30?art.shop[8]:art.shutter):m==='S'?art.secret:art.doors[key]||signs[iy*map[0].length+ix]||art.directions[placard]||walls[c]):level===14&&seaDepth(ix,iy)?art.ship[7]:level===15?art.fest[14]:level===10?art.plant[5]:level===22?art.tvTiles[3]:art.wood;
    const u=side?wy:wx;
    const wide=level===14&&solid&&tex===art.ship[8]||level===13&&solid&&tex===art.air[3];
    const facing=(side?dx>0:dy<0)?1:-1;
@@ -5981,9 +6125,10 @@ function sectorView(){
      // The facade wraps around both entrances. Keep the waterfront low
      // enough to see the sea without changing the collision perimeter.
      if(m==='X')skyline=floor+2.25;
-     else if(iy>=29&&iy<=43&&ix>=5&&ix<=50)skyline=3.44;
+     else if(m==='2')skyline=floor+.42;
+     else if(iy>=29&&iy<=43&&ix>=5&&ix<=50)skyline=4.74;
      else if(iy<13)skyline=floor+3.4;
-     else if(m!=='S'&&m!=='X'&&m!=='3'&&(iy>=44||iy>15&&iy<29))skyline=floor+.38;
+     else if(m!=='S'&&ix>=52&&iy>=23)skyline=floor+.38;
     }
     if(solid&&(level===4||level===6)){
      const indoor=roofZ[next]!==40?next:side?next+sx:next+sy*64;
@@ -6132,10 +6277,10 @@ function sprite(a){
       const tag=clock<a.ward?'COVERED':clock<a.guardUntil?'GUARD':a.type===1&&a.wind>0&&!a.called?'LIVE':a.drone?'AD':'';
       if(tag)type(tag,Math.round(cx-tag.length*3),Math.round(foot-dh-12),'#ff94e3');
     }
-    if((level===23&&a.hp>0&&d<8)||(level===20&&a.bark>clock&&a.hp>0)||(level>=15&&d<9&&a.mark)||
+    if((level===23&&a.hp>0&&d<8)||(level===20&&a.bark>clock&&a.hp>0)||((level>=15||level===8&&!a.aircast)&&d<9&&a.mark)||
        (level===14&&d<9&&(a.ship||a.wind>0&&a.type===1))||
        (level===13&&d<10&&(a.terminal||a.luggage===1||a.wind>0&&a.type===1))){
-      const tag=level===23&&a.hp>0?(a===guru?'APEX':badges[a.origin]):level===22?tvLabel(a):level===20&&a.bark>clock?profiles[a.type]:level===20&&a.profile!==undefined?profiles[a.profile]:level>=15?a.mark:level===14?(a.ship||"BACK UP"):a.terminal||(a.luggage?'PINK CASE':'LOOK AWAY');
+      const tag=level===23&&a.hp>0?(a===guru?'APEX':badges[a.origin]):level===22?tvLabel(a):level===20&&a.bark>clock?profiles[a.type]:level===20&&a.profile!==undefined?profiles[a.profile]:(level>=15||level===8)?a.mark:level===14?(a.ship||"BACK UP"):a.terminal||(a.luggage?'PINK CASE':'LOOK AWAY');
       const px=Math.round(cx-tag.length*3),py=Math.max(4,Math.round(foot-dh)-13);
       box(px-2,py-2,tag.length*6+4,12,ink);type(tag,px,py,a.luggage?'#ff67ac':'#ffe566');
       if(level===20&&a.integrity){
@@ -6170,8 +6315,8 @@ function sprite(a){
       const tag=a.id===166?'0 / BFG':passNames[a.id-27];
       box(cx-24,foot-dh-15,48,12,ink);type(tag,cx-3*tag.length,foot-dh-13,aqua);
     }
-    if(a.relay&&a.durability){
-      box(cx-16,foot-dh-14,34,13,ink);type('LIVE',cx-12,foot-dh-12,'#ff79ad');box(cx-14,foot-dh-4,a.durability*3.5,2,aqua);
+    if((a.relay||a.aircast)&&a.durability){
+      box(cx-16,foot-dh-14,34,13,ink);type('LIVE',cx-12,foot-dh-12,'#ff79ad');box(cx-14,foot-dh-4,a.durability*(a.aircast?.78:3.5),2,aqua);
     }
     if(clock<a.shield)ctx.drawImage(art.props[129],left,foot-dh,dw,dh);
     if((a===guru&&(activeTower||guru.locked))||a===activeTower){
@@ -6304,7 +6449,7 @@ function floorPlan(){
     box(x+i*size,y+j*size,size,size,map[j][i]==='.'?floor:'#827990');
   }
   for(const a of props)if(!a.used){
-    const goal=a.task||(a.relay&&a.durability?'DISH':a.tank&&a.durability&&!stats.leak?'!':a.slide&&((a.y>35&&!(cards&1))||(a.x<15&&!(cards&2)))?'RIDE':'');
+    const goal=a.aircast?(a.durability?'DRONE':'TAPE'):level===8&&a.mark==='ERASE'?'ERASE':a.task||(a.relay&&a.durability?'DISH':a.tank&&a.durability&&!stats.leak?'!':a.slide&&((a.y>35&&!(cards&1))||(a.x<15&&!(cards&2)))?'RIDE':'');
     if(goal){
       const px=x+Math.floor(a.x*size)-goal.length*3,py=y+Math.floor(a.y*size)-4;
       box(px-1,py-1,goal.length*6+2,10,ink);type(goal,px,py,'#ffe463');continue;
@@ -6331,8 +6476,8 @@ function floorPlan(){
       box(px-2,py-2,label.length*6+4,12,ink);type(label,px,py,'#ffdf56');
     }
   }
-  if(level===22&&stats.gate&&tvZone(player.y)<stats.round){
-    const [i,j]=stats.gate;type('GATE',x+(i+2)*size-12,y+j*size,aqua);
+  if(level===22&&stats.gate&&tvZone(player.y)!==stats.round){
+    const [i,j]=stats.round===3&&tvZone(player.y)===1?stats.returnGate:stats.gate;type('GATE',x+(i+2)*size-12,y+j*size,aqua);
   }
   if(level===21&&stats.rescue){
     type('STAIRS',x+18*size-18,y+41*size,aqua);type('HOME',x+30*size-12,y+56*size,pink);
@@ -6444,8 +6589,11 @@ function overlay(){
   }else if(level===12){
     type(arena?'SHOWTIME':stats.remixed?'OFF AIR':stats.onAir?'MIA ON AIR':stats.cutFeed?'DJ BOOTH':'LIVE FEED',15,13,paper);
     if(stats.onAir&&!stats.remixed)box(14,21,78*stats.hold/9,2,aqua);
+  }else if(level===8){
+    const drone=props.find(a=>a.aircast);
+    type(stats.erased?'OFFLINE':stats.tape?'TAPE':!drone.durability?'DOWN':clock<stats.jammed?'JAM '+Math.ceil(stats.jammed-clock):'LIVE '+drone.durability,15,13,paper);
   }else type(challenges[level][0],15,13,paper);
-  if(!jobs[level]&&level<12)for(let i=0;i<3;i++){
+  if(!jobs[level]&&level<12&&level!==8)for(let i=0;i<3;i++){
     box(47+15*i,11,12,11,cards&(1<<i)?passColors[i]:'#343143');
     type('123'[i],51+15*i,13,cards&(1<<i)?ink:passColors[i]);
   }
@@ -6711,7 +6859,7 @@ function render(){
   if(level===23&&stats.target)floorPatch(stats.target,'#ff284aaa');
   if(level===22){
     if(stats.target)floorPatch(stats.target,'#ff2833ac');
-    if(stats.round===2&&stats.live==='trial')floorPatch({x:27.5,y:23.5},'#33ffd4aa');
+    if(stats.round===2&&stats.live==='trial')floorPatch({x:trophySpot()[0]+.5,y:trophySpot()[1]+.5},'#33ffd4aa');
   }
   objects.length=0;
   if(level===18&&stats.solo){
@@ -6751,7 +6899,12 @@ function render(){
       const dx=a.x-player.x,dy=a.y-player.y,d=dx*cos+dy*sin;
       if(d>.1&&Math.abs(dy*cos-dx*sin)<d*w/(2*focal)+a.h*2+1)objects.push(a);
     }
-    objects.push(...enemies);
+    // Cull before sorting. Keep a generous margin for raised arms and large bosses.
+    for(const e of enemies){
+      if(e.used||e.dead>1.5)continue;
+      const dx=e.x-player.x,dy=e.y-player.y,d=dx*cos+dy*sin;
+      if(d>.1&&Math.abs(dy*cos-dx*sin)<d*w/(2*focal)+4)objects.push(e);
+    }
   }
   if(level===15)for(const f of fans){
     if(Math.abs(f.y-player.y)>16||Math.hypot(f.x-player.x,f.y-player.y)<.85)continue;
@@ -6864,7 +7017,7 @@ const chapterText=[
  ['17:55 / ONE LAST SET','The Alpha’s gym has the last espresso machine in town. The café closes in five minutes. Hold Shift and sprint through the RUN markers in Lockers, Weights and Steam.'],
  ['18:00 / GROUNDS FOR DIVORCE','The gym machine takes tokens. Across the street, The Daily Grind is still open. Derek has booked the rooftop for a live podcast. Grab the brew in the west. Deliver it east in 42 seconds, then climb to the loft mic. Deliver with 21 seconds left to skip Derek after the mic.'],
  ['EPISODE TWO / ROXY’S DAY OFF','Mia texts from WeebCon. “The Supreme Moderator locked me on the cosplay stage. Bring water.” Get the sprinkler at check-in. Press 8 and fire beside each LINK for 1.5 seconds of sprinkler coverage. Win Star Panic in the arcade to skip the first link.'],
- ['EPISODE TWO / 20:45','The WeebCon rescue is trending. A mansion full of influencers is streaming Mia’s location. Smash the three dishes in any order. Grab the Ice Queen west of the studio and climb to the roof.'],
+ ['EPISODE TWO / 20:45','The WeebCon rescue is trending. A mansion full of influencers is streaming Mia’s location. Hunt the LIVE drone round the pool and studio. Optional dishes jam it for seven seconds and slow it permanently. Collect the tape. Climb either outside wing and press E at ERASE on the roof.'],
  ['EPISODE TWO / 21:30','Mia traced the stream to head office. HR needs a signed complaint. Roxy brought a pump. Spray every camera on each floor to release the lift. Smash both shredders in Records. E up, X down.'],
  ['EPISODE TWO / 22:12','HR has cut off the water. Mia found the emergency override. Pick up the Big Fucking Geyser, aim through the glass and fire. Close the west and east valves with E. Each sends water into the other wing. Climb the central ramp to vent the turbine gate.'],
  ['EPISODE THREE / 09:00','Mia bought two tickets. Roxy brought a ticking duck. Press B to equip it and right-click to detonate. Ride the slides with E. Ride the south and northwest slides and smash the east aquarium glass. In phase three, ride the slide and rush the exit before his shield returns.'],
@@ -6877,8 +7030,8 @@ const chapterText=[
  ['HELL / SERVICE CHARGE','Spray a path through lava. Cool the western forge with a sustained jet. Start the drums in the east with E and defend the kit for ten seconds. Beyond the skull gate, watch the floor. Coffee awaits.'],
  ['FÜKKEA / SOME ASSEMBLY REQUIRED','Hit A in the west bedrooms and B in east lighting with E. Grab the hose in the stockroom. E boards a forklift. Drive with W/S, steer with the mouse or A/D. Ram a rack, lift the marked load with Space and lower it at the west dock. Find the meatballs for a lunch break exit past management.'],
  ['MATCH HQ / 99+ UNREAD',"Someone put Roxy back on the market. Pair identical profiles on opposite sides of the atrium with E. Wrong answers print another idiot. Blast three vats and face the CEO, or make no mistakes and find BLOCK to sneak straight to DELETE."],
- ['FOUR MISSED CALLS / ONE GOOD BOY',"Julian kept Biscuit. Settle three old arguments in any order to open his penthouse. Spray Ash’s amps, put Dean on spin with E and use the cameras to expose Marcus. Grab the hose on your right. Soak Julian or mute both phones, take Biscuit with E and escape through the flat’s fire stairs to the south entrance."],
- ['LIVE / SEASON ONE',"Votes pick the sabotage and the first two gates. A opens west, B east. E at a coloured podium buys 60 votes. Hit buzzers in order, spray the villa cameras, hold the trophy zone. Leave the vote alone and win first try for an instant elimination. Cut the live feed on the north stage."],
+ ['FOUR MISSED CALLS / ONE GOOD BOY',"Julian kept Biscuit. Take either stair round the courtyard. Settle three arguments to open the penthouse. Spray Ash’s amps, put Dean on spin with E and use the cameras to expose Marcus. A receipt up the west stairs exposes Marcus instantly. Soak Julian or mute both phones, take Biscuit with E and escape through the flat’s fire stairs to the south entrance."],
+ ['LIVE / SEASON ONE',"First vote picks the route. A enters the villa. B takes the east pier to the lagoon first. E at a coloured podium buys 60 votes. Hit buzzers in order, spray the villa cameras, follow the trophy from centre to west to east. Leave the vote alone and win first try for an instant elimination. Cut the live feed on the north stage."],
  ['B3 / PIRATE TV',"Steal the live feed. E at SWITCH chooses west or east. E at RIG starts the broadcast. Spray to boost and ram enemies ahead. Clear saboteurs and E to unjam. Take the tape on the north stage, then run for the southeast lift. Apex is optional."]
 ];
 function readSlot(index){
@@ -6903,6 +7056,9 @@ function readSlot(index){
   if(index===19&&!r){
    const train=JSON.parse(localStorage.getItem(saveKey+'warehouse'));
    if(train?.inventory&1)return {version:12,level:19,inventory:train.inventory,difficulty:train.difficulty};
+  }
+  if([8,21,22].includes(index)&&r?.version===12&&r.player&&!r.stats?.offScript){
+   return {version:12,level:index,inventory:r.inventory,difficulty:r.difficulty};
   }
   if(index===23&&r?.version===12&&r.player&&r.stats?.run===undefined){
    // The original convention's checkpoints refer to a different floor plan.
@@ -7221,6 +7377,7 @@ document.addEventListener('keydown',e=>{
   if(key==='tab')e.preventDefault();
   if(key==='e'&&!e.repeat&&level===11&&nearSlide()){keys.delete(key);startSlide(nearSlide());return}
   if(key==='e'&&jobs[level]&&nearbyStation()){keys.delete(key);if(!e.repeat)stationUse();return}
+  if(level===8&&key==='e'){keys.delete(key);if(!e.repeat)eraseTape();return}
   if(level===23&&key==='e'){keys.delete(key);if(!e.repeat)conUse();return}
   if(level===22&&key==='e'){keys.delete(key);if(!e.repeat)tvUse();return}
   if(level===21&&key==='e'){keys.delete(key);if(!e.repeat)exUse();return}
