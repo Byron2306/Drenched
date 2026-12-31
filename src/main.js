@@ -419,7 +419,7 @@ function supportStep(e,dt){
  if(d>12||!clearLine(e,player)){e.wind=0;pursue(e,dt);return}
  engage(e);
  if(d<5&&clock>6&&!e.spoken)e.spoken=window.sfx.heckle();
- e.goal=cellOf(player);e.until=clock+1.8;e.wait-=dt*balance[difficulty].pace;
+ e.goal=cellOf(player);e.until=clock+1.8;e.wait-=dt*balance[difficulty].pace*(runMode==='plus'?1.25:1);
  if(e.wind>0){
   if((e.wind-=dt)<=0){
    shootCup(e,e.aim,tv?['tvDrone','shake','coconut'][e.type]:e.type===1?'pizza':'vinylEx');
@@ -4301,12 +4301,12 @@ function gymAI(e,dt,dx,dy,d){
 let patience=0,rage=0,meltdowns=0;
 function annoy(n){
   if(rage>0||patience===100)return;
-  patience=Math.min(100,patience+n);
+  patience=Math.min(100,patience+n*(runMode==='fury'?2:1));
   if(patience===100)tell('F / LET IT RIP');
 }
 function snap(){
  if(!playing||rage>0||patience<100)return;
- patience=0;rage=9;refill=cooldown=0;
+ patience=0;rage=runMode==='fury'?4:9;refill=cooldown=0;
  window.sfx.snap(meltdowns++);bannerTime=0;
  for(const e of enemies){
    if(e.hp<=0||e===guru||Math.hypot(player.x-e.x,player.y-e.y)>4||!clearLine(player,e))continue;
@@ -5273,6 +5273,27 @@ async function load(src){
   if(!panel)await im.decode();
   return im;
 }
+// Measure sole offsets only for frames actually seen. Reuse a small
+// readback canvas, keeping the original transparent margins for drawing.
+let soleProbe;
+function soleGap(img){
+ if(img.baseGap!==undefined)return img.baseGap;
+ img.baseGap=0;
+ if(!img.sheet&&!img.getContext)return 0;
+ const w=img.width,h=img.height;
+ let g;
+ if(img.sheet){
+  if(!soleProbe||soleProbe.canvas.width<w||soleProbe.canvas.height<h)soleProbe=surface(Math.max(256,w),Math.max(256,h));
+  g=soleProbe;g.clearRect(0,0,w,h);g.drawImage(img.sheet,img.x,img.y,w,h,0,0,w,h);
+ }else g=img.getContext('2d');
+ const data=g.getImageData(0,0,w,h).data;
+ for(let y=h-1;y>=0;y--){
+  let count=0;
+  for(let x=0;x<w;x++)if(data[4*(y*w+x)+3]>96)count++;
+  if(count>=Math.max(2,w*.025)){img.baseGap=h-1-y;break}
+ }
+ return img.baseGap;
+}
 function surface(width,height){
   const c=document.createElement('canvas');
   c.width=width; c.height=height;
@@ -5344,7 +5365,11 @@ async function prepare(){
   art.pool=texture(plaster,'-','#52ffc4');
   art.arcade=texture(tiled,'-','#d12eff');
   art.stage=texture(tin,'-','#ff3d25');
+  // Store crop coordinates, not a canvas and pixel readback for every frame.
   function cut(sheet,x,y,width,height){
+    return {sheet,x,y,width,height};
+  }
+  function copyFrame(sheet,x,y,width,height){
     const g=surface(width,height);g.drawImage(sheet,x,y,width,height,0,0,width,height);return g.canvas;
   }
   for(let i=0;i<9;i++)art.props.push(cut(gig,i%3*100,Math.floor(i/3)*100,100,100));
@@ -5399,7 +5424,7 @@ async function prepare(){
   const [fizz,fronts]=await Promise.all(['fizz.png','fronts.png'].map(load));
   art.fronts=tileAtlas(fronts,4);
   const vendor=[[11,0,95,124],[126,0,93,124],[236,0,127,124],[363,0,113,125]].map(rect=>cut(fizz,...rect));
-  art.cup=cut(fizz,333,128,138,95);
+  art.cup=copyFrame(fizz,333,128,138,95);
   for(const rect of [[17,125,91,106],[123,125,108,106],[247,127,76,105],[3,232,114,128],
       [120,236,116,123],[240,238,121,117],[365,232,114,125]])art.props.push(cut(fizz,...rect));
   const edges=[0,84,159,254,350],rows=[0,82,168,263];
@@ -5409,7 +5434,17 @@ async function prepare(){
   for(const cast of art.people)cast.push(vendor);
   const [beach,crew10,tropic,sea,washer]=await Promise.all(['resort.png','beachcrew.png','tropic.png','sea.jpg','washer.png'].map(load));
   art.washer=washer;
-  const seaCtx=surface(1536,384);seaCtx.drawImage(sea,0,0);
+  const seaCtx=surface(1536,384);
+  let currentSky,skyPixels;
+  function skyAtlas(key,source){
+   Object.defineProperty(art,key,{get(){
+    if(currentSky!==source){
+     seaCtx.drawImage(source,0,0,1536,384);
+     skyPixels=wrapSky(seaCtx);currentSky=source;
+    }
+    return skyPixels;
+   }});
+  }
   // Blend a mirrored strip into each end once. A full camera turn then
   // crosses matching edge pixels even when the artwork is not tileable.
   function wrapSky(g){
@@ -5424,7 +5459,7 @@ async function prepare(){
     }
     return new Uint32Array(data.buffer);
   }
-  art.sea=wrapSky(seaCtx);
+  skyAtlas('sea',sea);
   art.tropic=tileAtlas(tropic,3);
   for(const [i,rect] of [[0,0,120,124],[120,0,121,124],[242,0,112,124],[354,0,126,124],
     [5,125,108,124],[115,127,127,121],[244,128,111,116],[360,128,119,116],
@@ -5489,7 +5524,7 @@ async function prepare(){
     [[0,350,117,448],[117,350,218,448],[218,350,337,448],[337,350,448,448]]
   ];
   for(let i=0;i<8;i++)art.props[167+i]=frameAt(flock,poolFrames[2+(i>>2)][i%4]);
-  art.summer=summer.src;art.slide=cut(summer,512,0,512,512);
+  art.summer=summer.src;art.slide=copyFrame(summer,512,0,512,512);
   art.people.push([0,1,2,3,4,5].map(row=>[0,1,2,3].map(col=>row<4?cut(swimmers,col*112,row*112,112,112):frameAt(flock,poolFrames[row-4][col]))));
   art.park=tileAtlas(park17,3);
   const [guest18,party18,props18,walls18,wedding18,bottle18]=await Promise.all(['guests18.png','party18.png','props18.png','walls18.png','wedding18.jpg','bottle18.png'].map(load));
@@ -5524,15 +5559,13 @@ async function prepare(){
   art.air=tileAtlas(apron,3);
   const [crew22,boats,comic22,hull]=await Promise.all(['crew22.png','props22.png','liner22.jpg','walls22.png'].map(load));
   art.liner=comic22.src;
-  seaCtx.drawImage(await load('storm22.jpg'),0,0,1536,384);
-  art.storm=wrapSky(seaCtx);
+  skyAtlas('storm',await load('storm22.jpg'));
   art.people.push([0,1,2,3].map(row=>[0,1,2,3].map(col=>cut(crew22,col*112,row*112,112,112))));
   for(let i=0;i<16;i++)art.props[207+i]=cut(boats,i%4*112,(i>>2)*112,112,112);
   art.ship=tileAtlas(hull,4);
   const [crew23,gear23,comic23,tiles23,sky23]=await Promise.all(['crew23.png','props23.png','gig23.jpg','walls23.png','sky23.jpg'].map(load));
   art.gig=comic23.src;
-  seaCtx.drawImage(sky23,0,0,1536,384);
-  art.festSky=wrapSky(seaCtx);
+  skyAtlas('festSky',sky23);
   art.people.push([0,1,2,3].map(row=>[0,1,2,3].map(col=>cut(crew23,col*112,row*112,112,112))));
   const bands=[0,112,223,314,448];
   for(let i=0;i<16;i++){
@@ -5543,7 +5576,7 @@ async function prepare(){
   for(const [n,key,offset] of [[24,'rail',239],[25,'grave',255]]){
     const [crew,gear,comic,tiles,sky]=await Promise.all(['crew'+n+'.png','props'+n+'.png','gig'+n+'.jpg','walls'+n+'.png','sky'+n+'.jpg'].map(load));
     art[key+'Comic']=comic.src;
-    seaCtx.drawImage(sky,0,0,1536,384);art[key+'Sky']=wrapSky(seaCtx);
+    skyAtlas(key+'Sky',sky);
     // Hand-drawn sheets have taller silhouettes on the bottom row.
     const rows=n===24?[0,102,210,311,448]:[0,108,222,325,448];
     const bands=n===24?[0,112,222,328,448]:[0,104,206,288,448];
@@ -5560,7 +5593,7 @@ async function prepare(){
   art.encore=(await load('encore31.jpg')).src;
   art.hellComic=(await load('hell24.jpg')).src;
   const [fiends,relics,night,abyss,skies]=await Promise.all(['demons.png','relics.png','night.png','abyss.png','pit.jpg'].map(load));
-  seaCtx.drawImage(skies,0,0,1536,384);art.pitSky=wrapSky(seaCtx);
+  skyAtlas('pitSky',skies);
   const stone=await load('brimstone.jpg');
   art.brim=Array.from({length:4},(_,i)=>{
    const g=surface(256,256);
@@ -5596,9 +5629,9 @@ async function prepare(){
   art.people.push(atlas(cast28,[0,128,255,383,512]));
   atlas(kit28,[0,128,256,384,512]).flat().forEach((p,i)=>art.props[363+i]=p);
   art.tvComic=intro28.src;
-  art.setGate=['VILLA','LAGOON','LIVE'].map((label,i)=>texture(cut(tiles28,128,256,128,128),label,['#ff8fd6','#54ffef','#fff584'][i]));
+  art.setGate=['VILLA','LAGOON','LIVE'].map((label,i)=>texture(copyFrame(tiles28,128,256,128,128),label,['#ff8fd6','#54ffef','#fff584'][i]));
   art.tvTiles=tileAtlas(tiles28,4);
-  seaCtx.drawImage(sky28,0,0,1536,384);art.tvSky=wrapSky(seaCtx);
+  skyAtlas('tvSky',sky28);
   const [boss29,kit29,tiles29,intro29]=await Promise.all(['conBoss.png','conKit.png','conTiles.png','con.jpg'].map(load));
   art.people.push([null,null,null,Array.from({length:4},(_,i)=>cut(boss29,i%2*192,(i>>1)*192,192,192))]);
   atlas(kit29,[0,128,256,384,512]).flat().forEach((p,i)=>art.props[379+i]=p);
@@ -5636,20 +5669,22 @@ async function prepare(){
         art.turns.set(cast[r][0],{sheet,side:r*4,back:r*4+3,full:true});
     }
   }
-  // Cache bottom padding once. Ignore isolated flecks along atlas edges.
-  const seen=new Set();
-  for(const img of [...art.props,...art.people.flat(2)]){
-    if(!img?.getContext||seen.has(img))continue;
-    seen.add(img);
-    const w=img.width,h=img.height,data=img.getContext('2d').getImageData(0,0,w,h).data;
-    for(let y=h-1;y>=0;y--){
-      let count=0;
-      for(let x=0;x<w;x++)if(data[4*(y*w+x)+3]>96)count++;
-      if(count>=Math.max(2,w*.025)){img.baseGap=h-1-y;break}
-    }
+  // Delay prop extraction until first use. The same frame is reused by
+  // projectiles, handheld weapons and billboards until the venue changes.
+  for(let i=0;i<art.props.length;i++){
+   const rect=art.props[i];
+   if(!rect?.sheet)continue;
+   const install=()=>Object.defineProperty(art.props,i,{enumerable:true,configurable:true,get(){
+    const image=copyFrame(rect.sheet,rect.x,rect.y,rect.width,rect.height);
+    if(art.turns.has(rect))art.turns.set(image,art.turns.get(rect));
+    Object.defineProperty(art.props,i,{value:image,configurable:true,enumerable:true});
+    activeTiles.push(()=>{art.turns.delete(image);image.width=0;install()});
+    return image;
+   }});
+   install();
   }
   const smash=await load('smash.png'),rows9=[0,105,215,343,448];
-  art.smash=rows9.slice(0,4).map((y,j)=>[0,1,2,3].map(i=>cut(smash,112*i,y,112,rows9[j+1]-y)));
+  art.smash=rows9.slice(0,4).map((y,j)=>[0,1,2,3].map(i=>copyFrame(smash,112*i,y,112,rows9[j+1]-y)));
 }
 // Short searches use the last observed position. Closed gates and intact cover
 // are impassable, and enemies never get the player's new position through a wall.
@@ -5990,7 +6025,7 @@ function soak(e,amount,weapon){
   }
   if(level===10&&e===guru){tankHit(amount*(rage?2:1));return}
   if(level===9&&e===guru){reviewHit(amount*(rage?2:1));return}
-  if(level>=8){
+  if(level>=8||((inventory&256)&&e!==guru)){
     if(e.hp<=0)return;
     if(weapon===8&&amount<900){
       if(frozen(e)){shatter(e);return}
@@ -6029,11 +6064,11 @@ function soak(e,amount,weapon){
   if(weapon===6)shove(e);
   if(rage){shove(e);amount*=2;if(amount>=e.hp&&!(level===12&&weddingFinish(e)))finisher(e)}
   if(amount>=e.hp)annoy(15);
-  e.hp-=amount;e.stun=[.12,.42,.42,.62,.09,.09,.12,.04,.22,.85][weapon];e.wind=e.rush=0;
+  e.hp-=amount;e.stun=[.12,.42,.42,.62,.09,.09,.12,.04,.22,.85,.5,.16,.12][weapon]??.12;e.wind=e.rush=0;
   scatter(e.x,e.y,.72,e.hp<=0?27:9,weapon===2?'#a4ffc6':'#32dafa');
   e.goal=cellOf(player);e.alert=true;e.until=clock+3.6;
   if(e.hp>0){
-    const dx=e.x-player.x,dy=e.y-player.y,k=[.03,.19,.06,.28,.145,.05,.085,.02,.1,.5][weapon]/Math.max(.2,Math.hypot(dx,dy));
+    const dx=e.x-player.x,dy=e.y-player.y,k=[.03,.19,.06,.28,.145,.05,.085,.02,.1,.5,.42,.16,.24][weapon]/Math.max(.2,Math.hypot(dx,dy));
     move(e,dx*k,dy*k,.17);return;
   }
   chain=clock<=chainUntil?chain+1:1;chainUntil=clock+3.2;
@@ -6058,7 +6093,7 @@ function reset(){
   if(level===10){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='PRESSURE KING'}
   if(level===9){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='KAREN / HR'}
   stats={tour:true,spillway:true,overtime:true,chaos:true,descent:true,detours:true,offScript:true,r20:true,shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
-  if(level>=12)Object.assign(stats,{pressure:0,vx:0,vy:0,slicks:[]});
+  if(level>=12||(inventory&2048))Object.assign(stats,{pressure:0,vx:0,vy:0,slicks:[]});
   if(level===23)Object.assign(stats,{run:0,line:0,leg:1,travel:0,noise:0,jams:0,boost:0,grace:4,rams:0,reinforcements:0,panels:0,pulse:9,nextBark:15});
   if(level===22)Object.assign(stats,{round:0,live:"walk",results:[],retakes:0});
   if(level===21)Object.assign(stats,{order:[],muted:0});
@@ -6090,6 +6125,11 @@ function reset(){
   enemies.forEach((e,i)=>e.side=i%2?1:-1);startJob();
   zoom=cooldown=refill=hit=hurt=step=flash=0;
   sway=lift=stride=clock=0;sprayDrops.length=0;
+  if(runMode==='plus'){
+    let order=0;
+    for(const e of enemies)if(e!==guru&&!e.node&&!e.echo&&(!(level===21||level===22)||e.extra)&&++order%3===0)e.hp+=2;
+  }
+  if(runMode==='fury')patience=100;
   if(level===13)rollLuggage();
   restart=false;
   hud();
@@ -6448,11 +6488,12 @@ function guard(e,dt,dx,dy,d){
 function damage(amount){
   if(clock<guardUntil)return;
   guardUntil=clock+balance[difficulty].grace;
-  amount=Math.ceil(amount*balance[difficulty].damage);
+  amount=runMode==='glass'?player.hp:Math.ceil(amount*balance[difficulty].damage*
+    (runMode==='fury'||runMode==='daily'?2:1));
   annoy(amount*1.4);if(level===12)miaRage(amount*1.7);
   stats.damage+=Math.min(player.hp,amount);
   player.hp=Math.max(0,player.hp-amount);
-  if(!player.hp&&level===18&&stats.ward&&!stats.spent){
+  if(!player.hp&&runMode!=='glass'&&level===18&&stats.ward&&!stats.spent){
    stats.spent=true;player.hp=35;guardUntil=clock+3;
    tell('ONE LAST ENCORE / +35 HP');window.sfx.bell(2);
    scatter(player.x,player.y,.6,22,aqua);
@@ -6488,7 +6529,7 @@ function sodaStep(dt){
       if(sectors)b.height+=b.fromZ+(b.aimZ-b.fromZ)*Math.min(1,b.age/b.travel)-zAt(x,y);
       const blocked=b.height<.02||tile(x,y)!=='.'||props.some(p=>!p.used&&(p.id<66||p.id>67)&&p.h>(sectors?b.height:.67)&&p.r>.29&&(x-p.x)**2+(y-p.y)**2<p.r*p.r);
       if(!blocked){
-        if(level>=8&&enemies.some(e=>frozen(e)&&Math.hypot(x-e.x,y-e.y)<.39)){
+        if((level>=8||stats.ice)&&enemies.some(e=>frozen(e)&&Math.hypot(x-e.x,y-e.y)<.39)){
           scatter(x,y,.5,6,aqua);cups.splice(i,1);break;
         }
         b.x=x;b.y=y
@@ -6522,8 +6563,8 @@ function update(dt){
     stats.puffAt=clock+.05;
     scatter(11+Math.random()*18,9.5,.09,4,'#dcffff');
   }
+  if(stats.turret)waterGarden(dt);
   if(level===7){
-    waterGarden(dt);
     if(clock>.24)window.sfx.quip(125);
     if(!stats.portrait&&cards===7){stats.portrait=clock+3.5}
     const show=arena?clock<stats.bossPortrait:clock<stats.portrait;
@@ -6536,8 +6577,8 @@ function update(dt){
       routeTime=.2;routeText='E / STAR PANIC';
     }
   }
-  if(level>=8){
-    waterGarden(dt);if(level===9)officeTick(dt);
+  if(level>=8||stats.ice){
+    if(level===9)officeTick(dt);
     if(level===8)broadcastStep(dt);
     if(level===8&&clock>.2&&!stats.called){window.sfx.call(193,194);stats.called=true}
     if(stats.ice)for(let i=stats.ice.length-1;i>=0;i--)if(clock>stats.ice[i].end)stats.ice.splice(i,1);
@@ -6568,7 +6609,7 @@ function update(dt){
   if(level===4||level===8||level===10||level===11)waterStep(dt,f||side);
   if(level===5)stats.running=keys.has('shift')&&!focus&&Math.hypot(player.x-oldX,player.y-oldY)>dt*2;
   gymFloor(player,dt);
-  if(level>=12){
+  if(stats.slicks){
     if(f||side){stats.vx=(cos*f-sin*side)*2.7;stats.vy=(sin*f+cos*side)*2.7}
     else{stats.vx*=Math.exp(-dt*4);stats.vy*=Math.exp(-dt*4)}
     if(level===12)reception(dt);
@@ -6606,7 +6647,7 @@ function update(dt){
       continue;
     }
     if(e.node||level===9&&floorAt(e)!==floorAt(player))continue;
-    if(level>=8&&e!==guru){
+    if((level>=8||stats.ice)&&e!==guru){
       if(frozen(e)){iceStep(e,dt);continue}
       if(!e.drone&&stats.ice?.some(p=>Math.hypot(e.x-p.x,e.y-p.y)<.87)&&!(clock<e.balance)){
         e.balance=clock+3;e.stun=.9;e.crash=.9;shove(e);scatter(e.x,e.y,.12,8,aqua);
@@ -6615,7 +6656,7 @@ function update(dt){
     if(e===guru){if(level===20)cupid(dt);else if(level===19)manager(dt);else if(level>=16)finalBoss(dt);else if(level===15)djStep(dt);else if(level===14)admiral(dt);else if(level===13)captain(dt);else if(level===12)chad(dt);else if(level===11)moist(dt);else if(level===10)tankBoss(dt);else if(level===9)humanResources(dt);else if(level===7)admin(dt);else if(level===6)broadcast(dt);else bossStep(dt);continue}
     if(level===6)beltMove(e,dt);
     gymFloor(e,dt);e.foam-=dt;
-    e.stun-=dt;e.wait-=dt*balance[difficulty].pace;
+    e.stun-=dt;e.wait-=dt*balance[difficulty].pace*(runMode==='plus'?1.25:1);
     const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy)||.001;
     e.crash-=dt;
     const security=level>=2&&level<5&&e.type===2;
@@ -7393,8 +7434,28 @@ function buildHeights(){
 // the renderer treats these as raised floors, so rays above them continue.
 // Only bridge short spans bounded by open sky on BOTH ends. Never extend
 // a ray into the void, through a closed gate or into a neighbouring room.
+// A facade belongs to a map cell, never to the direction of a particular ray.
+// Match the lintels across the street frontage, including the loading ramps.
+const facade=new Float32Array(4096);
+function bakeFrontage(){
+ facade.fill(0);
+ const width=map[0].length;
+ for(let y=0;y<map.length;y++)for(let x=0;x<width;x++){
+  const c=y*64+x;
+  if(roofZ[c]===40)continue;
+  const street=(level===0||level===1||level===6)&&y===outside-1;
+  let roof=roofZ[c];
+  if(street){
+   for(let u=Math.max(0,x-2);u<=Math.min(width-1,x+2);u++)
+    roof=Math.max(roof,roofZ[y*64+u]);
+   roof=Math.max(roof,level===0?2.45:level===1?3.25:2.65);
+  }
+  facade[c]=roof+.24;
+ }
+}
 const parapet=new Float32Array(4096);
 function bakeParapets(){
+ bakeFrontage();
  parapet.fill(-Infinity);
  const height=map.length,width=map[0].length;
  for(const step of [1,64]){
@@ -7450,7 +7511,7 @@ function sectorView(){
  if(stats.dive)eye=.64+1.2*(1-stats.dive.t)+1.75*Math.sin(Math.PI*stats.dive.t);
  else if(level===15)eye+=stats.rideHeight||0;
  const panorama=level===22?art.tvSky:level===18?art.pitSky:level===16?art.railSky:level===17?art.graveSky:level===15?art.festSky:level===14?art.storm:[4,8,11,12].includes(level)?art.sea:art.sky;
- const skyRow=level===18?200:level===22?301:level>=14?248:panorama===art.sea?335:383;
+ const skyRow=level===18?200:level===22?301:level>=14?248:[4,8,11,12].includes(level)?335:383;
  if(skyOffsets.length!==h)skyOffsets=new Int32Array(h);
  for(let j=0;j<h;j++)skyOffsets[j]=clamp(skyRow-Math.floor((horizon-j)*245/focal),0,383)*1536;
  const lavaX=Math.floor(clock*14),lavaY=Math.floor(clock*27);
@@ -7544,10 +7605,7 @@ function sectorView(){
      else if(iy<13)skyline=floor+3.4;
      else if(m!=='S'&&ix>=52&&iy>=23)skyline=floor+.38;
     }
-    if(solid&&(level===4||level===6)){
-     const indoor=roofZ[next]!==40?next:side?next+sx:next+sy*64;
-     if(roofZ[indoor]!==40&&roofZ[indoor]>1.8)skyline=roofZ[indoor]+.24;
-    }
+    if(facade[next])skyline=facade[next];
    }
    // Skip the entire aperture between the lintel and the ledge.
    for(let j=top,i=j*w+x;j<bottom;j++,i+=w){
@@ -7560,6 +7618,12 @@ function sectorView(){
     if(height>skyline){
      if(az<0)az=Math.floor((Math.atan2(dy,dx)/(2*Math.PI)+1)*1536+drift)%1536;
      pixels[i]=panorama[skyOffsets[j]+az];screenZ[i]=1e5;continue;
+    }
+    // Keep the cap and its neon drip edge continuous across doors and walls.
+    if(roof===40&&facade[next]&&(level===0||level===1||level===6)&&iy===outside-1&&height>skyline-.24){
+     const trim=skyline-height;
+     pixels[i]=trim<.045?0xff241725:trim<.08?(level===1?0xfff6ec56:0xff863aff):trim<.195?0xff392439:0xff1c1021;
+     screenZ[i]=d;continue;
     }
     pixels[i]=!solid&&!raised&&j===lip?0xff6ae6ff:shade(tex[col+(v<<8)],k);screenZ[i]=d;
    }
@@ -7738,7 +7802,8 @@ function sprite(a){
   const sh=turn?96:img.height;
   const dw=dh*sw/sh,left=cx-dw/2;
   if(fall&&!a.launch&&!a.throwTo)dh*=1-.12*fall*fall;
-  const drawY=foot-dh+dh*(turn?1:img.baseGap||0)/sh;
+  const drawY=foot-dh+dh*(turn?1:soleGap(img))/sh;
+  if(img.sheet){sx+=img.x;sy+=img.y;img=img.sheet}
   const gag=a.hp<=0&&a.dead>0&&!a.launch&&!a.throwTo&&d<10;
   if(gag&&a.type%3===0)lean+=.18*(a.side||1)*Math.sin(10*a.dead)*(1-Math.min(1,a.dead));
   const margin=Math.ceil((Math.abs(lean)+(gag?.17:0))*dh);
@@ -8553,13 +8618,22 @@ function render(){
   }
   ctx.restore();
   overlay();
+  if(runMode!=='story'&&!keys.has('tab')){
+   const label=timedRun()?(runMode==='daily'?'DAILY ':'RUSH ')+Math.max(0,Math.ceil(secondsLeft()))+'S':
+     runMode==='plus'?'NG+':runMode==='glass'?'ONE HIT':'FUSE';
+   const x=(w-label.length*6)>>1;
+   box(x-4,h-15,label.length*6+8,13,ink);
+   type(label,x,h-12,timedRun()&&secondsLeft()<15?pink:aqua);
+  }
   document.getElementById('hud').classList.toggle('mapOpen',keys.has('tab'));
   if(keys.has('tab'))floorPlan();
 }
 function loop(now){
   if(!playing)return;
   const dt=clamp((now-last)/1000,0,.05);
-  stats.elapsed+=(now-last)/1000;last=now;slow=Math.max(0,slow-dt);finishTime-=dt;if(ride)travel(dt);else update(dt*(slow?.23:1));
+  stats.elapsed+=Math.max(0,now-last)/1000;last=now;
+  if(timedRun()&&secondsLeft()<=0){stop('WIPED OUT',true);$('brief').textContent='Time’s up. Each soak buys five seconds.';return}
+  slow=Math.max(0,slow-dt);finishTime-=dt;if(ride)travel(dt);else update(dt*(slow?.23:1));
   if(!playing)return;
   render();
   count++;
@@ -8635,9 +8709,10 @@ function scorecard(end,won){
   const count=enemies.filter(e=>!e.echo).length+(stats.recycled||0);
   const pace=stats.kos/count;
   if(won)try{
-    const key='drenched.best.'+level+'.'+difficulty;
+    const key=bestKey+level+'.'+difficulty;
     localStorage.setItem(key,Math.min(total,Number(localStorage.getItem(key)??Infinity)));
-    if(secretsFound===totalSecrets)award('ALL SECRETS');
+    replayAwards();
+    if(totalSecrets&&secretsFound===totalSecrets)award('ALL SECRETS');
     if(stats.damage===0)award('BONE DRY');
     if(level===17&&stats.choir===3)award('REUNION TOUR');
     if(level===17&&stats.requiem)award('REQUIEM');
@@ -8653,7 +8728,96 @@ function scorecard(end,won){
   $('report').hidden=false;
 }
 // Separate venue slots preserve the campaign when jumping into a later chapter.
-const saveKey='drenched.r12.';
+// Standard checkpoints retain the R12 namespace. Each replay mode has its own
+// checkpoint, leaderboard and route through the campaign.
+const modes={
+ story:['Campaign','Original rules and saves.'],
+ plus:['New Game+','All 13 weapons. Standard attack timers tick 25% faster. Every third regular gets +2 HP.'],
+ glass:['Glass cannon','One hit ends the run. Start with the full arsenal. No revivals.'],
+ rush:['Last orders','90 seconds per venue. Each soak buys 5 seconds. The clock stops on pause.'],
+ fury:['Short fuse','Start ready to snap. Double patience gain and damage taken. Rage lasts 4 seconds.'],
+ daily:['Daily double','One venue each UTC day. Full arsenal, double damage and the Last Orders clock.']
+};
+const gallery={
+ 'CITY WATER':'Collect the hydrant.', 'SPIN DRY':'Trigger a finisher.',
+ 'OFF AIR':'Silence the Podcast King.', 'ALL SECRETS':'Find every secret in one venue.',
+ 'BONE DRY':'Finish without taking damage.', 'HIGH SCORE':'Open the arcade passage.',
+ 'UNBANNED':'Beat the Supreme Mod.', 'ICE QUEEN':'Shatter three frozen enemies in one venue.',
+ 'EXIT INTERVIEW':'Defeat Human Resources.', 'REUNION TOUR':'Light the three memorials and leave the graveyard.',
+ 'REQUIEM':'Take the peaceful crossing.', 'HELL HATH NO FURY':'Collect your order in Hell.',
+ 'HAPPY HOUR':'Finish with a chain of five or more.', 'BAD TENANT':'Break ten objects in a single clear.',
+ 'I SAID NO':'Snap three times before clearing a venue.', 'PHOTO FINISH':'Win with 10 HP or less.',
+ 'FULL HOUSE':'Clear all 24 venues in Campaign.', 'SECOND ROUND':'Clear all 24 in New Game+.',
+ 'HANDLE WITH CARE':'Win in Glass Cannon.', 'CLOSING TIME':'Win in Last Orders.',
+ 'STILL FUMING':'Win in Short Fuse.', 'REGULAR':'Win the Daily Double.',
+ 'NO TIP':'Backfire three spells and finish Hell.', 'OVERTIME':'Win a timed run with under five seconds left.'
+};
+function stored(k){try{return localStorage.getItem(k)}catch{return null}}
+const wonBadge=k=>stored('drenched.badge.'+k)==='1';
+function cleared(id,n){
+ const prefix=id==='story'?'drenched.best.':'drenched.r32.'+id+'.best.';
+ return [0,1,2].some(i=>stored(prefix+n+'.'+i)!==null);
+}
+function plusReady(){return wonBadge('HELL HATH NO FURY')||cleared('story',18)}
+let runMode='story',saveKey='drenched.r12.',bestKey='drenched.best.',dailyDate='';
+function timedRun(){return runMode==='rush'||runMode==='daily'}
+function secondsLeft(){return 90+5*stats.kos-stats.elapsed}
+function configureRun(id){
+ if(!Object.hasOwn(modes,id)||id==='plus'&&!plusReady())id='story';
+ runMode=id;
+ dailyDate=new Date().toISOString().slice(0,10);
+ saveKey=id==='story'?'drenched.r12.':'drenched.r32.'+id+'.';
+ bestKey=id==='story'?'drenched.best.':saveKey+'best.'+(id==='daily'?dailyDate+'.':'');
+ const daily=id==='daily';
+ $('venue').disabled=$('tour').disabled=daily;
+ $('replay').textContent=id==='story'?'Replay ★':modes[id][0]+' ★';
+ const last=stored(saveKey+'last');
+ if(daily)$('venue').value=campaign[(Math.floor(Date.parse(dailyDate)/86400000)*7)%campaign.length];
+ else if(last&&campaign.includes(+last)&&readSlot(+last))$('venue').value=last;
+ else if(id==='plus')$('venue').value=0;
+ try{localStorage.setItem('drenched.mode',id)}catch{}
+}
+function replayMenu(){
+ // Import completion badges from the existing per-venue best times.
+ if(!wonBadge('FULL HOUSE')&&campaign.every(n=>cleared('story',n)))award('FULL HOUSE');
+ const list=$('runs'),medals=$('medals');
+ list.replaceChildren();medals.replaceChildren();
+ for(const [id,[name,detail]] of Object.entries(modes)){
+  const b=document.createElement('button'),desc=document.createElement('small');
+  b.disabled=id==='plus'&&!plusReady();
+  b.setAttribute('aria-pressed',id===runMode);
+  b.textContent=name;
+  desc.textContent=b.disabled?'Finish Hell to unlock.':detail;
+  if(id==='plus'||id==='story')desc.textContent+='  '+campaign.filter(n=>cleared(id,n)).length+'/24';
+  b.append(desc);
+  b.onclick=()=>{
+   configureRun(id);titleMenu();$('venue').onchange();$('replays').close();
+   ($('continue').hidden?$('startBtn'):$('continue')).focus();
+  };
+  list.append(b);
+ }
+ let count=0;
+ for(const [name,goal] of Object.entries(gallery)){
+  const tile=document.createElement('div'),line=document.createElement('small'),got=wonBadge(name);
+  if(got){tile.className='won';count++}
+  tile.textContent=(got?'★ ':'☆ ')+name;line.textContent=goal;tile.append(line);medals.append(tile);
+ }
+ $('medalCount').textContent='Achievements  /  '+count+' of '+Object.keys(gallery).length;
+ $('replays').showModal();
+}
+function replayAwards(){
+ const medal={glass:'HANDLE WITH CARE',rush:'CLOSING TIME',fury:'STILL FUMING',daily:'REGULAR'}[runMode];
+ if(medal)award(medal);
+ if(stats.best>=5)award('HAPPY HOUR');
+ if(stats.broken>=10)award('BAD TENANT');
+ if(meltdowns>=3)award('I SAID NO');
+ if(player.hp<=10)award('PHOTO FINISH');
+ if(level===18&&stats.counters>=3)award('NO TIP');
+ if(timedRun()&&secondsLeft()<5)award('OVERTIME');
+ if((runMode==='story'||runMode==='plus')&&campaign.every(n=>cleared(runMode,n)))
+  award(runMode==='story'?'FULL HOUSE':'SECOND ROUND');
+}
+
 let saved=null,restoring=false,lastCheck='',intro=false;
 const chapterText=[
  ['08:05 / THE SPILL','One quiet Saturday. One spilled espresso. Soak the three crew members on the raised stage. Storm the stairs or hit E at the northeast jukebox to lure them under the sprinklers. Tab marks the crew.'],
@@ -8684,6 +8848,7 @@ const chapterText=[
 function readSlot(index){
  try{
   const r=JSON.parse(localStorage.getItem(saveKey+index));
+  if(runMode==='daily'&&r?.day!==dailyDate)return null;
   if(index===23&&!r){
    const tv=JSON.parse(localStorage.getItem(saveKey+'manosphere'));
    if(tv?.inventory&1)return {version:12,level:23,inventory:tv.inventory,difficulty:tv.difficulty};
@@ -8732,7 +8897,7 @@ function readSlot(index){
 }
 function saveRun(){
  if(player.hp<=0)return;
- const snap={version:12,level,difficulty,inventory,entryGear,player,slot,tanks,cards,map,props,enemies,stats,
+ const snap={version:12,day:dailyDate,level,difficulty,inventory,entryGear,player,slot,tanks,cards,map,props,enemies,stats,
   clock,patience,rage,meltdowns,boosted,cacheOpen,secrets,arena,phase:activeTower?.x,chain,chainUntil};
  try{
   localStorage.setItem(saveKey+"last",level);
@@ -8745,7 +8910,7 @@ function restoreRun(r){
  inventory=r.inventory;entryGear=r.entryGear;
  Object.assign(player,r.player);slot=r.slot;tanks=r.tanks;tanks[7]??=1;tanks[8]??=8;tanks[9]??=1;tanks[10]??=3;tanks[11]??=48;tanks[12]??=96;cards=r.cards;map=r.map;props=r.props;
  enemies.splice(0,enemies.length,...r.enemies);stats=r.stats;stats.band=-1;clock=r.clock;
- if(level>=12){stats.slicks??=[];stats.pressure??=0;stats.vx??=0;stats.vy??=0}
+ if(level>=12||(inventory&2048)){stats.slicks??=[];stats.pressure??=0;stats.vx??=0;stats.vy??=0}
  patience=r.patience;rage=r.rage||0;meltdowns=r.meltdowns;chain=r.chain;chainUntil=r.chainUntil;
  boosted=r.boosted;cacheOpen=r.cacheOpen;secrets=r.secrets;addPassage();arena=r.arena;
  cover.splice(0,cover.length,...props.filter(p=>p.durability!==undefined));
@@ -8776,9 +8941,9 @@ function restoreRun(r){
 }
 function records(){
  try{
-  const best=localStorage.getItem('drenched.best.'+$('venue').value+'.'+$('difficulty').value);
-  const badges=['CITY WATER','SPIN DRY','OFF AIR','ALL SECRETS','BONE DRY','HIGH SCORE','UNBANNED','ICE QUEEN','EXIT INTERVIEW','REUNION TOUR','REQUIEM','HELL HATH NO FURY'].filter(k=>localStorage.getItem('drenched.badge.'+k));
-  $('records').textContent=(best?'BEST '+best+'s   •   ':'')+badges.join('  /  ');
+  const best=localStorage.getItem(bestKey+$('venue').value+'.'+$('difficulty').value);
+  const badges=Object.keys(gallery).filter(wonBadge);
+  $('records').textContent=(best?'BEST '+best+'s   •   ':'')+'★ '+badges.length+'/'+Object.keys(gallery).length+'  •  '+modes[runMode][0]+(runMode==='daily'?' / '+dailyDate:'');
  }catch{}
 }
 $('difficulty').onchange=records;
@@ -8968,15 +9133,20 @@ function stop(title='PAUSED',end=false){
     $('venue').value='1';
     $('brief').textContent='Next stop, Spin Cycle. Start the northwest washer with E.';
   }
+  $('replay').hidden=!end;
   if(end){
+    if(runMode==='daily'){
+     advance=-1;$('venue').value=level;
+     if(title!=='WIPED OUT')$('brief').textContent='Daily Double / '+dailyDate+' / '+levelNames[level];
+    }
     if(title!=='WIPED OUT')try{
-      if(title==='CANCELLED')localStorage.setItem(saveKey+'manosphere',JSON.stringify({inventory,difficulty}));
-      if(title==='GOOD BOY')localStorage.setItem(saveKey+'island',JSON.stringify({inventory,difficulty}));
-      if(title==='UNMATCHED')localStorage.setItem(saveKey+'ex',JSON.stringify({inventory,difficulty}));
-      if(title==='FULLY ASSEMBLED')localStorage.setItem(saveKey+'dating',JSON.stringify({inventory,difficulty}));
+      if(runMode!=='daily'&&title==='CANCELLED')localStorage.setItem(saveKey+'manosphere',JSON.stringify({inventory,difficulty}));
+      if(runMode!=='daily'&&title==='GOOD BOY')localStorage.setItem(saveKey+'island',JSON.stringify({inventory,difficulty}));
+      if(runMode!=='daily'&&title==='UNMATCHED')localStorage.setItem(saveKey+'ex',JSON.stringify({inventory,difficulty}));
+      if(runMode!=='daily'&&title==='FULLY ASSEMBLED')localStorage.setItem(saveKey+'dating',JSON.stringify({inventory,difficulty}));
       if(advance>=0&&!readSlot(advance)?.player)localStorage.setItem(saveKey+advance,JSON.stringify({version:12,level:advance,inventory,difficulty,ward:level===17&&!!(stats.requiem||stats.choir===3)}));
       if(advance>=0)localStorage.setItem(saveKey+'last',advance);
-      localStorage.removeItem(saveKey+level);$('saveNote').textContent=advance>=0?'Next venue unlocked':level===23?'Convention closed':level===22?'Show cancelled':level===21?'Biscuit rescued':level===20?'Account deleted':level===19?'Warehouse complete':'Campaign complete';
+      localStorage.removeItem(saveKey+level);$('saveNote').textContent=runMode==='daily'?'Daily cleared':advance>=0?'Next venue unlocked':level===23?'Convention closed':level===22?'Show cancelled':level===21?'Biscuit rescued':level===20?'Account deleted':level===19?'Warehouse complete':'Campaign complete';
     }catch{$('saveNote').textContent='Saving unavailable'}
     slotMenu();
   }
@@ -8998,6 +9168,7 @@ function begin(event){
   if(restart){
     if(restoring&&saved.difficulty!==undefined)$('difficulty').value=saved.difficulty;
     carry=restoring?saved.inventory:advance===Number($('venue').value)?(advance===level?entryGear:inventory):1;
+    if(['plus','glass','daily'].includes(runMode))carry=8191;
     const ward=restoring?saved.ward:advance===18&&(level===17?(stats.requiem||stats.choir===3):stats.ward);
     reset();
     if(level===18)stats.ward=!!ward;
@@ -9096,20 +9267,18 @@ document.addEventListener('keyup',e=>{
 const acts=[[0,1,2,3,4,5,6],[7,8,9,10],[11,12,13,14,15],[16,19,20,21,22,23],[17,18]];
 const campaign=acts.flat();
 $('sense').oninput=()=>{$('value').textContent=($('sense').value/10).toFixed(1)+'×'};
-  try{
-    const last=localStorage.getItem(saveKey+'last');
-    if(last&&campaign.includes(+last)&&readSlot(+last)){$('venue').value=last;$('venue').onchange()}
-  }catch{}
+$('replay').onclick=replayMenu;
+configureRun(stored('drenched.mode')||'story');
 // Campaign order differs from asset order. Use the same comic crops as intros.
 
 function updateRules(){
- $('rules').textContent=balance[+$('difficulty').value].hint;
+ $('rules').textContent=runMode==='story'?balance[+$('difficulty').value].hint:modes[runMode][1];
 }
 function titleMenu(){
  if(!restart){window.sfx.stopMusic(true);restart=true}
  $('menu').className='';$('heading').textContent='DRENCHED';
  $('report').hidden=$('home').hidden=true;
- $('choice').hidden=$('tour').hidden=false;
+ $('choice').hidden=$('tour').hidden=$('replay').hidden=false;
  $('menu').querySelector('section').scrollTop=0;
  $('startBtn').textContent='START LEVEL';
  $('saveNote').textContent='';
@@ -9122,7 +9291,7 @@ function browse(page){
  let cleared=0;
  for(const n of campaign){
   let best;
-  try{best=localStorage.getItem('drenched.best.'+n+'.'+$('difficulty').value)}catch{}
+  try{best=localStorage.getItem(bestKey+n+'.'+$('difficulty').value)}catch{}
   if(best)cleared++;
   if(!acts[page].includes(n))continue;
   const button=document.createElement('button'),image=document.createElement('span');
@@ -9200,7 +9369,7 @@ function titleSpray(){
 }
 titleSpray();
 prepare().then(()=>{
-  $('startBtn').disabled=$('tour').disabled=false;slotMenu();
+  $('startBtn').disabled=$('replay').disabled=false;$('tour').disabled=runMode==='daily';slotMenu();
   $('startBtn').textContent='START GAME';
 }).catch(err=>{
   $('brief').style.display='block';

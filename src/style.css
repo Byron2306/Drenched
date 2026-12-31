@@ -187,3 +187,17 @@ body.reduced *{animation:none!important;transition:none!important}
 #ending.encore #credits{max-width:94vw;margin-top:4px}
 #roll{color:#8bffff;background:#201533}
 @media(max-height:470px){#ending.encore #sip{height:40vh}#ending.encore{gap:4px}}
+
+/* R32 replay cabinet */
+#runs,#medals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:9px}
+#runs button,#medals div{padding:13px;text-align:left;border:1px solid #533b6c;border-left:4px solid #a55b9d;background:#21162f;color:#ffd66d;font:bold 15px monospace}
+#runs button[aria-pressed=true]{border-color:#56fcff;background:#153344;color:#6afcff}
+#runs button:disabled{opacity:.65;cursor:not-allowed}
+#runs button:enabled:hover,#runs button:focus-visible{background:#662449;border-color:#ff5298}
+#replays small{display:block;font:500 13px/1.35 system-ui;letter-spacing:0;text-transform:none;color:#eadff0;margin-top:6px}
+#medalCount{font:bold 19px monospace;color:#ff699f;text-transform:uppercase}
+#medals div{font-size:14px;background:#171125;border-left-color:#59436a;color:#c8b4d9}
+#medals .won{border-color:#df963d;color:#ffcf55;background:#342031}
+#tools{gap:8px}
+#tools #replay{color:#ffcf55}
+#tools #replay:hover{color:#160b25}

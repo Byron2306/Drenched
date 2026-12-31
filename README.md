@@ -1,6 +1,20 @@
-# Drenched · R31 Hell Hath No Fury
+# Drenched · R32 Absolutely Fucking Not
 
 Drenched starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R32 · Replay
+
+Open **Replay ★** on the title screen for the 24 achievements and mode selection. Switch back to Campaign there. Checkpoints and best times are separate for each mode. Achievements are shared. Use the same browser and origin for saved progress. Local HTML files can have separate storage for each path.
+
+- **New Game+** unlocks when Hell is cleared. It recognizes an existing Hell best time. Start with all 13 weapons. Standard enemy attack timers advance 25% faster and every third regular starts with two extra HP.
+- **Glass Cannon** gives you the arsenal and one hit. Even the graveyard ward cannot revive you.
+- **Last Orders** gives you 90 seconds per venue and five seconds for each soak. Pause freezes the clock.
+- **Short Fuse** starts with full patience. Gain patience twice as fast, take double damage and get four seconds per meltdown.
+- **Daily Double** picks one venue by UTC date on mode selection or reload. Bring every weapon, beat the Last Orders clock and take double damage. Results are local.
+
+The outdoor renderer now matches wall heights to neighboring entrances. The Dive, Spin Cycle and coffee terrace share a continuous fascia across their entrances. Enemy frames use atlas coordinates, with prop canvases released between venues and a single active panoramic background.
+
+Run `python tools/test_replay.py` and `python tools/test_exploration.py` for replay and sightline checks.
 
 ## R30 · One Last Encore and R31 · Hell Hath No Fury
 
@@ -221,7 +235,7 @@ Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R31.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R32.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

@@ -96,6 +96,16 @@ window.audit=()=>{
   Object.assign(player,{x,y,dir,pitch});cos=Math.cos(dir);sin=Math.sin(dir);world();
   return screenZ[(h>>1)*w+(w>>1)];
  };
+ // Sample a fixed world height above the old 1.45 fence cutoff across each entrance.
+ for(const [n,y,x0,x1] of [[0,35.5,7,22],[1,37.5,12,24]]){
+  load(n);
+  for(const angle of [-.28,0,.28])for(let x=x0;x<=x1;x++){
+   const d=(y-outside)/Math.cos(angle);
+   look(x+.5-d*Math.sin(angle),y,-Math.PI/2+angle,.22);
+   const row=Math.floor(horizon+(eye-(n?3.36:2.56))*focal/d);
+   check(row>=0&&screenZ[row*w+(w>>1)]<=d+.02,'sky gap at '+x+' facing '+angle);
+  }
+ }
  load(18);
  for(const dir of [0,Math.PI]){
   for(const turn of [-.18,0,.18]){
