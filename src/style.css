@@ -244,3 +244,34 @@ body.reduced *{animation:none!important;transition:none!important}
  #coverArt{bottom:0;background-position:66% 30%}
  #menu:not(.overlay)::after{background:linear-gradient(90deg,#030620ee 34%,transparent 61%)}
 }
+
+/* Brief Encounters */
+#chapter:not([hidden]){padding:3vh 2vw;overflow:auto;align-items:safe center}
+#chapter:not([hidden]) article:is(.expo,:has(#comic)){
+ width:min(94vw,1250px);margin:0;display:grid;grid-template-columns:54% 46%;align-items:center;
+ background:linear-gradient(135deg,#0b1025,#1b0921);border:1px solid #674268;box-shadow:0 9px #ec2768
+}
+#briefScreen{background:#030716;min-width:0}
+#reel{position:relative;aspect-ratio:16/9;overflow:hidden;background:#08112d}
+#reel #comic{position:absolute;inset:0;margin:auto;width:100%;height:auto;border:none}
+#venueShot{position:absolute;inset:0;background-size:100% 200%;image-rendering:pixelated}
+#strip{position:absolute;top:5%;left:3%;display:flex;font:bold clamp(10px,1vw,16px) monospace;letter-spacing:.09em}
+#strip span{background:#0c0926eb;padding:.45em .75em}
+#strip #briefNumber{background:#ff3975;color:#09021e}
+#briefCaption{padding:16px 5% 8px;min-height:6.6em;font:bold clamp(15px,1.38vw,22px)/1.4 system-ui;color:#fff8e2}
+#briefCaption b{font:900 .85em monospace;letter-spacing:.1em;margin-right:.55em}
+#briefControls{display:flex;align-items:center;gap:12px;padding:8px 5% 18px}
+#briefControls #briefBar{flex:1;min-width:0;height:6px;accent-color:#63f8ff}
+#chapter #briefControls button{font:bold 13px monospace;text-transform:uppercase;box-shadow:none;background:#231737;color:white;padding:9px 13px}
+#chapter #briefControls button:hover{background:#9e234d}
+#storyTitle{font-size:clamp(24px,3vw,48px);margin:12px 0}
+#storyBody{padding:6%}
+#storyText{font-size:clamp(14px,1.25vw,20px);line-height:1.5}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #chapter:not([hidden]) article:is(.expo,:has(#comic)){display:block;width:min(94vw,610px)}
+ #briefCaption{min-height:5.5em}
+ #storyBody{padding:16px}
+ #storyTitle{margin:6px 0}
+ #chapter button{font-size:14px}
+}
+#reel #comic{top:50%;bottom:auto;translate:0 -50%}

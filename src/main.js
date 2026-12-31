@@ -8955,11 +8955,11 @@ function slotMenu(){
 }
 // The same time line drives captions, camera and sound. No game clock runs here.
 const opening=[
- [0,    'SATURDAY   /   08:03', '', 'My day off. Just me and a double espresso.'],
+ [0,    'SATURDAY   /   08:03', '', 'My day off. Just me and a double espresso.', 'brief-3.ogg'],
  [3600, 'THE DIVE   /   PARKING LOT', 'SELFIE GUY', 'Come on, give me a smile.', 'line6.ogg'],
- [6500, 'FIRST CONTACT', '', 'His elbow. My coffee. My only clean shirt.', 'splat.wav'],
+ [6500, 'FIRST CONTACT', '', 'His elbow. My coffee. My only clean shirt.', 'brief-2.ogg'],
  [9400, '08:04   /   PATIENCE DEPLETED', 'ROXY', 'I WANTED ONE FUCKING COFFEE!', 'line123.ogg'],
- [12800,'THE DIVE   /   MAIN STAGE', '', 'He ran inside. His mates put the selfie on the big screen.'],
+ [12800,'THE DIVE   /   MAIN STAGE', '', 'He ran inside. His mates put the selfie on the big screen.', 'brief-1.ogg'],
  [17300,'08:05   /   FIRST WARNING', 'ROXY', 'Smile, dickhead. You’re about to go viral.', 'line326.ogg']
 ];
 const durationMs=21500,film=$('film'),seenKey='drenched.spill.seen';
@@ -8976,6 +8976,7 @@ function showFilm(campaignStart){
  const theme=track('backwash.ogg','music',.33);
  const sounds=opening.map(([,,,,file])=>file&&track(file,file.endsWith('.ogg')?'voices':'effects'));
  const play=a=>a.play().catch(()=>{});
+ const spill=track('splat.wav','effects',.48);
  let pos=0,last=0,shot=-1,paused=false,raf=0;
  $('menu').hidden=true;
  film.showModal();$('hold').focus();
@@ -8985,7 +8986,8 @@ function showFilm(campaignStart){
   const [start,stamp,who,line]=opening[i];
   const t=(pos-start)/((opening[i+1]?.[0]??durationMs)-start);
   if(shot!==i){
-   sounds[shot]?.pause();shot=i;
+   sounds[shot]?.pause();spill.pause();shot=i;
+   if(i===2){spill.currentTime=0;if(!paused)play(spill)}
    $('shot').classList.toggle('reveal',i===5);
    $("shot").classList.toggle("broadcast",i===4);
    const cell=[0,1,2,3,1][i];
@@ -9000,7 +9002,7 @@ function showFilm(campaignStart){
   theme.volume=.33*Number($('music').value)/100*Math.min(1,(durationMs-pos)/900);
  }
  function finish(){
-  cancelAnimationFrame(raf);theme.pause();sounds[shot]?.pause();
+  cancelAnimationFrame(raf);theme.pause();spill.pause();sounds[shot]?.pause();
   document.removeEventListener('visibilitychange',visibility);
   film.close();
   for(const id of ['hold','forward','rewind','skip'])$(id).onclick=null;
@@ -9017,9 +9019,9 @@ function showFilm(campaignStart){
  }
  function pause(){
   paused=!paused;$('hold').textContent=paused?'Play':'Pause';
-  if(paused){cancelAnimationFrame(raf);theme.pause();sounds[shot]?.pause()}
+  if(paused){cancelAnimationFrame(raf);theme.pause();spill.pause();sounds[shot]?.pause()}
   else{
-   play(theme);if(sounds[shot]&&!sounds[shot].ended)play(sounds[shot]);
+   play(theme);if(shot===2&&!spill.ended)play(spill);if(sounds[shot]&&!sounds[shot].ended)play(sounds[shot]);
    last=performance.now();tick();
   }
  }
@@ -9040,6 +9042,105 @@ function showFilm(campaignStart){
  play(theme);last=performance.now();tick();
 }
 $('filmBtn').onclick=()=>showFilm(false);
+// The IDs here follow asset order. Campaign order moves the cemetery and Hell to the end.
+const voiceovers=[
+ "Three idiots on stage. I can take the stairs, or hit the jukebox and let the sprinklers do the encore.",
+ "Start the washer, catch the basket and get to the dryer. I swear to God, if somebody took my machine…",
+ "Power first. Then bass in wardrobe, drums in the booth, lead up the rigging. I should be getting paid for this.",
+ "Stockroom or kitchen stairs? Either way, I need the override in Toys. Security gets the popcorn cart.",
+ "Spray the west pump, ride the flamingo, steal the villa pass. Eighteen seconds to ditch the Alpha.",
+ "Sprint through Lockers. Soak the weights upstairs, then hold the steam valve for four seconds. That counts as cardio.",
+ "Forty-two seconds to get this brew across the café. Steam tanks buy me time. Derek, swallow the fucking microphone.",
+ "Mia’s locked on the cosplay stage. Win Star Panic, grab the catwalk badge, then crash the parade with that car.",
+ "They’re streaming Mia’s location. Drop the drone, grab the tape, get to the roof and hit erase.",
+ "Soak the cameras. Copy my payslip in Payroll. Smash both shredders. Human Resources can file this under go fuck yourself.",
+ "Grab the geyser and fire through the glass. Flush one tower, shut the other valve, then hit the vent on green.",
+ "Ride both slides, south then northwest. When his shield drops, ride straight for the exit. Yes, the duck ticks.",
+ "Shoot the live rig in the roses. Start the mix at the booth, cover Mia, dance on pink. Chadwick, sit down.",
+ "Check in. Pink case off the west carousel. Scan at A seven, board at B twelve. I packed light. Thirteen weapons.",
+ "Seal both holds. Pump by the piano bar. Launch the west boat on green, then nail the centre on the east one.",
+ "Hit the speakers on the beat. Ride the crowd and dive at the pink arrows. Fuck, I love this band.",
+ "Up the ladder. Stay low through tunnels. Vent the dining car before it blows, then pull the brake. Quiet carriage, my arse.",
+ "Read the coffin. Ring Rose, Bat, Moon. Stare down the ghosts. Apparently the dead still need eye contact.",
+ "Break two seals. Cool the forge and guard the drums. Spray his glowing rune to send that shit straight back.",
+ "Grab the hose. Pick a bay, drive a forklift to the opposite dock. Space lifts the load. Shelving is optional.",
+ "Match identical profiles across the banks. Then wreck the vats or recall the clones. Oh good, he comes in bulk.",
+ "Three arguments to settle. Soak the amps, spin Dean, expose Marcus. Then I’m getting my fucking dog back.",
+ "Buzzers in order. Soak the cameras. Chase the trophy from centre to west to east. Kill the feed on the north stage.",
+ "Pick a route at the switch. Start the broadcast, keep the rig moving. Grab the tape and find the southeast lift."
+];
+const replyTimes=[2.2,4.43,5.8,5.25,5.1,6.23,5.12,2.32,2.54,4.43,3.15,5.75,5.71,6.45,3.05,5.45,5.82,5,3.93,6,5.51,5.39,5.64,4.28];
+const cueTimes=[3.25,3.95,5.25,4.95,4.65,5.72,4.33,3.85,4.04,3.89,3.42,5.7,3.65,5.02,3.26,4.79,5.11,3.95,3.45,4.9,4.95,4.98,4.43,4.5];
+const mediaUrl=path=>typeof embedded==='undefined'?path:embedded[path];
+let stopBriefing=()=>{};
+function briefing(n){
+ stopBriefing();
+ const view=$('venueShot'),button=$('briefPlay'),bar=$('briefBar');
+ const voice=new Audio(mediaUrl('assets/audio/brief'+n+'.ogg'));
+ voice.volume=Number($('voices').value)/100;
+ const reduced=$('motion').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const text=voiceovers[n],split=text.lastIndexOf('. ')+1;
+ const lines=[text.slice(0,split),text.slice(split).trim()];
+ const poster=new Image();
+ poster.src=mediaUrl('assets/pixel/cut'+n+'.webp');
+ let raf=0,active=true,done=false,paused=true,cut=-1,last=0,elapsed=0,silent=false;
+ function draw(){
+  const i=elapsed<2?0:elapsed<cueTimes[n]?1:2;
+  if(i!==cut){
+   cut=i;
+
+   $('briefScene').textContent=['ON LOCATION','ENTRY POINT','WATCH OUT'][i];
+   view.style.backgroundPosition=i===2?'center bottom':'center top';
+  }
+  const phrase=lines[+(elapsed>=replyTimes[n])];
+  if($('briefLine').textContent!==phrase)$('briefLine').textContent=phrase;
+  const progress=elapsed/8;
+  view.hidden=!i||!poster.naturalWidth;
+  if(!reduced){
+   $('comic').style.transform='scale('+(1.02+progress*.22)+')';
+   view.style.transform='scale('+(i===1?1.19-progress*.2:1+progress*.12)+')';
+  }
+  bar.value=progress;
+ }
+ function pause(){
+  paused=true;voice.pause();cancelAnimationFrame(raf);button.textContent='Play';
+ }
+ function finish(){
+  pause();done=true;elapsed=8;bar.value=1;button.textContent='Replay';
+  view.hidden=true;$('comic').style.transform='';
+  $('briefScene').textContent='READY';$('briefLine').textContent=text;
+ }
+ function tick(){
+  if(paused||!active)return;
+  const now=performance.now();
+  elapsed=silent?elapsed+(now-last)/1000:voice.currentTime;last=now;
+  if(elapsed>=8||voice.ended)return finish();
+  draw();raf=requestAnimationFrame(tick);
+ }
+ function start(){
+  if(done){elapsed=0;voice.currentTime=0;cut=-1;done=false}
+  paused=false;button.textContent='Pause';last=performance.now();
+  voice.play().catch(e=>{
+   if(!active||paused)return;
+   if(e.name==='NotAllowedError')pause();
+   else silent=true;
+  });
+  tick();
+ }
+ const visibility=()=>{if(document.hidden&&!paused)pause()};
+ document.addEventListener('visibilitychange',visibility);
+ view.style.backgroundImage='url("'+poster.src+'")';
+ $('briefNumber').textContent=String(campaign.indexOf(n)+1).padStart(2,'0')+' / 24';
+ button.onclick=()=>paused?start():pause();
+ $('briefSkip').onclick=finish;
+ stopBriefing=()=>{
+  active=false;pause();voice.removeAttribute('src');voice.load();
+  document.removeEventListener('visibilitychange',visibility);
+  view.hidden=true;view.removeAttribute('style');$('comic').style.transform='';
+  button.onclick=$('briefSkip').onclick=null;stopBriefing=()=>{};
+ };
+ start();
+}
 function story(index){
  intro=true;
  $('chapter').hidden=false;$('menu').hidden=true;
@@ -9048,15 +9149,15 @@ function story(index){
  $('time').textContent=chapterText[index][0];
  $('storyTitle').textContent=levelNames[index];
  $('storyText').textContent=chapterText[index][1];
- $('enter').focus();
+ briefing(index);$('enter').focus();
 }
 $('continue').onclick=()=>{
  if(!saved)return;
  restoring=true;
  $('startBtn').click();
 };
-$('enter').onclick=e=>{intro=false;$('chapter').hidden=true;begin(e)};
-$('back').onclick=()=>{intro=restoring=false;$('chapter').hidden=true;$('menu').hidden=false};
+$('enter').onclick=e=>{stopBriefing();intro=false;$('chapter').hidden=true;begin(e)};
+$('back').onclick=()=>{stopBriefing();intro=restoring=false;$('chapter').hidden=true;$('menu').hidden=false};
 function comicPanel(el,index){
  el.style.backgroundImage='url('+(index===23?art.conComic:index===22?art.tvComic:index===21?art.exComic:index===20?art.dateComic:index===19?art.storeComic:index===16?art.railComic:index===17?art.graveComic:index===18?art.hellComic:index===15?art.gig:index===14?art.liner:index===13?art.terminal:index===12?art.wedding:index===11?art.summer:index===10?art.works:index===9?art.karen:index===8?art.mia:index===7?art.episode:index===6?art.coffee:art.chapters)+')';
  el.style.backgroundSize=index>=13?'cover':index>=6?'200% 200%':'200% 300%';
