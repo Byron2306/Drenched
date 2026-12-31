@@ -51,6 +51,41 @@ window.audit=()=>{
  };
  const win=()=>check(wins===1&&guru.hp>0,'alternate win');
  const locked=()=>check(wins===0,'premature exit');
+ for(const n of [0,1,2]){
+  load(n);check(secrets.length===5,"opening stashes");
+  for(const row of map)for(let i=0;i<row.length;i++)if(row[i]==="X")row[i]=".";
+  for(const d of secrets){
+   if(d.passage)continue;
+   const {x,y,dx,dy}=d;
+   check(map[y][x]==="S"&&pathTo(x-dx,y-dy),"panel "+x+","+y);
+   wallX=x;wallY=y;uncover();
+   check(pathTo(x+dx,y+dy),"loot "+x+","+y);
+   const origin=[player.x,player.y];player.x=x+dx+.5;player.y=y+dy+.5;
+   check(pathTo(x-dx,y-dy),"return "+x+","+y);[player.x,player.y]=origin;
+  }
+ }
+ const operate=name=>{
+  const a=props.find(p=>p.station===name);
+  check(a&&route({...player,goal:cellOf(a)})>=0,'route to '+name);
+  player.x=a.x;player.y=a.y+.6;stationUse();
+ };
+ load(0);operate('JUKEBOX');
+ for(let j=0;j<500&&stats.left;j++){player.hp=100;clock+=.05;update(.05)}
+ check(cards===7,'jukebox '+JSON.stringify(enemies.filter(e=>e.crew&&e.hp>0).map(e=>[e.x,e.y])));
+ load(1);operate('WASH');
+ const basket=props.find(p=>p.parcel);
+ for(let j=0;j<220;j++){
+  jobStep(.05);check(tile(basket.x,basket.y)==='.'&&!solid[cellOf(basket)],'belt '+basket.y);
+ }
+ check(basket.y===24.5&&!stats.basket,'basket stop');
+ operate('BASKET');operate('DRY');check(cards===7,'late collection');
+ load(1);operate('WASH');at('BASKET','station');jobStep(.05);
+ check(stats.basket&&stats.wash>0,'early collection');
+ for(const sequence of [[1,0,2],[2,1,0],[0,2,1]]){
+  load(2);stats.sequence=sequence;operate('POWER');
+  for(const i of sequence)operate(['BASS','DRUM','LEAD'][i]);
+  check(cards===7&&pathTo(29,25),'encore');
+ }
  for(const n of [4,6,11,12]){
   load(n);at(25,'id');cards=7;stats.remixed=true;earlyGoal();locked();
   if(n===4)stats.surgeUntil=18;
@@ -74,7 +109,7 @@ window.audit=()=>{
   load(22);stats.cast=cast;stats.cleanTrial=clean;tvDuel();
   check(stats.round===Number(!cast&&clean),'vote');
  }
- for(const n of [8,16,17,18,19,20,21,22,23]){
+ for(const n of [0,1,2,8,16,17,18,19,20,21,22,23]){
   load(n);
   if([19,20,23].includes(n)){
    check(secrets.length===(n===20?5:6),'secret count');
@@ -216,7 +251,7 @@ window.audit=()=>{
  player.x=59.5;player.y=13.5;
  for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
  check(stats.aired&&stats.wave===3,'broadcast');win();
- return '48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
+ return 'Opening routes, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))

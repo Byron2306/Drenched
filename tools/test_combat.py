@@ -124,6 +124,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
           if(test.cards!==1)throw Error('Dryer bypass');
           enemies.length=0;
           for(let i=0;i<205;i++)update(.05);
+          use("DRY");if(test.cards!==1)throw Error("Missing basket bypass");
+          use("BASKET");
           use('DRY');
         }else if(v===2){
           use('POWER');

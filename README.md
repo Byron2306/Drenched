@@ -1,6 +1,10 @@
-# Drenched · R29.6 Hellbound
+# Drenched · R29.7 Opening Acts
 
-R29.6 opens at the underground convention on a fresh profile. Select The Dive to start the full campaign. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.7 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.7 · Opening Acts
+
+The opening venues have 26, 26 and 27 starting enemies and five, five and six secrets respectively. Existing in-progress saves in these venues resume at the new entrances with inventory and difficulty intact. New checkpoints keep the jukebox, moving laundry and set list state.
 
 ## R29.6 · Hellbound
 
@@ -144,9 +148,9 @@ Each of these maps has three secrets. Shoot the cracked panels to open hidden ro
 
 ## R19 venues
 
-- **The Dive** — Find the three crew members marked on the map. The sunken bar opens onto stage stairs. The pool hall offers a flank. Soaking the crew opens the north exit.
-- **Spin Cycle** — Start the northwest wash and ride the ten-second current through the laundry lanes. Start the southeast dryer once the wash finishes. Take the raised rinse loop to the east exit.
-- **Backstage Pass** — Switch on the northeast generator. Reach the raised mixing booth and use the three controls in the displayed order. A wrong input resets the sequence. Finish on the south stage.
+- **The Dive** — Cut across the loading dock or take the bar stairs. Spray the crew directly or hit E at the northeast jukebox to draw them through the sprinkler lane. All three must be soaked to open the north exit.
+- **Spin Cycle** — Leave the service yard through the boiler house or folding room. Run the northwest washer and intercept the basket on the west belt. Missed it? It waits at the south end. When the ten-second spin finishes, take it to the southeast dryer. The elevated service ramp leads back to the yard.
+- **Backstage Pass** — Leave the loading bay and power up the northeast generator to open the fly rail. Follow the set list across wardrobe (bass), booth (drums) and rigging (lead). The first wrong note calls in a heckler. Completed cues stick. Take the south stage to the exit.
 - **Retail Therapy** — Choose the boutique or food court alarm. Security closes the rear route. Return via the upper landing, open the staff corridor from Toys and escape to the northeast. The atrium has stairs on the west and a ramp on the east.
 - **Water Works** — Fire the BFG through the glass. Turn the valves in either order. Closing one diverts water to the other wing. Vent the system at the top of the centre ramp and fight the Pressure King.
 
@@ -154,7 +158,7 @@ Continue Campaign restarts an incompatible older checkpoint at the entrance of i
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.6.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.7.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

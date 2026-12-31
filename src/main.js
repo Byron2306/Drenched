@@ -4024,21 +4024,57 @@ function litTile(x,y){
  return Math.abs(x-u)<=1&&Math.abs(y-v)<=1;
 }
 
+function reinforcements(list){
+ for(const [x,y,type] of list)spawns.push([x+.5,y+.5,type]);
+}
 function layoutJob(){
  if(!jobs[level])return;
  props=props.filter(p=>p.id!==24&&(p.id<27||p.id>29));
  for(const g of gates)map[g.y][g.x]='.';
  gates=[];
  if(level===0){
-  // The stage crew block the exit. The alley and arcade are optional flanks.
+  // Raised loading dock, fire lane and a dogleg down into the taps.
+  room(4,34,7,34,'2');room(10,37,15,37,'3');room(22,35,23,37,'2');
+  room(2,26,3,30);room(2,25,4,25);
+  room(21,26,24,27);room(23,23,24,26);
+  room(26,7,29,9);room(27,8,28,8,'3');
+  room(15,10,17,10);
+  station(1,28,5,'JUKEBOX',0);
+  furnish(43,1,[[9,38],[24,34],[3,27]]);
+  furnish(3,.72,[[22,27],[27,7],[29,4]]);
+  room(11,28,13,29);stash(11,28,-1,0,17);
+  stash(6,3,0,-1,37);
+  reinforcements([[4,36,0],[28,32,1],[2,28,0],[23,26,2],[9,24,1],[12,15,0],[29,8,0],[4,5,1]]);
   map[3][16]='X';
   room(9,8,11,8);
   for(let x=9;x<=11;x++)sign(x,7,'LIVE');
  }else if(level===1){
+  // Take the loading ramp or slip through the boiler house.
+  room(2,32,10,37);room(3,32,5,33,'3');room(2,28,3,32);
+  room(12,32,12,34,'4');room(22,32,22,34,'4');
+  room(26,29,31,34);room(29,28,30,29);
+  room(26,30,27,31,'4');
+  room(4,7,4,7);room(7,15,8,18);room(9,17,10,18);
+  furnish(18,1.12,[[4,35],[5,35],[7,33],[7,34],[31,31],[31,32]]);
+  furnish(43,.95,[[15,37],[27,34],[29,30]]);
+  room(5,32,6,33);stash(5,31,0,-1,17);
+  stash(31,9,1,0,37);room(30,8,30,9);
+  reinforcements([[3,36,0],[6,37,1],[2,30,0],[30,32,1],[28,30,0],[8,16,1],[13,26,2],[21,13,0],[31,20,1]]);
   station(18,4,4,'WASH',0);station(19,30,26,'DRY',1);
   map[6][30]='X';map[11][17]='X';map[10][28]='X';
  }else if(level===2){
-  station(32,14,3,'BASS',0);station(32,17,3,'DRUM',1);station(32,20,3,'LEAD',2);
+  // The fly rail links both wings to the booth once the generator runs.
+  room(3,3,6,7);room(7,4,9,5);room(24,3,24,5);
+  room(8,4,8,5,'X');room(23,3,23,5,'X');
+  room(7,16,9,17);room(9,18,9,20);
+  room(16,16,17,16,'4');room(19,14,20,14,'4');
+  furnish(15,1.2,[[3,4],[3,5],[6,3],[8,17],[34,15]]);
+  furnish(16,1,[[5,3],[7,16],[33,6]]);
+  stash(8,8,1,0,37);room(7,8,7,9);
+  stash(32,20,1,0,37);room(31,20,31,22);
+  stash(11,2,0,-1,17);
+  reinforcements([[6,20,0],[8,16,1],[4,6,1],[9,5,2],[16,14,0],[33,9,2],[28,5,1],[25,16,0],[19,22,2],[29,25,1]]);
+  station(32,4,8,'BASS',0);station(32,17,3,'DRUM',1);station(32,33,16,'LEAD',2);
   map[19][18]='X';map[11][18]='X';map[10][12]='X';
   station(30,27,4,'POWER',3);
  }else if(level===3){
@@ -4055,6 +4091,7 @@ function layoutJob(){
 function startJob(){
  if(!jobs[level])return;
  stats.r19=true;
+ if(level<=2)stats.openingActs=true;
  if(level===0){
   for(const e of enemies)if(e.y<10&&e.x>10&&e.x<22)e.crew=true;
   stats.left=enemies.filter(e=>e.crew).length;
@@ -4074,10 +4111,11 @@ function mixerHint(){
 }
 function jobHint(){
  const p=nearbyStation();
- if(level===0)return stats.left?'STAGE NORTH / '+stats.left:'NORTH EXIT';
+ if(level===0)return !stats.left?'NORTH EXIT':p?'E / JUKEBOX':stats.jukebox?'LURE / '+stats.left:'STAGE NORTH / '+stats.left;
  if(level===10&&!(inventory&512)&&player.y>=39)return 'BFG AHEAD';
  if(cards===7)return level===10?(arena?(guru.hp?'DRAIN THE TANK':'NORTH EXIT'):'TURBINE NORTH'):level===2?'STAGE SOUTH':level===3?'STAFF EXIT NE':'EAST EXIT';
  if(level===2&&stats.power)return (p&&p.bit!==8?'E / ':'')+mixerHint();
+ if(level===1&&cards===1&&!stats.basket)return p?.parcel?'E / BASKET':'BASKET WEST';
  if(p&&!(cards&p.bit))return 'E / '+p.station;
  if(level===1)return !(cards&1)?'WASH NW':stats.wash>0?'SPIN / '+Math.ceil(stats.wash)+'S':'DRY SE';
  if(level===2)return 'POWER NE';
@@ -4086,20 +4124,33 @@ function jobHint(){
 }
 function stationUse(){
  const p=nearbyStation();if(!p||cards===7)return;
- if(level===1){
+ if(level===0){
+  stats.jukebox=true;p.station=null;
+  tell('ROXY / FREE SHOWERS FOR THE OPENING ACT!');window.sfx.play('metal');
+ }else if(level===1){
+  if(p.parcel){takeBasket(p);return}
+  if(p.bit===2&&!stats.basket){tell('BRING THE WASH BASKET');return}
   if(p.bit===2&&(!(cards&1)||stats.wash>0)){tell('FINISH WASH FIRST');return}
   if(cards&p.bit)return;
   cards|=p.bit;
-  if(p.bit===1){stats.wash=10;tell('SPIN / BELTS LIVE');summon(0,7.5,7.5)}
+  if(p.bit===1){
+   stats.wash=10;
+   Object.assign(prop(21,4,6,.64,0),{parcel:true,station:'BASKET',bit:4});
+   tell('CATCH THE BASKET / WEST BELT');summon(0,7.5,7.5);
+  }
   else{cards=7;map[6][30]=map[11][17]=map[10][28]='.';tell('DRY / EAST EXIT')}
  }else if(level===2){
   if(p.bit===8){
    if(stats.power)return;
-   stats.power=true;map[11][18]=map[10][12]='.';stats.beat=0;tell('MIX BOOTH / NW');
+   stats.power=true;map[11][18]=map[10][12]='.';stats.beat=0;
+   room(8,4,8,5);room(23,3,23,5);
+   tell('FLY RAIL OPEN / '+mixerHint());
   }else{
    if(!stats.power)return;
    if(p.bit!==1<<stats.sequence[stats.beat]){
-    stats.beat=0;cards=0;tell('FEEDBACK / TRY AGAIN');window.sfx.play('metal');saveRun();return;
+    tell('FEEDBACK / '+mixerHint());
+    if(!stats.feedback){stats.feedback=true;summon(1,19.5,16.5)}
+    window.sfx.play('metal');saveRun();return;
    }
    cards|=p.bit;stats.beat++;
    if(cards===7){map[19][18]='.';tell('SOUND CHECK / STAGE SOUTH');summon(1,18.5,21.5)}
@@ -4134,14 +4185,23 @@ function stationUse(){
  }else return;
  window.sfx.play('fill');scatter(p.x,p.y,.85,26,aqua);saveRun();
 }
+function takeBasket(p){
+ p.used=true;p.station=null;stats.basket=true;
+ tell('ROXY / WHO PUT A BLOODY BRICK IN MY BRA?');window.sfx.play('fill');saveRun();
+}
 function jobStep(dt){
+ if(level===1&&cards===1&&!stats.basket){
+  const p=props.find(a=>a.parcel);
+  p.y=Math.min(24.5,p.y+dt*1.8);
+  if(Math.hypot(player.x-p.x,player.y-p.y)<1.1&&clearLine(player,p))takeBasket(p);
+ }
  if(level===0&&stats.left){
   stats.left=enemies.filter(e=>e.hp>0&&e.crew).length;
   if(!stats.left){cards=7;map[3][16]='.';tell('LAST CALL / EXIT OPEN');window.sfx.play('fill')}
  }
  if(level===1&&stats.wash>0){
   stats.wash=Math.max(0,stats.wash-dt);
-  if(!stats.wash){tell('SPIN COMPLETE / DRY SE');window.sfx.play('fill')}
+  if(!stats.wash){tell(stats.basket?'SPIN COMPLETE / DRY SE':'BASKET / WEST BELT END');window.sfx.play('fill')}
   for(const a of [player,...enemies])if(a.hp>0&&a.y>=12&&a.y<25){
    if(a.x<10)move(a,0,2.6*dt,.17);
    if(a.x>=25)move(a,0,3*dt,.17);
@@ -4253,7 +4313,7 @@ function spin(){
  room(14,2,20,3);room(22,5,26,6);room(25,4,29,9);room(28,9,28,12);lock(28,10,2);
  room(29,6,33,6);lock(30,6,2);
  for(const [x,y,k] of [[4,4,0],[30,26,1],[13,4,2]])prop(24,x,y,.76,.06).key=k;
- prop(25,33,6,1.25);pickup(14,20,1);pickup(4,9,2);
+ prop(25,33,6,1.25);pickup(14,20,1);pickup(3,10,2);
  stash(7,28,0,1,17);stash(32,25,1,0,30);
  for(const x of [13,19])prop(22,x,27,.62);
  for(const x of [11,19])for(const y of [15,16,17,18])prop(18,x,y,1);
@@ -4265,7 +4325,7 @@ function spin(){
  for(const x of [15,17,19])prop(23,x,3,1);prop(20,22,8,1);prop(21,26,7,.74);prop(17,29,9,.6);
  sign(17,22,'SPIN');sign(6,2,'SOAP');sign(29,11,'DRY');sign(18,1,'RINSE');
  guests([[14,23,0],[20,19,2],[14,14,1],[6,24,1],[3,18,0],[7,12,2],[6,5,0],[25,16,1],[31,13,0],[27,25,2],[16,8,0],[21,4,1],[14,5,2],[27,5,1]]);
- Object.assign(player,{x:17.5,y:26.5,dir:-Math.PI/2-.34});
+ Object.assign(player,{x:17.5,y:37.5,dir:-Math.PI/2});
 }
 const passNames=['BLUE','RED','GOLD'],passColors=['#49cfff','#ff455b','#ffda48'];
 let boosted=false,cacheOpen=false;
@@ -4317,7 +4377,7 @@ function backstage(){
   add(17,4,26,.56);add(16,6,25,.76);add(31,7,24,.52);
   add(33,1,11,1.15);add(33,1,13,1.15);add(34,7,10,1);add(34,3,7,1);
   add(7,6,7,1.08);add(31,9,13,.59);
-  add(8,24,18,1.1);add(35,30,13,1);add(31,29,18,.63);add(31,32,17,.56);
+  add(8,24,18,1.1);add(35,30,13,1);add(31,29,18,.63);add(31,28,18,.56);
   for(const x of [29,32,35])add(30,x,5,1.15);
   add(30,35,10,1.1);add(17,30,11,.54);add(30,24,5,1.18);add(26,26,10,.57,.12);
   add(32,17,6,.91);add(32,19,6,.91);add(8,15,6,.96);add(8,21,6,.96);
@@ -4325,11 +4385,10 @@ function backstage(){
   add(9,18,26,1.16);add(10,16,25,1.05);add(11,20,25,1);
   for(const x of [14,23]){add(8,x,22,1.2);add(8,x,25,1.2)}
   add(35,30,21,.88);add(31,27,26,.62);
-  spawns=[[15.6,16.5,0],[11.5,21.5,1],[3.5,23.5,2],[3.5,14.5,0],[6.5,10.5,1],
+  spawns=[[15.6,16.5,0],[11.5,21.5,1],[3.5,19.5,2],[3.5,14.5,0],[6.5,10.5,1],
    [25.5,14.5,1],[30.5,17.5,2],[34.5,12.5,0],[30.5,7.5,1],[25.5,6.5,2],
    [18.5,8.5,2],[21.5,4.5,1],[12.5,6.5,0],[16.5,23.5,1],[22.5,24.5,0],[27.5,22.5,2]];
-  Object.assign(player,{x:19.5,y:15.5,dir:Math.PI-.34});
-  routeText='BLUE PASS / WARDROBE';routeTime=4;
+  Object.assign(player,{x:5.5,y:25.5,dir:-1.32});
 }
 function checkPasses(){
   if(cacheOpen && !boosted && Math.hypot(player.x-11.5,player.y-26.5)<.94){
@@ -5672,6 +5731,14 @@ function update(dt){
     if(level>=6&&e.rush>0){guard(e,dt,dx,dy,d);continue}
     if(security && (e.rush>0||e.wind>0)){guard(e,dt,dx,dy,d);continue}
     if(e.stun>0)continue;
+    if(level===0&&e.crew&&stats.jukebox){
+      if(e.y>=6&&e.y<7&&e.x>=22&&e.x<25){
+        soak(e,99,1);window.sfx.play('fill');
+      }else{
+        e.goal=6*64+23;e.until=clock+2;pursue(e,dt);
+      }
+      continue;
+    }
     if(sectors&&feet(player)-feet(e)>.26&&e.type!==1&&e.type!==3){
       if(d<7&&clearLine(player,e)){e.goal=cellOf(player);e.until=clock+2;e.alert=true}
       if(e.alert)pursue(e,dt);
@@ -6113,20 +6180,32 @@ function buildHeights(){
   else if(level===10)roofZ[c]=y<=34?3.55:2.35;
  }
  if(level===0){
+  deck(2,25,3,32,.72,art.boards);climb(2,3,33,4,.72);
+  for(let i=1;i<=3;i++)deck(3+i,25,3+i,33,.72-.18*i);
+  deck(4,26,6,29,.18);
   deck(10,8,10,8,.55);deck(9,8,9,8,.3);deck(8,8,8,8,.1);
   deck(11,1,22,8,.8,art.boards);climb(11,21,9,4,.8);
   deck(10,19,22,24,-.24);deck(10,18,22,18,-.12);deck(10,25,22,25,-.12);
   deck(22,6,24,6,.8);climb(24,25,7,4,.8,true);deck(24,3,29,6,.8);
  }
  if(level===1){
+  deck(26,28,31,32,.8,art.slab);climb(26,31,33,4,.8);
+  deck(29,27,30,27,.6);deck(29,26,30,26,.4);deck(29,25,30,25,.2);
   deck(12,2,22,8,.72);climb(17,17,9,4,.72,true);
   deck(23,4,33,9,.72);climb(28,28,10,4,.72);
  }
  if(level===2){
+  deck(10,1,12,2,1,art.boards);deck(7,7,9,9,.5);deck(3,3,9,5,1,art.boards);climb(3,6,6,5,1);
+  deck(23,3,23,5,1,art.boards);
+  for(let i=1;i<=4;i++)deck(23+i,3,23+i,5,1-i*.2,art.boards);
+  deck(33,14,34,17,.8,art.boards);
+  for(let i=1;i<=4;i++)deck(33,14-i,34,14-i,.8-i*.16);
+  for(let i=1;i<=4;i++)deck(33-i,16,33-i,17,.8-i*.16);
   deck(10,2,22,8,1,art.boards);climb(12,12,9,5,1,true);climb(18,18,9,5,1);
-  deck(14,23,30,27,.72,art.boards);deck(26,21,30,22,.72,art.boards);
+  deck(14,23,30,27,.72,art.boards);deck(26,21,30,22,.72,art.boards);deck(31,19,33,22,.72,art.boards);
   for(let y=20;y<=22;y++)deck(14,y,23,y,.18*(y-19),art.oak);
  }
+ if(level<=2)for(let i=0;i<4096;i++)roofZ[i]=Math.max(roofZ[i],baseZ[i]+2.45);
  if(level===3){
   // U-shaped mezzanine. A long return ramp on the right, stairs on the left.
   deck(12,12,26,13,1,art.marble);
@@ -6764,9 +6843,9 @@ function floorPlan(){
   }
   for(const e of enemies)if(e.hp>0)box(x+Math.floor(e.x*size)-2,y+Math.floor(e.y*size)-2,5,5,orange);
   if(jobs[level]){
-    const targets=cards===7?props.filter(a=>a.id===25):level===0?enemies.filter(a=>a.crew&&a.hp>0):
+    const targets=cards===7?props.filter(a=>a.id===25):level===0?[...enemies.filter(a=>a.crew&&a.hp>0),...props.filter(a=>a.station)]:
       props.filter(a=>a.station&&(level===2?(stats.power?a.bit===1<<stats.sequence[stats.beat]:a.bit===8):
-        level===3?(cards?a.bit===4:a.bit!==4):level===1?a.bit===(cards?2:1):a.bit===4?cards===3:!(cards&a.bit)));
+        level===3?(cards?a.bit===4:a.bit!==4):level===1?a.bit===(!cards?1:stats.basket?2:4):a.bit===4?cards===3:!(cards&a.bit)));
     for(const a of targets){
       const label=a.station||(a.crew?'!':'EXIT'),px=x+Math.round(a.x*size)-label.length*3,py=y+Math.round(a.y*size)-4;
       box(px-2,py-2,label.length*6+4,12,ink);type(label,px,py,'#ffdf56');
@@ -7316,9 +7395,9 @@ function scorecard(end,won){
 const saveKey='drenched.r12.';
 let saved=null,restoring=false,lastCheck='',intro=false;
 const chapterText=[
- ['08:05 / THE SPILL','One quiet Saturday. One spilled espresso. Soak the three crew members on the raised stage. Take the central stairs or flank through the pool hall. Tab marks the crew.'],
- ['09:12 / SPIN CYCLE','Coffee down her shirt. One clean top in the dryer. Press E at the northwest washer. Ride the spin current south, then start the southeast dryer. Escape through the east exit.'],
- ['11:30 / SOUND CHECK','The laundromat owes her a coffee. Restore power in the northeast with E. Climb to the mix booth and punch in the displayed sound check with E. Exit behind the south stage.'],
+ ['08:05 / THE SPILL','One quiet Saturday. One spilled espresso. Soak the three crew members on the raised stage. Storm the stairs or hit E at the northeast jukebox to lure them under the sprinklers. Tab marks the crew.'],
+ ['09:12 / SPIN CYCLE','Coffee down her shirt. One clean top in the dryer. Press E at the northwest washer. Catch the basket on the west belt or collect it at the far end. Start the southeast dryer after the spin. Escape through the east exit.'],
+ ['11:30 / SOUND CHECK','The laundromat owes her a coffee. Restore power in the northeast with E. Follow the set list with E. Bass in wardrobe, drums in the booth, lead up the rigging. Tab tracks the next stop. Exit behind the south stage.'],
  ['13:15 / STORE CREDIT','The band pays up in mall vouchers. Roxy can smell the espresso from here. Trip either store alarm with E. The rear shutter drops. Climb to Toys, override the lockdown with E and escape through Staff.'],
  ['15:40 / ALL INCLUSIVE','The café is closed for a private seminar. The man with the headset has booked the whole bloody beach. Spray the three pumps to send a shock wave through his crowd. Start west. Reach the exit within 18 seconds of the last pump to ride the surge past the Alpha.'],
  ['17:55 / ONE LAST SET','The Alpha’s gym has the last espresso machine in town. The café closes in five minutes. Hold Shift and sprint through the RUN markers in Lockers, Weights and Steam.'],
@@ -7364,6 +7443,8 @@ function readSlot(index){
    const train=JSON.parse(localStorage.getItem(saveKey+'warehouse'));
    if(train?.inventory&1)return {version:12,level:19,inventory:train.inventory,difficulty:train.difficulty};
   }
+  if(index<=2&&r?.version===12&&r.player&&!r.stats?.openingActs)
+   return {version:12,level:index,inventory:r.inventory,difficulty:r.difficulty};
   if([16,17,18].includes(index)&&r?.version===12&&r.player&&!r.stats?.descent)
    return {version:12,level:index,inventory:r.inventory,difficulty:r.difficulty};
   if([19,20,23].includes(index)&&r?.version===12&&r.player&&!r.stats?.detours)
