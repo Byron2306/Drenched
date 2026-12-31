@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     game = Path(folder) / "game.html"
     subprocess.run([sys.executable, root / "tools/standalone.py", game], check=True)
     game.write_text(game.read_text().replace("prepare().then(",
-        "window.test={eraseTape,conUse,tvUse,exUse,dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
+        "window.test={paperLeak,eraseTape,conUse,tvUse,exUse,dateUse,storeUse,forks,endUse,time(t){clock=t},restoreRun,saveRun,champagneCheck(){       slot=11;player.ammo=48;cooldown=0;fire();       keys.add('q');for(let i=0;i<26;i++)update(.05);keys.clear();       if(stats.pressure!==1||!stats.slicks.length)throw Error('Champagne '+level);       fire();if(stats.pressure!==0)throw Error('Toast '+level);     },skyRay(){world();return screenZ[w>>1]},festUse,crowd,fans,shipUse,shipStep,airportUse,flightTarget,get secrets(){return secrets},takeover,litTile,render,stepOK,credit,keys,startSlide,slideStep,challengeStep,zAt,stationUse,feet,clearLine,jobHint,get cards(){return cards},art,miaRage,snap,balloons,board,travel,get ride(){return ride},villaAI,iceStep,frozen,admin,adminHit,waterGarden,broadcast,hitKing,soak,crumble,annoy,get rage(){return rage},get inventory(){return inventory},get arena(){return arena},get tower(){return activeTower},get slot(){return slot},get guru(){return guru},hurtBoss,hitTower,player,enemies,cups,guard,toss,sodaStep,reset,cover,fire,update,move,route,get props(){return props},get map(){return map},get stats(){return stats}};prepare().then("))
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
     page.goto(game.as_uri())
@@ -293,11 +293,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.click("#leaveCab")
     page.evaluate("""()=>{
       if(test.cards!==1)throw Error('Arcade link');
-      for(const a of test.props.filter(a=>a.task&&!a.used)){
-        test.stats.turret={x:a.x,y:a.y,until:1000,angle:0,next:0};
-        for(let i=0;i<32;i++)test.update(.05);
-        if(!a.used)throw Error('Link failed');
-      }
+      visit(28);if(test.cards!==3)throw Error('Catwalk');
+      visit(29);
+    }""")
+    page.keyboard.press('e')
+    page.wait_for_function('test.cards===7',timeout=12000)
+    page.evaluate("""()=>{
       Object.assign(test.player,{x:24.5,y:12.5});
       test.update(.03);test.adminHit(999);test.adminHit(999);
     }""")
@@ -397,7 +398,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     page.wait_for_function("!test.ride&&test.player.x===46.5")
     page.evaluate("""()=>{
       rideLift(-1);if(test.player.x!==15.5)throw Error('Down');
-      rideLift(1);claim(28);go(46.5,26.5);rideLift(1);
+      rideLift(1);claim(28);go(46.5,26.5);test.board(1);
+      if(test.ride)throw Error('CCTV bypassed Payroll');
+      go(57.5,5.5);test.paperLeak();go(36.5,24.8);test.paperLeak();
+      go(46.5,26.5);rideLift(1);
       claim(29);go(15.5,56.5);
       test.crumble(test.cover.find(a=>a.shred),5);
       test.board(1);if(test.ride)throw Error('Unlocked HR');
@@ -1171,7 +1175,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         document.querySelector('#venue').value=v;
         keys.clear();reset();
         const {props,map,secrets,cover}=test;
-        if(secrets.length!==(v<=5?6:4)||props.some(a=>a.id>=27&&a.id<=29))throw Error('Layout '+v);
+        if(secrets.length!==(v<=5?6:[6,7,9].includes(v)?7:4)||props.some(a=>a.id>=27&&a.id<=29))throw Error('Layout '+v);
         test.enemies.forEach(e=>e.stun=500);
         const reachable=()=>{
           const seen=new Set(),q=[[p.x|0,p.y|0]];

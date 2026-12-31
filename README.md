@@ -1,6 +1,10 @@
-# Drenched · R29.8 Public Nuisance
+# Drenched · R29.9 Out of Office
 
-R29.8 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.9 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.9 · Out of Office
+
+Grounds for Divorce (The Daily Grind), WeebCon and Corporate Culture start with 33, 38 and 40 enemies respectively. Each has seven secrets. Explore the cold store, photo loft and office service corridors for hidden caches. Roxy’s new reactions appear as text. Older mid-level saves for these three venues restart at the entrance with weapons and difficulty intact.
 
 ## R29.8 · Public Nuisance
 
@@ -139,14 +143,14 @@ The neck-pillow sprinter charges in a straight line. Bait him into luggage carts
 
 ## R20 challenges
 
-Each of these maps has three secrets. Shoot the cracked panels to open hidden rooms. At WeebCon one secret requires winning Star Panic instead. The scorecard counts the secrets for the current venue.
+Shoot the cracked panels to open hidden rooms. At WeebCon one secret requires winning Star Panic instead. The scorecard counts the secrets for the current venue.
 
 - **Splash Damage** — Spray the west tiki pump. Board the flamingo with E and steer with W/S, or walk the boardwalk to the east dock. Collect the villa pass in the northwest. Sprint past the Alpha to the north exit within 18 seconds or face him in the arena.
 - **No Rep** — Sprint through the west marker with Shift. Spray the east rack to roll plates down the aisle, reverse the treadmills and open the sky track. Stay near HOLD in the steam room for four seconds. Progress decays when you leave. The steam purge opens the café.
-- **The Daily Grind** — Pick up the brew in the west roastery. Reach the east drive-through within 42 seconds. If it goes cold, take the open shortcuts back and brew again. Climb to the loft mic and head north.
-- **WeebCon** — Grab the sprinkler at check-in. Press 8 and fire near each LINK. Keep the sprinkler within 3.5 tiles with a clear line for 1.5 seconds. It recharges after 11 seconds. Beating Star Panic with E links the arcade for free. Climb the east gallery and the stage steps.
+- **The Daily Grind** — Brew in the west and serve in the east within 42 seconds. Ride the bag conveyor or take the floor route. Shoot boilers to launch hecklers and restore up to five seconds of heat. Brew again if it goes cold. Deliver with at least 21 seconds left for a shortcut after grabbing the loft mic.
+- **WeebCon** — Pick up the sprinkler at check-in. Press 8 and fire near the west LINK with a clear line for 1.5 seconds, or win Star Panic with E. Climb for the badge, then press E at the red car in the southeast garage. The parade run opens the stage.
 - **Unsubscribed** — Hunt the LIVE drone around the studio and pool. Each optional dish jams it for seven seconds and permanently slows it. Grab the dropped tape, climb either wing and press E at ERASE before leaving north.
-- **Corporate Culture** — Shoot the cameras marked CAM on each of the first three floors. Break glass and desks to open firing lanes into the upper offices. Disable both shredders in Records. Use E to ride up and X to return. Dodge the stamp and soak the team to break Karen’s shield.
+- **Corporate Culture** — Shoot lobby CCTV. Use E to ride up and X to return. In Payroll, press E to steal the northeast payslip and E again at the southwest copier. The leak stuns the floor. Blast printers to jam cameras for 12 seconds. Destroy both shredders in Records. In HR, dodge the stamp and soak the team to break Karen’s shield.
 - **Wet & Wild** — Press B for the duck and right-click to detonate. Ride the south and northwest slides with E and break the aquarium glass. Climb from the launch deck to VIP. Use the arena slides to expose the Moist Father in phase three.
 - **Till Death Do Us Part** — Shoot the LIVE rig in the rose maze. Press E at the DJ desk. Defend Mia for nine seconds of progress. Pink tiles move every 2.25 seconds and accelerate the takeover 2.5×. Leaving the ballroom pauses progress. Take the kitchen passage north to the marquee. Break both speakers during the shield phase and sidestep the golf cart.
 
@@ -162,7 +166,7 @@ Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.8.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.9.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

@@ -134,6 +134,69 @@ window.audit=()=>{
  check(stats.vent===1.5,'hold decay');
  at('HOLD','task');challengeStep(2.6);
  check(cards===7&&pathTo(35,11),'cafe');
+ for(const n of [6,7,9]){
+  load(n);
+  check(secrets.length===7,'secret total');
+  for(const bit of [1,2,4])credit(bit);
+  for(const a of cover)if(a.pane)crumble(a,2);
+  for(const d of secrets){
+   if(d.passage||n===7&&d===secrets[0])continue;
+   const {x,y,dx,dy}=d;
+   if(n===9){
+    const [i,j]=landing[floorAt(d)];player.x=i+.5;player.y=j+.5;
+   }
+   check(map[y][x]==='S'&&pathTo(x-dx,y-dy),'secret approach '+x+','+y);
+   wallX=x;wallY=y;uncover();
+   check(pathTo(x+dx,y+dy),'secret loot '+x+','+y);
+   const start=[player.x,player.y];player.x=x+dx+.5;player.y=y+dy+.5;
+   check(pathTo(x-dx,y-dy),'cache return '+x+','+y);[player.x,player.y]=start;
+  }
+ }
+ load(6);
+ check(pathTo(4,20)&&!pathTo(38,20)&&!pathTo(22,16),'counters');
+ at('BREW','task');challengeStep(.01);
+ check(pathTo(38,20)&&!pathTo(22,16),'order route');
+ challengeStep(43);check(!cards&&pathTo(4,20),'cold order');
+ challengeStep(.01);challengeStep(8);
+ crumble(props.find(a=>a.boiler),2);
+ check(stats.hot===39&&enemies.some(e=>e.launch),'steam');
+ Object.assign(player,{x:16.5,y:23.5});
+ for(const e of enemies)if((e.y|0)===23)e.hp=0;
+ for(let j=0;j<145;j++)beltMove(player,.05);
+ check(player.x>=29,'moving conveyor '+player.x+','+player.y);
+ at('SERVE','task');challengeStep(.02);
+ check(pathTo(22,16)&&!pathTo(22,10),'loft '+cards+' '+pathTo(22,16)+' '+pathTo(22,10));
+ at('MIC','task');challengeStep(.02);check(earnedExit()&&pathTo(22,2),'booth');
+ player.x=40.5;player.y=12.5;broadcast(.02);check(!arena,'cold store boss');
+ load(7);
+ check(pathTo(5,19)&&!pathTo(24,26)&&!pathTo(37,41),'lobby');
+ stats.turret={x:5.5,y:20.5};challengeStep(1.6);
+ check(cards===1&&pathTo(24,26)&&!pathTo(37,41),'gallery');
+ at('BADGE','task');challengeStep(.03);
+ check(cards===3&&pathTo(37,41)&&!pathTo(24,11),'garage');
+ at('RIDE','task');startParade(task(4));
+ for(let j=0;j<85&&stats.parade;j++)paradeStep(.05);
+ check(cards===7&&player.y<20&&enemies.some(e=>e.launch)&&pathTo(24,11),'run '+player.x+','+player.y);
+ player.x=41.5;player.y=13.5;admin(.01);check(!arena,'photo loft boss');
+ load(9);
+ const liftTo=f=>{
+  const [x,y]=landing[f];check(pathTo(x,y),'return to lift '+f);
+  player.x=x+.5;player.y=y+.5;board(1);check(ride?.to===f+1,'lift '+f);travel(3.1);
+ };
+ crumble(cover.find(p=>p.printer),2);check(stats.jamUntil===12,'print jam');
+ for(const a of cover)if(a.security)crumble(a,4);
+ check(cards===1,'camera bypass');liftTo(0);
+ check(pathTo(57,5)&&pathTo(36,24),'payroll routes');
+ at('COPY','memo');paperLeak();check(cards===1,'empty copier');
+ at('PAYSLIP','memo');paperLeak();check(stats.pay,'payslip');
+ at('COPY','memo');paperLeak();check(cards===3,'copy');liftTo(1);
+ for(const a of cover)if(a.pane)crumble(a,2);
+ for(const p of cover.filter(p=>p.shred)){
+  check(route({...player,goal:cellOf(p)})>=0,'shredder');
+  crumble(p,5);
+ }
+ check(cards===7&&stats.files===2,'archive');liftTo(2);
+ check(pathTo(46,35),'review');
  for(const n of [4,6,11,12]){
   load(n);at(25,'id');cards=7;stats.remixed=true;earlyGoal();locked();
   if(n===4)stats.surgeUntil=18;
@@ -157,7 +220,7 @@ window.audit=()=>{
   load(22);stats.cast=cast;stats.cleanTrial=clean;tvDuel();
   check(stats.round===Number(!cast&&clean),'vote');
  }
- for(const n of [0,1,2,3,4,5,8,16,17,18,19,20,21,22,23]){
+ for(const n of [0,1,2,3,4,5,6,7,8,9,16,17,18,19,20,21,22,23]){
   load(n);
   if([19,20,23].includes(n)){
    check(secrets.length===(n===20?5:6),'secret count');
@@ -299,7 +362,7 @@ window.audit=()=>{
  player.x=59.5;player.y=13.5;
  for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
  check(stats.aired&&stats.wave===3,'broadcast');win();
- return 'Opening routes, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
+ return 'Opening routes, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))
