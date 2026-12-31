@@ -2434,10 +2434,10 @@ function zone(x,y){
  if(level===8)return y<15?'ROOFTOP':x<15?'WEST WING':x>33?'EAST SUITE':y<30?'STUDIO':'POOL PARTY';
  if(level===7)return y<14?(x<12?'VIP LOUNGE':'COSPLAY'):x<13?(y<29?'ARCADE':'MERCH'):x>=35?(y>=30?'GARAGE':'PANELS'):y<32?'ART ALLEY':'CHECK IN';
  if(level===6)return y<14?'STUDIO':y>=32?'TERRACE':x<17?'ROASTERY':x>28?'DRIVE THRU':y<21?'LOFT':'CAFE';
- if(level===5)return y<12?(x>31?'CAFE':'STEAM ROOM'):x<12?'LOCKERS':x>=29?'FREE WEIGHTS':y<23?'BOXING':'CARDIO';
- if(level===4)return y<15&&x>10?'VIP STAGE':x<12?(y<22?'VILLAS':'TIKI BAR'):x>=33?'PUMP HOUSE':y<23?'PROMENADE':'SUNSET LAGOON';
+ if(level===5)return y===13&&x>24&&x<=30?'SKY TRACK':y<12?(x>31?'CAFE':'STEAM ROOM'):x<12?'LOCKERS':x>=29?'FREE WEIGHTS':y<23?'BOXING':'CARDIO';
+ if(level===4)return x>=29&&x<=34&&y>=17&&y<23?'BOARDWALK':y<15&&x>10?'VIP STAGE':x<12?(y<22?'VILLAS':'TIKI BAR'):x>=33?'PUMP HOUSE':y<23?'PROMENADE':'SUNSET LAGOON';
  if(y>=outside)return level?'SERVICE YARD':'PARKING LOT';
- if(level===3)return y<10?(x>=28?'STAFF ONLY':'TOY SHOP'):x<12?'BOUTIQUE':x>=27?'FOOD COURT':'ATRIUM';
+ if(level===3)return x<11&&y<12?'STOCKROOM':y>=9&&y<=13&&x>=26&&x<=30?'KITCHEN':y<10?(x>=28?'STAFF ONLY':'TOY SHOP'):x<12?'BOUTIQUE':x>=27?'FOOD COURT':'ATRIUM';
  if(level===2)return wing(x,y);
  if(level===0)return y<10&&x>9&&x<22?'LIVE STAGE':x<10?'POOL HALL':x>=22?'ARCADE':y>=18?'THE DIVE':'TAP ROOM';
  return x<10?'SOAP STORE':x>=24?'DRYERS':y<9?'RINSE ROOM':y>18?'FOLDING':'SPIN CYCLE';
@@ -2792,6 +2792,7 @@ function chute(){
  if(t>1.07){ctx.globalAlpha=(t-1.07)*3.5;box(-w,-h,2*w,2*h,aqua)}
  ctx.restore();
 }
+function lagoon(x,y){return y>=26&&y<33&&x>=18&&x<27||y>=27&&y<30&&x>=13&&x<33}
 function waterCell(x,y){
  if(level===11){
   if(y<12&&x>=15&&x<=33)return 1;
@@ -2799,7 +2800,7 @@ function waterCell(x,y){
   if(y>=17&&y<33&&x>=20&&x<29&&Math.abs(Math.floor(x)-24)<=2+(stats?.band??2))return 1;
   if(x>=34&&y>=17&&y<29&&(y<22||stats?.leak))return 3;
  }
- if(poolTile(x,y)||level===10&&(x<13&&!(cards&1)||x>=30&&!(cards&2))&&y>11||level===4&&y>=26&&y<33&&x>=18&&x<27)return 1;
+ if(poolTile(x,y)||level===10&&(x<13&&!(cards&1)||x>=30&&!(cards&2))&&y>11||level===4&&lagoon(x,y))return 1;
  return 0;
 }
 function waterStep(dt,moving){
@@ -2845,7 +2846,7 @@ function waterStep(dt,moving){
    if(a===player)damage(6);else if(a!==guru)soak(a,4,3);
   }
  }
- flow(player);
+ if(!stats.bird)flow(player);
  for(const e of enemies)if(e.hp>0)flow(e);
  for(const p of cover)if(p.float&&p.durability){
   const cell=cellOf(p);p.used=true;flow(p);p.used=false;
@@ -3691,6 +3692,22 @@ function hitKing(amount){
   tell('FOLLOWERS INCOMING');
  }else tell('SPIN / SIDESTEP');
 }
+function ironWorks(){
+ // Raised spectator rail on the west and a switchback over the boxing ring.
+ room(1,13,3,22);room(1,17,2,19,'2');room(2,22,3,24);
+ room(9,19,13,21);room(12,20,14,21);room(10,19,10,19,'2');
+ room(24,13,26,15);room(27,13,30,13);
+ lock(24,13,1);
+ room(24,12,24,12);lock(26,13,1);
+ room(18,18,22,18);room(21,19,22,19);
+ room(11,25,12,26);lock(29,23,0);lock(29,24,0);
+ furnish(90,1.26,[[1,14],[2,16],[1,21],[10,20]]);
+ furnish(89,1.2,[[18,18],[22,19],[27,24]]);
+ furnish(87,.84,[[25,14],[33,20],[35,24]]);
+ stash(19,2,0,-1,17);stash(33,24,0,1,17);
+ reinforcements([[2,15,1],[3,18,2],[12,20,0],[10,26,1],[20,18,2],[27,13,1],
+  [30,24,0],[36,16,2],[37,28,0],[24,10,1],[12,6,0],[5,5,2]]);
+}
 function gym(){
  newVenue(41,37);
  room(12,23,28,32);room(16,32,24,34);room(14,15,26,23);
@@ -3719,7 +3736,7 @@ function gym(){
  for(const x of [15,25]){prop(89,x,19,1.19,.26);prop(98,x,22,1,.2)}
  for(const x of [6,15,22,28])prop(94,x,4,.89);
  prop(97,24,32,1.26,.39);prop(95,21,17,.9);
- prop(93,12,31,1);prop(93,35,21,1);prop(93,16,10,1);
+ prop(93,12,31,1);prop(93,34,21,1);prop(93,16,10,1);
  for(const [x,y] of [[10,23],[14,31],[36,28],[25,9],[38,4]])prop(17,x,y,.53,.06);
  for(const [x,y] of [[7,29],[31,23],[19,11],[37,9]])prop(99,x,y,.52,.23);
  for(const [x,y,t] of [[11,28,'LOCKERS'],[11,31,'LOCKERS'],[29,28,'LIFT'],[19,14,'STEAM'],[21,14,'STEAM'],[30,4,'CAFE'],[20,20,'SOAK'],[35,12,'EXIT']])sign(x,y,t);
@@ -3732,8 +3749,8 @@ function gymFloor(a,dt){
  if(level!==5)return;
  const x=a.x|0,y=a.y|0;
  // Moving rubber lanes and timed steam releases affect both sides.
- if(y>=25&&y<=29&&(x===18||x===22))move(a,0,dt*1.65,.18);
- if(y===9&&x>=11&&x<=28&&clock%5<1.65){
+ if(y>=25&&y<=29&&(x===18||x===22))move(a,0,dt*(cards&2?-3.6:1.65),.18);
+ if(cards!==7&&y===9&&x>=11&&x<=28&&clock%5<1.65){
    if(a===player){mist=.12;if(clock>=stats.nextMist){damage(4);stats.nextMist=clock+.8}}
    else a.stun=Math.max(a.stun,.16);
  }
@@ -3790,12 +3807,31 @@ function patienceMeter(){
  box(x+5,y+12,76,4,'#372838');
  box(x+5,y+12,Math.round(76*(rage>0?rage/9:patience/100)),4,c);
 }
+function boardwalk(){
+ // A tidal cut through the beach, plus a high road to the villas.
+ room(13,16,14,16);room(14,17,16,17);
+ lock(11,16,1);lock(12,16,1);
+
+ room(29,17,32,22);room(30,18,30,20,'2');
+ for(const x of [33,34])for(const y of [19,20])lock(x,y,0);
+ room(4,40,9,41);room(10,40,11,40);
+ room(16,25,17,25,'2');room(25,34,26,36,'2');
+ room(5,7,6,8,'2');room(8,12,8,13,'2');
+ room(18,8,18,10,'2');room(26,8,26,10,'2');
+ furnish(68,2.1,[[4,40],[32,21],[28,26],[10,40],[24,14]]);
+ furnish(69,1.2,[[7,40],[14,32],[19,12],[25,12],[32,18]]);
+ furnish(75,.82,[[14,30],[30,22],[9,14]]);
+ Object.assign(prop(70,13,28,.93,.22),{station:'RIDE',bit:0});
+ stash(2,17,-1,0,37);stash(40,16,0,-1,17);
+ reinforcements([[8,40,0],[3,38,2],[16,33,1],[21,28,0],[26,28,2],[30,27,1],
+  [31,18,0],[35,20,1],[42,28,2],[6,18,0],[3,10,1],[9,4,2],[16,10,1],[28,11,0]]);
+}
 function resort(){
  newVenue(46,43);
  // A public lagoon, west bar, east service block and a gated cabana loop.
  room(12,23,32,40);room(16,17,28,24);
  room(2,28,10,39);room(4,23,9,28);room(9,26,12,27);room(9,35,12,37);
- room(5,30,7,32,'2');room(15,28,16,29,'2');room(27,33,28,34,'2');
+ room(5,30,7,32,'2');room(15,30,16,31,'2');room(27,33,28,34,'2');
  room(34,24,43,38);room(32,28,34,28);room(32,36,34,36);
  lock(33,28,0);lock(33,36,0);
  room(37,28,39,30,'2');room(36,33,39,33,'2');
@@ -3812,7 +3848,7 @@ function resort(){
  prop(84,36,26,.87,.08);
  for(const [x,y] of [[16,37],[27,38],[13,31],[29,25],[2,37],[9,23],[3,8],[10,15],[14,13],[30,13],[13,4],[31,4]])prop(68,x,y,2.36,.24);
  for(const [x,y] of [[15,35],[29,37],[30,31],[14,24],[9,7],[4,16]])prop(69,x,y,1.18,.34);
- prop(70,22,30,.68,.33);prop(70,19,27,.63,.3);
+ prop(70,22,30,.68,.33);prop(70,19,26,.63,.3);
  prop(71,3,34,1.45,.46);prop(72,31,32,1.74,.41);
  prop(73,18,39,1.27);prop(73,9,30,1);prop(74,24,33,.42,.14);prop(75,25,24,.84);
  for(const x of [35,38,41])prop(76,x,24,1.05,.38);
@@ -3914,8 +3950,8 @@ function station(id,x,y,label,key){
 }
 // Progress bits drive the existing doors, arena triggers and checkpoint system.
 const challenges={
- 4:['SURF','PUMP','PUMP','PUMP'],
- 5:['LAPS','RUN','RUN','RUN'],
+ 4:['SURF','PUMP','DOCK','PASS'],
+ 5:['NO REP','RUN','RACK','HOLD'],
  6:['JAVA','BREW','SERVE','MIC'],
  7:['EXPO','LINK','LINK','LINK'],
  8:['DISH'],9:['CCTV'],11:['RIDE']
@@ -3931,7 +3967,13 @@ function layoutChallenge(){
   for(const a of old){
    const n=a.id-27;
    Object.assign(a,{bit:1<<n,task:challenges[level][n+1],id:({4:80,5:85,6:[105,107,115][n],7:129})[level]});
-   if(level===4)Object.assign(a,{durability:5,r:.38,h:1.23});
+   if(level===4){
+    if(!n)Object.assign(a,{durability:5,r:.38,h:1.23});
+    if(n===1)Object.assign(a,{id:72,x:40.5,y:18.5});
+    if(n===2)Object.assign(a,{id:83,h:.72});
+   }
+   if(level===5&&n===1)Object.assign(a,{id:86,durability:3,r:.36,h:1.1,rack:true});
+   if(level===5&&n===2)Object.assign(a,{id:93,h:1.12});
   }
  }else{
   props=props.filter(a=>!old.includes(a));
@@ -3948,7 +3990,38 @@ function credit(bit,msg){
  window.sfx.play('fill');grin=1;
  if(msg)tell(msg);
 }
+function rideBird(){
+ const p=nearbyStation();
+ if(!p||p.station!=='RIDE'||stats.bird)return;
+ if(!cards){tell('SPRAY THE TIKI PUMP FIRST');return}
+ stats.bird=true;p.used=true;player.dir=0;player.pitch=0;refreshCover();
+ tell('ROXY / HONK IF YOU NEED THERAPY.');window.sfx.play('wade');
+}
+function birdStep(dt){
+ // Steer up or down in the tidal cut. The west pump opens both landings.
+ const dy=(keys.has('s')-keys.has('w'))*dt*4;
+ for(const e of enemies)if(e.hp>0&&e!==guru&&Math.hypot(player.x-e.x,player.y-e.y)<1.55&&clearLine(player,e))soak(e,15,3);
+ const before=player.x;
+ if(player.x<16||player.x>=30)move(player,0,clamp(28.5-player.y,-dt*5,dt*5),.18);
+ else move(player,0,clamp(player.y+dy,27.5,29.5)-player.y,.18);
+ for(let i=0;i<3;i++)move(player,dt*7/3,0,.18);
+ stats.stuckBird=player.x===before?(stats.stuckBird||0)+dt:0;
+ if(player.x>34||stats.stuckBird>.45){
+  stats.bird=false;tell('ROXY / FIVE STARS. SHIT BRAKES.');window.sfx.play('burst');
+ }
+}
 function challengeStep(dt){
+ if(level===4&&cards!==7){
+  if(!cards)return;
+  const target=props.find(p=>p.task&&p.bit===cards+1);
+  if(!target||Math.hypot(target.x-player.x,target.y-player.y)>1.18||!clearLine(player,target))return;
+  if(cards===1){
+   credit(2,'DOCK / VILLAS OPEN');stats.swell={x:player.x,y:player.y,at:clock};
+  }else{
+   stats.surgeUntil=clock+18;credit(4,'VIP PASS / BEAT THE ALPHA OR OUTRUN HIM');
+  }
+  return;
+ }
  if(level<5||level>7||cards===7)return;
  if(level===6&&cards===1&&(stats.hot-=dt)<=0){
   // Leave the return shortcuts open so a failed delivery cannot trap Roxy.
@@ -3957,7 +4030,24 @@ function challengeStep(dt){
  for(const a of props){
   if(!a.task||a.used||a.bit!==cards+1)continue;
   const d=Math.hypot(a.x-player.x,a.y-player.y);
-  if(level===5&&d<1.25&&stats.running)credit(a.bit,cards===3?'FINISH / EXIT EAST':'SPLIT RECORDED');
+  if(level===5){
+   if(a.bit===1&&d<1.25&&stats.running&&clearLine(player,a))credit(1,'SPLIT / SPRAY THE EAST RACK');
+   if(a.bit===4){
+    const inside=d<2.3&&clearLine(player,a);
+    if(inside&&!stats.steamRush){
+     stats.steamRush=true;
+     tell('ROXY / OH GOOD. A SAUSAGE STEAMER.');
+     for(const e of enemies)if(e.hp>0&&e.y<12&&e.x<19){
+      e.goal=cellOf(player);e.until=clock+9;e.alert=true;
+     }
+    }
+    stats.vent=inside?Math.min(4,(stats.vent||0)+dt):Math.max(0,(stats.vent||0)-dt*.5);
+    if(stats.vent>=4){
+     credit(4,'ROXY / THAT COUNTS AS A SHOWER.');
+     for(const e of enemies)if(e.hp>0&&e.y<12&&e.x<31)soak(e,14,3);
+    }
+   }
+  }
   if(level===6&&d<1){
    if(!cards)stats.hot=42;
    credit(a.bit,['HOT / DRIVE THRU','SERVED / UPSTAIRS','','STUDIO OPEN'][cards]);
@@ -4013,8 +4103,8 @@ function challengeHint(){
   return 'DRONE / '+zone(a.x,a.y);
  }
  const i=!(cards&1)?0:!(cards&2)?1:2;
- if(level===4)return ['SPRAY WEST','SPRAY EAST','SPRAY NW'][i];
- if(level===5)return ['SHIFT RUN NW','SHIFT RUN NE','SHIFT RUN STEAM'][i];
+ if(level===4)return stats.bird?'W / S STEER':cards===1&&nearbyStation()?'E / FLAMINGO':['SPRAY TIKI W','DOCK EAST','VIP PASS NW'][i];
+ if(level===5)return ['SHIFT RUN NW','SPRAY RACK NE','HOLD NW '+Math.floor((stats.vent||0)*25)+'%'][i];
  if(level===6)return cards?'LOFT / MIC':'BREW WEST';
  if(level===7)return ['8 FIRE NEAR W LINK','8 FIRE MID LINK','8 FIRE EAST LINK'][i];
 }
@@ -4078,10 +4168,8 @@ function layoutJob(){
   map[19][18]='X';map[11][18]='X';map[10][12]='X';
   station(30,27,4,'POWER',3);
  }else if(level===3){
-  room(19,9,19,11,'X');
-  station(12,4,13,'STYLE',0);station(13,32,29,'FOOD',1);
-  map[7][28]='X';
-  station(14,28,3,'EXIT',2);
+  room(19,9,19,11,'2');map[7][28]='X';
+  outlet();
  }else{
   room(19,8,23,11);room(19,7,23,7,'X');
   station(32,4,15,'WEST',0);station(32,38,15,'EAST',1);
@@ -4100,7 +4188,7 @@ function startJob(){
 }
 function nearbyStation(){
  let nearest,range=1.6;
- for(const p of props)if(p.station){
+ for(const p of props)if(p.station&&!p.used){
   const d=Math.hypot(player.x-p.x,player.y-p.y);
   if(d<range&&clearLine(player,p)){range=d;nearest=p}
  }
@@ -4116,10 +4204,11 @@ function jobHint(){
  if(cards===7)return level===10?(arena?(guru.hp?'DRAIN THE TANK':'NORTH EXIT'):'TURBINE NORTH'):level===2?'STAGE SOUTH':level===3?'STAFF EXIT NE':'EAST EXIT';
  if(level===2&&stats.power)return (p&&p.bit!==8?'E / ':'')+mixerHint();
  if(level===1&&cards===1&&!stats.basket)return p?.parcel?'E / BASKET':'BASKET WEST';
+ if(level===3&&cards&&p&&p.bit!==4)return 'OTHER WING LOCKED';
  if(p&&!(cards&p.bit))return 'E / '+p.station;
  if(level===1)return !(cards&1)?'WASH NW':stats.wash>0?'SPIN / '+Math.ceil(stats.wash)+'S':'DRY SE';
  if(level===2)return 'POWER NE';
- if(level===3)return !(cards&3)?'STYLE OR FOOD':'TOYS / OVERRIDE';
+ if(level===3)return !cards?'STYLE OR FOOD':cards===1?'NW STOCK / TOYS':'NE KITCHEN / TOYS';
  return !(cards&1)?'WEST / INTAKE':!(cards&2)?'EAST / OUTFLOW':'VENT / RAMP';
 }
 function stationUse(){
@@ -4162,15 +4251,19 @@ function stationUse(){
    cards=7;map[7][28]='.';tell('STAFF EXIT OPEN');
   }else{
    if(cards&3)return;
-   cards=p.bit;room(19,9,19,11);
+   cards=p.bit;
    const west=cards===1;
+   if(west)room(10,4,11,5);else map[8][26]='.';
+   // Start one runaway cart automatically. Spray the others to release them.
+   const cart=props.find(a=>a.cart&&a.durability&&a.x===(west?7.5:30.5)&&a.y>12);
+   if(cart)crumble(cart,1);
    // Drop the rear shutter only if the threshold is unoccupied.
    const x=west?10:27,y=west?25:24;
-   if(!enemies.some(e=>e.hp>0&&(e.x|0)===x&&(e.y|0)===y)){
-    map[y][x]='X';if(west&&!enemies.some(e=>e.hp>0&&(e.x|0)===x&&(e.y|0)===y+1))map[y+1][x]='X';
+   for(let j=y;j<=y+Number(west);j++){
+    if(!enemies.some(e=>e.hp>0&&Math.abs(e.x-x-.5)<.68&&Math.abs(e.y-j-.5)<.68))map[j][x]='X';
    }
    summon(2,19.5,13.5);summon(1,west?15.5:23.5,17.5);
-   tell('ALARM / UP TO TOYS');
+   tell(west?'SALE / NW STOCKROOM':'LUNCH RUSH / NE KITCHEN');
   }
  }else if(level===10){
   if(cards&p.bit)return;
@@ -4255,6 +4348,28 @@ function openDive(){
  prop(45,27,38,.74,.35);prop(17,30,40,.53);prop(17,4,31,.52);
  spawns.push([13.5,34.5,0],[25.5,37.5,2],[6.5,31.5,1]);
  Object.assign(player,{x:16.5,y:38.5,dir:-Math.PI/2-.43});
+}
+// Outlet wings meet above the atrium. Only the chosen alarm feeds Toys.
+function outlet(){
+ room(2,3,9,8);room(3,8,5,12);room(8,7,9,13);
+ room(5,5,6,6,'2');room(10,4,11,5,'X');
+ room(26,9,30,11);room(29,11,30,13);room(26,8,26,8,'X');
+ room(7,30,12,32);room(11,27,12,30);room(11,31,16,31);
+ room(17,27,17,29,'2');room(26,20,30,21);
+ furnish(50,1,[[3,5],[8,6],[4,11],[10,31]]);
+ furnish(53,.62,[[6,4],[3,8],[9,10],[28,11]]);
+ furnish(52,1,[[29,20],[30,10],[36,26]]);
+ station(50,4,13,'STYLE',0);station(51,32,29,'FOOD',1);
+ station(55,28,3,'EXIT',2);
+ // A loose clearance cart runs down a straight aisle, then falls apart.
+ for(const [x,y,dx,dy] of [[7,16,0,1],[30,22,1,0],[12,7,1,0]]){
+  Object.assign(prop(52,x,y,1,.34),{cart:true,dx,dy,durability:1});
+ }
+ stash(6,2,0,-1,37);stash(33,31,0,1,17);
+ stash(15,29,-1,0,36);
+ reinforcements([[5,10,1],[3,4,0],[7,6,2],[9,9,0],[8,31,1],[12,29,2],
+  [27,10,1],[29,12,2],[34,22,0],[32,27,1],[17,8,2],[21,3,0]]);
+ Object.assign(player,{x:20.5,y:31.5,dir:-1.75});
 }
 function mall(){
  newVenue(39,34);
@@ -4546,6 +4661,8 @@ function setupLevel(index){
  outside=[30,32,Infinity,Infinity,0,Infinity,32,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity,0,Infinity,0,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity][level];
  if(level===1)spawns.push([13.5,36.5,1],[25.5,33.5,2]);
  scenery();layoutJob();layoutChallenge();
+ if(level===4)boardwalk();
+ if(level===5)ironWorks();
  addPassage();
  dress();buildHeights();
  window.sfx.resetTalk(index);
@@ -5019,7 +5136,7 @@ function dressCover(){
     if(level===6){p.skin=[105,107,105,115][cover.length%4];p.h=p.skin===107?1.3:.85}
     p.durability=2;cover.push(p);
   }
-  if(level===4)cover.push(...props.filter(p=>p.task));
+  if(level>=3&&level<=5)cover.push(...props.filter(p=>p.cart||p.rack||p.task&&p.durability));
   if(level===8)for(const t of props){
     if(t.relay)t.durability=8;
     if(t.relay||t.aircast)cover.push(t);
@@ -5033,10 +5150,39 @@ function scatter(x,y,height,count,color){
       life:.25+Math.random()*.36,color:i%4?color:'#fffde5',drop:true});
   }
 }
+// Rolling props use bounded substeps and stop at walls or occupied scenery.
+function rollAisle(a,dt){
+ const distance=dt*7,steps=Math.ceil(distance/.12);
+ for(let i=0;i<steps;i++){
+  const x=a.x+a.dx*distance/steps,y=a.y+a.dy*distance/steps;
+  if(!stepOK(a,x,y)||tile(x+a.dx*.32,y+a.dy*.32)!=='.'||
+     props.some(b=>b!==a&&!b.used&&b.r>.1&&Math.hypot(x-b.x,y-b.y)<b.r+.24)){
+   a.used=true;a.rolling=false;stats.rolling--;scatter(a.x,a.y,.6,18,'#ffd352');window.sfx.play('metal');return;
+  }
+  a.x=x;a.y=y;
+  for(const e of enemies)if(e.hp>0&&Math.abs(x-e.x)<.86&&Math.abs(y-e.y)<.86&&clearLine(a,e)){
+   soak(e,16,3);scatter(e.x,e.y,.45,10,'#ffe965');
+  }
+ }
+}
 function crumble(p,force){
+  if(p.rack&&!cards){tell('RUN THE LOCKERS FIRST');return}
   if(p.dj&&guru.phase!==2)return;
   if(!p.durability)return;
   p.durability=Math.max(0,p.durability-force);
+  if(p.cart||p.rack){
+    scatter(p.x,p.y,.73,14,'#ffd352');window.sfx.play('metal');
+    if(p.durability)return;
+    stats.broken++;p.r=0;refreshCover();
+    stats.rolling=(stats.rolling||0)+(p.rack?2:1);
+    if(p.rack){
+     credit(2,'ROXY / RERACK THESE, DICKHEAD.');
+     for(const x of [35,36])Object.assign(prop(96,x,14,.56,0),{rolling:true,dx:0,dy:1,parcel:true});
+    }else{
+     p.rolling=p.parcel=true;tell('ROXY / CLEANUP IN AISLE FUCK YOU.');
+    }
+    return;
+  }
   if(p.aircast){
     scatter(p.x,p.y,.8,10,aqua);
     if(!p.durability){
@@ -5045,10 +5191,10 @@ function crumble(p,force){
     }
     return;
   }
-  if(level===4&&p.task){
+  if(level===4&&p.task&&p.bit===1){
     scatter(p.x,p.y,.8,24,aqua);
     if(!p.durability){
-      p.r=0;stats.broken++;credit(p.bit,'SURGE / AREA CLEARED');if(cards===7)stats.surgeUntil=clock+18;refreshCover();
+      p.r=0;stats.broken++;credit(1,'LAGOON OPEN / E ON FLAMINGO');refreshCover();
       for(const e of enemies)if(e!==guru&&e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<7&&clearLine(p,e)){
         e.stun=3;scatter(e.x,e.y,.6,12,aqua);soak(e,4,0);
       }
@@ -5242,7 +5388,7 @@ function reset(){
   if(level===11){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='THE MOIST FATHER'}
   if(level===10){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='PRESSURE KING'}
   if(level===9){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='KAREN / HR'}
-  stats={descent:true,detours:true,offScript:true,r20:true,shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
+  stats={chaos:true,descent:true,detours:true,offScript:true,r20:true,shots:0,hits:0,broken:0,kos:0,best:0,nextMist:0,elapsed:0,damage:0};
   if(level>=12)Object.assign(stats,{pressure:0,vx:0,vy:0,slicks:[]});
   if(level===23)Object.assign(stats,{run:0,line:0,leg:1,travel:0,noise:0,jams:0,boost:0,grace:4,rams:0,reinforcements:0,panels:0,pulse:9,nextBark:15});
   if(level===22)Object.assign(stats,{round:0,live:"walk",results:[],retakes:0});
@@ -5637,7 +5783,10 @@ function update(dt){
     }
   }
   if(rage>0&&(rage-=dt)<=0){rage=0;window.sfx.calm()}
-  if(level===5&&clock%5<1.65&&player.y<15)scatter(11+Math.random()*18,9.5,.09,3,'#dcffff');
+  if(level===5&&cards!==7&&clock%5<1.65&&player.y<15&&clock>=(stats.puffAt||0)){
+    stats.puffAt=clock+.05;
+    scatter(11+Math.random()*18,9.5,.09,4,'#dcffff');
+  }
   if(level===7){
     waterGarden(dt);
     if(clock>.24)window.sfx.quip(125);
@@ -5672,11 +5821,13 @@ function update(dt){
   const speed=(level===15&&stats.bumped?.45:1)*(level===14?1-.46*seaDepth(player.x,player.y):1)*(stats.slowUntil>clock?.5:1)*(focus?1.6:keys.has('shift')?4.3:2.75)*(rage?1.38:1)*dt/(Math.hypot(f,side)||1);
   cos=Math.cos(player.dir);sin=Math.sin(player.dir);
   const oldX=player.x,oldY=player.y;
-  if(stats.driving)drive(dt,f,side);
+  if(stats.bird)birdStep(dt);
+  else if(stats.driving)drive(dt,f,side);
   else if(f||side){
     move(player,(cos*f-sin*side)*speed,(sin*f+cos*side)*speed,.18);
     step+=speed*4;
   }
+  if(stats.rolling)for(const a of props)if(a.rolling)rollAisle(a,dt);
   if(level===4||level===8||level===10||level===11)waterStep(dt,f||side);
   if(level===5)stats.running=keys.has('shift')&&!focus&&Math.hypot(player.x-oldX,player.y-oldY)>dt*2;
   gymFloor(player,dt);
@@ -6127,7 +6278,7 @@ function dress(){
       continue;
     }
     if(level===4){
-      const pool=x>=18&&x<=26&&y>=26&&y<=32;
+      const pool=lagoon(x,y);
       floors[i]=art.tropic[pool?1:y<=14||x>=33||x<12||y<23?2:0];
       ceilings[i]=a.roof;
       walls[i]=art.tropic[y<=14&&x>10?8:x>=33?4:x<12?(y<22?5:6):(x+y)%3?3:7];
@@ -6207,6 +6358,10 @@ function buildHeights(){
  }
  if(level<=2)for(let i=0;i<4096;i++)roofZ[i]=Math.max(roofZ[i],baseZ[i]+2.45);
  if(level===3){
+  deck(19,1,21,1,1);
+  // Stockroom catwalk and kitchen stairs.
+  deck(1,1,11,8,1,art.boards);climb(3,5,9,5,1);climb(8,9,9,5,1);
+  deck(26,8,30,11,1,art.marble);climb(29,30,12,5,1);
   // U-shaped mezzanine. A long return ramp on the right, stairs on the left.
   deck(12,12,26,13,1,art.marble);
   deck(12,14,15,21,1,art.marble);deck(23,14,26,21,1,art.marble);
@@ -6218,6 +6373,8 @@ function buildHeights(){
   for(let x=29;x<=31;x++)for(let y=15;y<=17;y++)baseZ[y*64+x]=(32-x)/6;
   // Upper landings stay accessible from both stores.
   for(let y=16;y<19;y++)for(let x=7;x<=10;x++)baseZ[y*64+x]=(x-6)/6;
+  // Meet the kitchen landing without a half-height lip above the food court.
+  deck(30,15,30,15,.33);
  }
  if(level===10){
   deck(18,12,24,19,.9,art.plant[2]);climb(18,24,20,5,.9,true);
@@ -6229,11 +6386,22 @@ function buildHeights(){
  }
  // Terraces stop at the walls bounding each approach.
  if(level===4){
-  deck(0,0,45,14,1);climb(3,10,15,4,1);climb(22,22,15,4,1,true);
+  deck(0,0,45,14,1);climb(1,10,15,4,1);climb(22,22,15,4,1,true);
   deck(35,17,42,21,.72);climb(34,43,22,4,.72);
-  deck(18,26,26,32,-.2);
+  deck(18,26,26,32,-.2);deck(13,27,32,29,-.2);
+  deck(29,17,34,20,.72,art.boards);climb(29,32,21,4,.72);
+  deck(11,16,11,16,.6);deck(12,16,12,16,.4);deck(13,16,13,16,.2);
+  deck(5,3,9,5,1.6,art.boards);climb(5,9,6,3,.6);
+  for(let j=6;j<=8;j++)for(let i=5;i<=9;i++)baseZ[j*64+i]+=1;
+  deck(39,14,43,16,.72);deck(42,18,43,20,.72);
+  for(let c=0;c<4096;c++)roofZ[c]=Math.max(roofZ[c],baseZ[c]+2.55);
  }
  if(level===5){
+  deck(1,13,9,16,.8);climb(1,9,17,4,.8);
+  for(let i=1;i<=4;i++)deck(9+i,15,9+i,15,.8-i*.16);
+  for(let i=1;i<=4;i++)deck(9+i,17,9+i,17,.64-i*.13);
+  deck(25,13,25,13,.75);deck(26,13,30,13,.6);
+  deck(24,12,24,13,.9);climb(24,24,14,4,.9);
   deck(0,0,40,11,.9);climb(20,20,12,4,.9);
   deck(31,13,36,17,.6);climb(31,36,18,3,.6,true);
   deck(31,16,31,16,.6);for(let i=1;i<=3;i++)deck(27+i,16,27+i,16,.15*i);
@@ -6467,7 +6635,7 @@ function sectorView(){
       const by=direction===1?v:direction===2?255-u:direction===3?255-v:u;
       pixels[i]=shade(tex[bx+(((by+scroll)&255)<<8)],k);
      }else if(water)pixels[i]=shade(tex[((u+(level===11&&iy>=33?surge:clock*20))&255)+(((v+clock*49)&255)<<8)],k);
-     else if(belt)pixels[i]=iy===9&&clock%5<1.65?0xffeddddd:shade(tex[u+(((v-(iy===9?0:clock*422))&255)<<8)],k);
+     else if(belt)pixels[i]=iy===9&&cards!==7&&clock%5<1.65?0xffeddddd:shade(tex[u+(((v-(iy===9?0:clock*(cards&2?-922:422)))&255)<<8)],k);
      else if(spot)pixels[i]=((u|v)&240)===240?0xffeeffff:0xffac27ff;
      else if(disco)pixels[i]=shade(tex[u+(v<<8)],k*.68|0);
      else pixels[i]=shade(tex[u+(v<<8)],k);
@@ -6610,6 +6778,11 @@ function sprite(a){
     if(level===15&&a.row!==undefined&&d<2)ctx.globalAlpha=clamp((d-.75)*.8,.18,1);
     if(clock<a.shield)ctx.globalAlpha=.63;
     if(a.echo)ctx.globalAlpha=.47+.23*Math.sin(clock*17);
+    if(a.rolling){
+      ctx.translate(cx,foot-dh*.5);
+      ctx.rotate(a.cart ? .09*Math.sin(clock*34) : clock*18);
+      ctx.translate(-cx,-foot+dh*.5);
+    }
     if(level===6&&a===guru&&a.rush>0){
       ctx.translate(cx,foot-dh/2);ctx.rotate(.22*Math.sin(clock*36));ctx.scale(Math.cos(clock*18),1);ctx.translate(-cx,-foot+dh/2);
     }
@@ -6668,9 +6841,9 @@ function sprite(a){
       box(x-2,y-2,tag.length*6+4,12,ink);type(tag,x,y,a.lift?aqua:'#ff8f74');
       if(a.security&&a.scan>0)box(x,y+8,30*a.scan/1.6,2,'#ff214a');
     }
-    if(d<10&&(a.task||a.station||a.crew&&a.hp>0)){
+    if(d<10&&(a.task||a.station||a.cart&&a.durability||a.crew&&a.hp>0)){
       const active=a.station&&(a.bit===8?stats.power:cards&a.bit);
-      const tag=a.task?(a.charge?'LINK '+Math.floor(a.charge/1.5*100):a.task):a.crew?'CREW':active?'ON':(d<1.6?'E / ':'')+a.station;
+      const tag=a.cart?'SPRAY':level===3&&cards&&a.station&&a.bit!==4&&!active?'CLOSED':a.task?(a.charge?'LINK '+Math.floor(a.charge/1.5*100):a.task):a.crew?'CREW':active?'ON':(d<1.6?'E / ':'')+a.station;
       const px=Math.round(cx-tag.length*3),py=Math.max(4,Math.round(foot-dh)-13);
       box(px-3,py-2,tag.length*6+6,12,ink);type(tag,px,py,active?aqua:'#ffdf56');
     }
@@ -6824,7 +6997,8 @@ function floorPlan(){
     box(x+i*size,y+j*size,size,size,map[j][i]==='.'?floor:'#827990');
   }
   for(const a of props)if(!a.used){
-    const goal=a.aircast?(a.durability?'DRONE':'TAPE'):level===8&&a.mark==='ERASE'?'ERASE':a.task||(a.relay&&a.durability?'DISH':a.tank&&a.durability&&!stats.leak?'!':a.slide&&((a.y>35&&!(cards&1))||(a.x<15&&!(cards&2)))?'RIDE':'');
+    if((level===4||level===5)&&a.task&&a.bit!==cards+1)continue;
+    const goal=level===4&&a.station&&cards===1?'RIDE':a.aircast?(a.durability?'DRONE':'TAPE'):level===8&&a.mark==='ERASE'?'ERASE':a.task||(a.relay&&a.durability?'DISH':a.tank&&a.durability&&!stats.leak?'!':a.slide&&((a.y>35&&!(cards&1))||(a.x<15&&!(cards&2)))?'RIDE':'');
     if(goal){
       const px=x+Math.floor(a.x*size)-goal.length*3,py=y+Math.floor(a.y*size)-4;
       box(px-1,py-1,goal.length*6+2,10,ink);type(goal,px,py,'#ffe463');continue;
@@ -7233,6 +7407,7 @@ function floorPatch(p,color){
 function render(){
   if(stats.slide){chute();return}
   world();
+  if(level===5&&cards===3&&player.y<14)floorPatch({x:4.5,y:9.5},'#46fcdf88');
   if(level===23&&stats.target)floorPatch(stats.target,'#ff284aaa');
   if(level===22){
     if(stats.target)floorPatch(stats.target,'#ff2833ac');
@@ -7319,6 +7494,10 @@ function render(){
   if(level===15&&stats.surf){
     ctx.fillStyle='#36ecfe28';ctx.fillRect(0,h-18,w,18);
   }
+  if(stats.bird){
+    ctx.drawImage(art.props[70],cx-160,h-103+Math.sin(clock*13)*5,170,170);
+    ctx.fillStyle='#55edff55';ctx.fillRect(0,h-11,w,11);
+  }
   if(!stats.dive)weapon(cx,cy);
   if(blind>0){ctx.fillStyle='rgba(255,248,217,'+blind*1.68+')';ctx.fillRect(0,0,w,h)}
   if(mist>0){ctx.fillStyle='rgba(194,255,239,'+Math.min(.42,mist)+')';ctx.fillRect(0,0,w,h)}
@@ -7398,9 +7577,9 @@ const chapterText=[
  ['08:05 / THE SPILL','One quiet Saturday. One spilled espresso. Soak the three crew members on the raised stage. Storm the stairs or hit E at the northeast jukebox to lure them under the sprinklers. Tab marks the crew.'],
  ['09:12 / SPIN CYCLE','Coffee down her shirt. One clean top in the dryer. Press E at the northwest washer. Catch the basket on the west belt or collect it at the far end. Start the southeast dryer after the spin. Escape through the east exit.'],
  ['11:30 / SOUND CHECK','The laundromat owes her a coffee. Restore power in the northeast with E. Follow the set list with E. Bass in wardrobe, drums in the booth, lead up the rigging. Tab tracks the next stop. Exit behind the south stage.'],
- ['13:15 / STORE CREDIT','The band pays up in mall vouchers. Roxy can smell the espresso from here. Trip either store alarm with E. The rear shutter drops. Climb to Toys, override the lockdown with E and escape through Staff.'],
- ['15:40 / ALL INCLUSIVE','The café is closed for a private seminar. The man with the headset has booked the whole bloody beach. Spray the three pumps to send a shock wave through his crowd. Start west. Reach the exit within 18 seconds of the last pump to ride the surge past the Alpha.'],
- ['17:55 / ONE LAST SET','The Alpha’s gym has the last espresso machine in town. The café closes in five minutes. Hold Shift and sprint through the RUN markers in Lockers, Weights and Steam.'],
+ ['13:15 / STORE CREDIT','The band pays up in mall vouchers. Roxy can smell the espresso from here. E at Style opens the northwest stockroom. Food opens the kitchen stairs instead. Spray popcorn carts to bowl over security. Find the Toys override and flee through Staff.'],
+ ['15:40 / ALL INCLUSIVE','The café is closed for a private seminar. The man with the headset has booked the whole bloody beach. Spray the west pump. Ride the flamingo with E or climb the boardwalk to the east dock. Steal the villa pass. Beat the Alpha or escape within 18 seconds of stealing it.'],
+ ['17:55 / ONE LAST SET','The Alpha’s gym has the last espresso machine in town. Sprint through Lockers with Shift. Spray the upstairs weight rack to reverse the treadmills. Hold the steam valve for four seconds to open the café.'],
  ['18:00 / GROUNDS FOR DIVORCE','The gym machine takes tokens. Across the street, The Daily Grind is still open. Derek has booked the rooftop for a live podcast. Grab the brew in the west. Deliver it east in 42 seconds, then climb to the loft mic. Deliver with 21 seconds left to skip Derek after the mic.'],
  ['EPISODE TWO / ROXY’S DAY OFF','Mia texts from WeebCon. “The Supreme Moderator locked me on the cosplay stage. Bring water.” Get the sprinkler at check-in. Press 8 and fire beside each LINK for 1.5 seconds of sprinkler coverage. Win Star Panic in the arcade to skip the first link.'],
  ['EPISODE TWO / 20:45','The WeebCon rescue is trending. A mansion full of influencers is streaming Mia’s location. Hunt the LIVE drone round the pool and studio. Optional dishes jam it for seven seconds and slow it permanently. Collect the tape. Climb either outside wing and press E at ERASE on the roof.'],
@@ -7443,6 +7622,8 @@ function readSlot(index){
    const train=JSON.parse(localStorage.getItem(saveKey+'warehouse'));
    if(train?.inventory&1)return {version:12,level:19,inventory:train.inventory,difficulty:train.difficulty};
   }
+  if(index>=3&&index<=5&&r?.version===12&&r.player&&!r.stats?.chaos)
+   return {version:12,level:index,inventory:r.inventory,difficulty:r.difficulty};
   if(index<=2&&r?.version===12&&r.player&&!r.stats?.openingActs)
    return {version:12,level:index,inventory:r.inventory,difficulty:r.difficulty};
   if([16,17,18].includes(index)&&r?.version===12&&r.player&&!r.stats?.descent)
@@ -7768,6 +7949,7 @@ document.addEventListener('keydown',e=>{
   if(liftAccess()&&(key==='e'||key==='x')){keys.delete(key);if(!e.repeat)board(key==='e'?1:-1);return}
   if(key==='tab')e.preventDefault();
   if(key==='e'&&!e.repeat&&level===11&&nearSlide()){keys.delete(key);startSlide(nearSlide());return}
+  if(key==='e'&&level===4&&nearbyStation()){keys.delete(key);if(!e.repeat)rideBird();return}
   if(key==='e'&&jobs[level]&&nearbyStation()){keys.delete(key);if(!e.repeat)stationUse();return}
   if(level===8&&key==='e'){keys.delete(key);if(!e.repeat)eraseTape();return}
   if(level===23&&key==='e'){keys.delete(key);if(!e.repeat)conUse();return}

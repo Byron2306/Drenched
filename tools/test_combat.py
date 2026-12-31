@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
           reset();
           return [bad,cracked,broken,passed,counts,test.stats.shots,cover.length];
         }""", venue)
-        assert result == [False, 1, 0, True, [2, 1, 0], 0, 8], (venue,result)
+        assert result == [False, 1, 0, True, [2, 1, 0], 0, 11 if venue==3 else 8], (venue,result)
     result = page.evaluate("""()=>{
       const {player,enemies,fire,update,route}=test;
       // The atrium's west pillar forces a detour to its far side.
@@ -174,7 +174,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       for(const e of enemies)if(e!==test.guru)e.stun=1000;
       function visit(id){
         const a=test.props.find(p=>id>=27&&id<=29?p.task&&p.bit===1<<(id-27):p.id===id);
-        if(a.task)test.crumble(a,5);Object.assign(p,{x:a.x+.23,y:a.y});update(.03);
+        if(a.task==="PUMP")test.crumble(a,5);Object.assign(p,{x:a.x+.23,y:a.y});update(.03);
       }
       for(const id of [27,84,28,29])visit(id);
       update(.03);
@@ -220,7 +220,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
       for(const id of [27,28,29,25]){
         const a=test.props.find(p=>id>=27&&id<=29?p.task&&p.bit===1<<(id-27):p.id===id);
         Object.assign(test.player,{x:a.x+.25,y:a.y,dir:0});test.update(.03);
-        if(a.task){
+        if(a.task==='RACK'){test.crumble(a,3);if(!a.used)throw Error('Rack')}
+        if(a.task==='HOLD'){
+          for(let i=0;i<82;i++)test.update(.05);
+          if(!a.used)throw Error('Steam hold');
+        }
+        if(a.task==='RUN'){
           if(a.used)throw Error('Walking split');
           test.keys.add('shift');test.keys.add('w');test.update(.03);test.keys.clear();
           if(!a.used)throw Error('Sprint split');
@@ -1166,7 +1171,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         document.querySelector('#venue').value=v;
         keys.clear();reset();
         const {props,map,secrets,cover}=test;
-        if(secrets.length!==4||props.some(a=>a.id>=27&&a.id<=29))throw Error('Layout '+v);
+        if(secrets.length!==(v<=5?6:4)||props.some(a=>a.id>=27&&a.id<=29))throw Error('Layout '+v);
         test.enemies.forEach(e=>e.stun=500);
         const reachable=()=>{
           const seen=new Set(),q=[[p.x|0,p.y|0]];

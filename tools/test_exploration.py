@@ -51,9 +51,9 @@ window.audit=()=>{
  };
  const win=()=>check(wins===1&&guru.hp>0,'alternate win');
  const locked=()=>check(wins===0,'premature exit');
- for(const n of [0,1,2]){
-  load(n);check(secrets.length===5,"opening stashes");
-  for(const row of map)for(let i=0;i<row.length;i++)if(row[i]==="X")row[i]=".";
+ for(const n of [0,1,2,3,4,5]){
+  load(n);check(secrets.length===(n<3?5:6),"opening stashes");
+  for(const row of map)for(let i=0;i<row.length;i++)if("XBRG".includes(row[i]))row[i]=".";
   for(const d of secrets){
    if(d.passage)continue;
    const {x,y,dx,dy}=d;
@@ -86,6 +86,54 @@ window.audit=()=>{
   for(const i of sequence)operate(['BASS','DRUM','LEAD'][i]);
   check(cards===7&&pathTo(29,25),'encore');
  }
+ for(const name of ['STYLE','FOOD']){
+  load(3);
+  check(!pathTo(28,4)&&!pathTo(34,3),'early mall exit');
+  operate(name);
+  check(pathTo(28,4)&&!pathTo(34,3),'toys access');
+  check(pathTo(11,4)===(name==='STYLE')&&pathTo(26,8)===(name==='FOOD'),'wrong wing');
+  const cart=props.find(a=>a.rolling);
+  check(cart,'cart');
+  const victim=enemies[0];
+  victim.x=cart.x+cart.dx*2;victim.y=cart.y+cart.dy*2;
+  for(let j=0;j<60&&cart.rolling;j++)rollAisle(cart,.05);
+  check(cart.used&&victim.hp<=0,'runaway cart');
+  operate('EXIT');check(pathTo(34,3),'staff passage');
+ }
+ const task=bit=>props.find(a=>a.task&&a.bit===bit);
+ for(const key of ['w','s','']){
+  load(4);
+  check(!pathTo(40,18)&&!pathTo(7,4)&&!pathTo(22,13),'resort gates');
+  check(pathTo(5,25),'pump');
+  crumble(task(1),5);
+  check(pathTo(40,18)&&!pathTo(7,4),'pier');
+  at('RIDE','station');rideBird();check(stats.bird,'board');
+  if(key)keys.add(key);
+  for(let j=0;j<120&&stats.bird;j++)birdStep(.05);
+  keys.clear();
+  check(!stats.bird&&player.x>=34,'stranded '+key+' '+player.x+','+player.y);
+  at('DOCK','task');challengeStep(.05);
+  check(cards===3&&pathTo(7,4)&&!pathTo(22,13),'villas');
+  at('PASS','task');challengeStep(.05);
+  check(cards===7&&pathTo(22,13)&&earnedExit(),'surf');
+  clock+=19;check(!earnedExit(),'surf expired');
+ }
+ load(5);
+ check(pathTo(5,14)&&!pathTo(35,15)&&!pathTo(4,9),'gym gates');
+ const rack=task(2);crumble(rack,3);check(rack.durability===3,'early rack');
+ at('RUN','task');challengeStep(.05);check(!cards,'walked');
+ stats.running=true;challengeStep(.05);
+ check(cards===1&&pathTo(35,15)&&!pathTo(4,9),'rack access');
+ crumble(rack,3);
+ check(cards===3&&pathTo(4,9)&&!pathTo(35,11),'steam access');
+ const plates=props.filter(a=>a.rolling);
+ check(plates.length===2,'plates');
+ for(const a of plates)for(let j=0;j<70&&a.rolling;j++)rollAisle(a,.05);
+ check(plates.every(a=>a.used)&&enemies.some(e=>e.hp<=0),'plate impact');
+ at('HOLD','task');challengeStep(2);player.x=8;challengeStep(1);
+ check(stats.vent===1.5,'hold decay');
+ at('HOLD','task');challengeStep(2.6);
+ check(cards===7&&pathTo(35,11),'cafe');
  for(const n of [4,6,11,12]){
   load(n);at(25,'id');cards=7;stats.remixed=true;earlyGoal();locked();
   if(n===4)stats.surgeUntil=18;
@@ -109,7 +157,7 @@ window.audit=()=>{
   load(22);stats.cast=cast;stats.cleanTrial=clean;tvDuel();
   check(stats.round===Number(!cast&&clean),'vote');
  }
- for(const n of [0,1,2,8,16,17,18,19,20,21,22,23]){
+ for(const n of [0,1,2,3,4,5,8,16,17,18,19,20,21,22,23]){
   load(n);
   if([19,20,23].includes(n)){
    check(secrets.length===(n===20?5:6),'secret count');
@@ -251,7 +299,7 @@ window.audit=()=>{
  player.x=59.5;player.y=13.5;
  for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
  check(stats.aired&&stats.wave===3,'broadcast');win();
- return 'Opening routes, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
+ return 'Opening routes, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))
