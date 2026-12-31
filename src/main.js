@@ -5021,7 +5021,7 @@ function setupLevel(index){
  if(level===14)shipyards();
  if(level===15)soundcheck();
  addPassage();
- dress();buildHeights();
+ dress();buildHeights();bakeParapets();
  window.sfx.resetTalk(index);
 }
 const weapons=[
@@ -5072,10 +5072,15 @@ function resize(){
 resize();
 window.addEventListener('resize',resize);
 
+// Story panels are CSS backgrounds. Decode only when their scene is shown.
+// Panorama sheets and summer17 (the slide) are canvas sources.
+const storyPanels=new Set(['chapters','coffee','episode','mia','karen','works','wedding18',
+ 'terminal21','liner22','gig23','gig24','gig25','hell24','comic26','love','ex','tv','con'].map(id=>id+'.jpg'));
 async function load(src){
-  const im=new Image();
+  const panel=storyPanels.has(src);
+  const im=panel?{}:new Image();
   im.src='assets/pixel/'+src;
-  await im.decode();
+  if(!panel)await im.decode();
   return im;
 }
 function surface(width,height){
@@ -5852,7 +5857,7 @@ function reset(){
 }
 // Grid traversal uses unnormalized camera rays so depth is perpendicular to the screen.
 let face, u, wallX, wallY;
-function trace(dx,dy){
+function trace(dx,dy,pitch){
   let x=player.x|0,y=player.y|0;
   const sx=dx<0?-1:1, sy=dy<0?-1:1;
   const tx=1/Math.abs(dx||1e-10), ty=1/Math.abs(dy||1e-10);
@@ -5861,7 +5866,8 @@ function trace(dx,dy){
     face=ax<ay;
     if(face){d=ax;ax+=tx;x+=sx}
     else {d=ay;ay+=ty;y+=sy}
-  } while(map[y][x]==='.');
+  } while(map[y][x]==='.'||pitch!==undefined&&parapet[y*64+x]!==-Infinity&&
+    feet(player)+.64+pitch*(pitch<0?Math.min(ax,ay):d)>parapet[y*64+x]&&!(level===16&&player.x>=22&&tunnel()));
   wallX=x;wallY=y;
   u=face?player.y+dy*d:player.x+dx*d;
   u-=Math.floor(u);
@@ -6039,7 +6045,7 @@ function fire(){
   for(let j=-spread;j<=spread;j++){
     const angle=player.dir+j*(slot===2?(focus?.032:.054):focus?.041:.076);
     const dx=Math.cos(angle),dy=Math.sin(angle);
-    let nearest=trace(dx,dy),target;
+    let nearest=trace(dx,dy,player.pitch),target;
     const eyeZ=feet(player)+.64,wallRange=nearest;
     if(sectors)nearest=shotLimit(dx,dy,nearest,player.pitch);
     const maxRange=slot===11?10:slot===6?15:slot===4?(focus?11:8):slot===2?5.4:Infinity;
@@ -6408,6 +6414,7 @@ function update(dt){
       p.used=true;player.hp=Math.min(100,player.hp+35);tell('HEALTH UP');window.sfx?.play('fill');
     }
   }
+  animateCast(dt);
   if(player.hp===0){stop('WIPED OUT',true);return}
   findLoot();hud();
   if(jobs[level])jobStep(dt);else challengeStep(dt);
@@ -7087,6 +7094,41 @@ function buildHeights(){
  }
  for(let i=0;i<4096;i++)roofZ[i]=Math.max(roofZ[i],baseZ[i]+1.6);
 }
+// Interior outdoor walls have visible tops. Keep the collision map intact:
+// the renderer treats these as raised floors, so rays above them continue.
+// Only bridge short spans bounded by open sky on BOTH ends. Never extend
+// a ray into the void, through a closed gate or into a neighbouring room.
+const parapet=new Float32Array(4096);
+function bakeParapets(){
+ parapet.fill(-Infinity);
+ const height=map.length,width=map[0].length;
+ for(const step of [1,64]){
+  const limit=step===1?width:height;
+  for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
+   const start=y*64+x;
+   if(map[y][x]!=='.'||roofZ[start]!==40)continue;
+   let top=-Infinity;
+   for(let j=1;j<=7&&j+(step===1?x:y)<limit;j++){
+    const c=start+j*step,u=c&63,v=c>>6,m=map[v][u];
+    if(roofZ[c]!==40)break;
+    if(m==='.'){
+     for(let i=start+step;i<c;i+=step){
+      // Follow the sunken river along its length, including the end caps.
+      if(level===18&&map[i>>6][i&63]==='2'&&(i>>6)<40)
+       parapet[i]=baseZ[(i>>6)*64+27]+.28;
+      else parapet[i]=Math.max(parapet[i],top);
+     }
+     break;
+    }
+    if(!'1234'.includes(m)||signs[v*width+u])break;
+    const size=level===18?(m==='2'?.28:v<10?3.8:v>=45?1.85:u<14||u>40?3.25:1.6):
+     level===22?(m==='2'?.42:v<13?3.4:u>=52&&v>=23?.38:1.45):
+     level===16&&u>20?.28:1.45;
+    top=Math.max(top,baseZ[c]+size);
+   }
+  }
+ }
+}
 function zAt(x,y){
  if(!sectors)return 0;
  const i=(y|0)*64+(x|0);
@@ -7098,7 +7140,8 @@ function shotLimit(dx,dy,max,pitch){
  const origin=feet(player)+.64;
  for(let d=.04;d<max;d+=.065){
   const x=player.x+d*dx,y=player.y+d*dy,z=origin+pitch*d;
-  if(z<=zAt(x,y)||z>=roofZ[(y|0)*64+(x|0)])return d;
+  const c=(y|0)*64+(x|0);
+  if(z<=(parapet[c]!==-Infinity&&tile(x,y)!=='.'?parapet[c]:zAt(x,y))||z>=roofZ[c])return d;
  }
  return max;
 }
@@ -7127,31 +7170,37 @@ function sectorView(){
   let top=0,bottom=h,az=-1;
   depth[x]=1e5;
   for(let n=0;top<bottom&&n<128;n++){
-   const side=ax<ay,d=side?ax:ay,c=iy*64+ix;
+   const side=ax<ay,d=(side?ax:ay)||1e-7,c=iy*64+ix;
    const wx=player.x+d*dx,wy=player.y+d*dy;
    // Raised water surfaces clip sprites without modifying navigation heights.
    const waterZ=level===14?.4*seaDepth(ix,iy):0;
-   const grade=slopeZ[c],floor=baseZ[c]+waterZ+grade*(wy-iy),roof=underpass?2.62:roofZ[c];
+   const cap=parapet[c]!==-Infinity&&!underpass&&map[iy][ix]!=='.';
+   const grade=cap?0:slopeZ[c],base=cap?parapet[c]:baseZ[c]+waterZ;
+   const floor=base+grade*(wy-iy),roof=underpass?2.62:roofZ[c];
    const high=clamp(Math.ceil(horizon+(eye-roof)*focal/d),top,bottom);
    const low=clamp(Math.ceil(horizon+(eye-floor)*focal/d),high,bottom);
    for(let band=0;band<2;band++){
     const start=band?low:top,end=band?bottom:high;
     if(start>=end)continue;
-    const tex=band?floors[c]:ceilings[c],water=band&&(level===14&&tex===art.ship[7]||level===10&&waterCell(ix,iy)||level===4&&tex===art.tropic[1]||
+    if(!band&&roof===40){
+     if(az<0)az=Math.floor((Math.atan2(dy,dx)/(2*Math.PI)+1)*1536+drift)%1536;
+     for(let j=start,i=j*w+x;j<end;j++,i+=w){
+      screenZ[i]=1e5;pixels[i]=panorama[skyOffsets[j]+az];
+     }
+     continue;
+    }
+    const tex=band?(cap?walls[c]:floors[c]):ceilings[c],water=band&&(level===14&&tex===art.ship[7]||level===10&&waterCell(ix,iy)||level===4&&tex===art.tropic[1]||
       level===11&&tex===art.park[0]||level===8&&tex===art.decor[1]);
     const belt=band&&level===5&&tex===art.gymTiles[2],spot=band&&dancing&&litTile(ix,iy);
     const beltCode=band&&(level===6||level===13||level===19||level===23)?belts[c]:0;
     const direction=beltCode?beltDirection(beltCode):0;
     const scroll=direction?Math.floor(clock*256*(beltCode>4?2:2.35)):0;
     const disco=band&&level===15?tex===art.fest[10]&&((ix+iy+pulse)&1):band&&level===12&&tex===art.estate[1]&&((ix+iy+(clock/.46875|0))&1);
-    const num=(eye-(band?baseZ[c]+waterZ+grade*(player.y-iy):roof))*focal;
+    const num=(eye-(band?base+grade*(player.y-iy):roof))*focal;
     const offset=band?grade*dy*focal:0;
-    const sky=!band&&roof===40;
-    if(sky&&az<0)az=Math.floor((Math.atan2(dy,dx)/(2*Math.PI)+1)*1536+drift)%1536;
     for(let j=start,i=j*w+x;j<end;j++,i+=w){
      const t=num/(j-horizon+offset||1e-8);
-     screenZ[i]=sky?1e5:t;
-     if(sky){pixels[i]=panorama[skyOffsets[j]+az];continue}
+     screenZ[i]=t;
      const u=((player.x+t*dx)*256)&255,v=((player.y+t*dy)*256)&255;
      const k=Math.max(level>=13?110:85,Math.floor(252/(1+.085*t)));
      if(level===18&&tex===art.abyss[6]){
@@ -7170,12 +7219,13 @@ function sectorView(){
    top=high;bottom=low;
    if(side){ix+=sx;ax+=tx}else{iy+=sy;ay+=ty}
    const m=map[iy][ix],next=iy*64+ix;
-   const solid=m!=='.',z=baseZ[next]+slopeZ[next]*(wy-iy)+(level===14?.4*seaDepth(ix,iy):0);
+   const raised=!underpass&&m!=='.'&&parapet[next]!==-Infinity;
+   const solid=m!=='.'&&!raised,z=raised?parapet[next]:baseZ[next]+slopeZ[next]*(wy-iy)+(level===14?.4*seaDepth(ix,iy):0);
    const lintel=solid?bottom:roofZ[next]===40?top:clamp(Math.ceil(horizon+(eye-roofZ[next])*focal/d),top,bottom);
    const lip=solid?bottom:clamp(Math.ceil(horizon+(eye-z)*focal/d),lintel,bottom);
    if(!solid&&lintel===top&&lip===bottom)continue;
    const key='BRG'.indexOf(m),placard=level===2?backSigns[iy*37+ix]:undefined;
-   const tex=solid?(m==='X'?(level===22?art.setGate[iy===43?(ix>=52?1:0):iy===29?(stats.reverseShow?0:1):2]:level===19&&(ix===29||ix===38)&&iy<30?art.shop[8]:art.shutter):m==='S'?art.secret:art.doors[key]||signs[iy*map[0].length+ix]||art.directions[placard]||walls[c]):level===14&&seaDepth(ix,iy)?art.ship[7]:level===15?art.fest[14]:level===10?art.plant[5]:level===22?art.tvTiles[3]:level===18?art.brim[0]:level===17?art.grave[0]:level===16?art.rail[4]:art.wood;
+   const tex=raised?walls[next]:solid?(m==='X'?(level===22?art.setGate[iy===43?(ix>=52?1:0):iy===29?(stats.reverseShow?0:1):2]:level===19&&(ix===29||ix===38)&&iy<30?art.shop[8]:art.shutter):m==='S'?art.secret:art.doors[key]||signs[iy*map[0].length+ix]||art.directions[placard]||walls[c]):level===14&&seaDepth(ix,iy)?art.ship[7]:level===15?art.fest[14]:level===10?art.plant[5]:level===22?art.tvTiles[3]:level===18?art.brim[0]:level===17?art.grave[0]:level===16?art.rail[4]:art.wood;
    const u=side?wy:wx;
    const wide=level===14&&solid&&tex===art.ship[8]||level===13&&solid&&tex===art.air[3];
    const facing=(side?dx>0:dy<0)?1:-1;
@@ -7204,15 +7254,19 @@ function sectorView(){
      if(roofZ[indoor]!==40&&roofZ[indoor]>1.8)skyline=roofZ[indoor]+.24;
     }
    }
+   // Skip the entire aperture between the lintel and the ledge.
    for(let j=top,i=j*w+x;j<bottom;j++,i+=w){
-    if(j>=lintel&&j<lip)continue;
+    if(j===lintel&&j<lip){
+     if(lip===bottom)break;
+     j=lip;i=j*w+x;
+    }
     const height=eye+(horizon-j)*d/focal;
-    const v=solid?Math.floor((1-(height-floor)/(level===13&&roof-floor>2.4?roof-floor:Math.min(roof-floor,2.25)))*256)&255:Math.floor((z-height)*256)&255;
+    const v=raised?Math.floor((z-height)*156)&255:solid?Math.floor((1-(height-floor)/(level===13&&roof-floor>2.4?roof-floor:Math.min(roof-floor,2.25)))*256)&255:Math.floor((z-height)*256)&255;
     if(height>skyline){
      if(az<0)az=Math.floor((Math.atan2(dy,dx)/(2*Math.PI)+1)*1536+drift)%1536;
      pixels[i]=panorama[skyOffsets[j]+az];screenZ[i]=1e5;continue;
     }
-    pixels[i]=!solid&&j===lip?0xff6ae6ff:shade(tex[col+(v<<8)],k);screenZ[i]=d;
+    pixels[i]=!solid&&!raised&&j===lip?0xff6ae6ff:shade(tex[col+(v<<8)],k);screenZ[i]=d;
    }
    if(solid){depth[x]=d;break}
    top=lintel;bottom=lip;
@@ -7221,16 +7275,17 @@ function sectorView(){
  ctx.putImageData(frame,0,0);
 }
 // The visible part of a billboard is a single vertical span in each column.
-function clipSector(left,right,d,foot){
+function clipSector(left,right,d,foot,head=0){
  ctx.beginPath();
+ const first=Math.max(0,Math.floor(head)),last=Math.min(h,Math.ceil(foot)+1);
  let prevTop=-1,prevBottom=-1,start=left;
  for(let x=left;x<=right;x++){
-  let a=0,b=h;
+  let a=first,b=last;
   if(x===right)b=0;
   else{
    while(a<b&&screenZ[a*w+x]<d-.002)a++;
    while(b>a&&screenZ[(b-1)*w+x]<d-.002)b--;
-   b=Math.min(b,Math.ceil(foot)+1);
+
   }
   if(a===prevTop&&b===prevBottom)continue;
   if(prevBottom>prevTop)ctx.rect(start,prevTop,x-start,prevBottom-prevTop);
@@ -7246,12 +7301,50 @@ function world(){
   horizon=h*.5+player.pitch*focal+rise*Math.sin(clock*5)*h*.11;
   sectorView();
 }
+// Render-only state stays out of saves and never changes an attack timer.
+const motion=new WeakMap();
+function animateCast(dt){
+ for(const e of enemies){
+  if(e.node||e.drone||e.hp<=0)continue;
+  let m=motion.get(e);
+  if(!m){
+   m={x:e.x,y:e.y,hp:e.hp,step:(e.x*7+e.y*3)%2,pace:0,turn:0,
+      recoil:0,wind:0,release:0,wet:0,facing:1};
+   motion.set(e,m);
+  }
+  const dx=e.x-m.x,dy=e.y-m.y,dist=Math.hypot(dx,dy);
+  m.x=e.x;m.y=e.y;
+  if(frozen(e)){m.hp=e.hp;continue}
+  const strafe=dy*cos-dx*sin;
+  if(Math.abs(strafe)>.004&&dist<.5)m.facing=Math.sign(strafe);
+  const ease=Math.min(1,dt*15);
+  m.turn+=(clamp(strafe/Math.max(.01,dt),-1,1)-m.turn)*ease;
+  m.pace+=((dist>.0005&&dist<.5?1:0)-m.pace)*ease;
+  if(dist<.5)m.step=(m.step+Math.min(dist*3.8,dt*11))%2;
+  m.recoil=Math.max(0,m.recoil-dt);
+  m.release=Math.max(0,m.release-dt);
+  m.wet=Math.max(0,m.wet-dt*.07);
+  if(e.hp<m.hp){
+   m.recoil=.19;m.wet=Math.min(1,m.wet+.22+.06*(m.hp-e.hp));
+  }else if(m.wind>0&&!(e.wind>0)&&!(e.stun>0))m.release=.16;
+  m.wind=e.wind;m.hp=e.hp;
+ }
+}
+function actorPose(a,m){
+ if(a.hp<=0)return 3;
+ if(level===6&&a===guru)return a.rush>0?2:a.wind>0?1:0;
+ if(a.crash>0)return 3;
+ if(a.wind>0||a.rush>0||m?.release>0)return 2;
+ if(m?.recoil>0||a.stun>0)return 1;
+ return m?(m.pace>.15?Math.floor(m.step):0):(a.age*5|0)%2;
+}
 function sprite(a){
   const d=a.z;
   const scale=focal/d;
   const cx=w/2+((a.y-player.y)*cos-(a.x-player.x)*sin)*scale;
   const wet=waterCell(a.x,a.y),immersion=level===14?seaDepth(a.x,a.y)*.4:wet===3?(stats.leak?.16:0):wet?(stats.depth||0)*.22:0;
   const foot=horizon+(eye-.64-feet(a)-(a.bob||0))*scale+(a.drone&&a.hp>0?.31+.05*Math.sin(clock*6):.64)*scale;
+  const m=a.id===undefined?motion.get(a):null;
   let img,sx=0,sw,dh;
   if(a.id!==undefined){
     if(a.pane){
@@ -7270,18 +7363,29 @@ function sprite(a){
     }
     img=level===10&&a.station?art.valves[Number(!!(cards&a.bit))]:level>=9&&a.skin?art.props[a.id>=66?(level===12?189:161):a.skin]:a.skin?art.props[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.props[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.props[a.id]; sw=img.width; dh=scale*a.h;if(a.id===314||a.id===297)dh*=1+.05*Math.sin(clock*6);if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);
   }else{
-    const pose=level===6&&a===guru&&a.hp>0?(a.rush>0?2:a.wind>0?1:0):a.hp<=0 || (a.stun>0&&a.crash<=0)?3:a.wind>0||a.rush>0?2:(a.age*5|0)%2;
+    const pose=actorPose(a,m);
     img=a.extra&&level===22?art.props[408+a.type]:a.drone?art.props[134]:a.node?art.props[129]:art.people[a.origin??level][a===guru&&level===12&&a.phase===3?6:a.type][a===stats.mia?(clock<a.fury?3:clock<a.throwAt?2:(a.age*6|0)%2):pose];sw=img.width;
-    dh=scale*(level===23&&a===guru?2.4:level===20&&a===guru?2.1:level===19&&a===guru?1.93:level===18?[1.45,1.28,1.05,2.65][a.type]:level>=13?[1.12,1.09,1.24,1.48][a.type]:level===12?[1.18,1.12,1.08,1.1,1.15,a.phase===3?1.75:1.32,1.3,1.09][a.type]:level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type])*(1+.013*Math.sin(a.age*14));
+    dh=scale*(level===23&&a===guru?2.4:level===20&&a===guru?2.1:level===19&&a===guru?1.93:level===18?[1.45,1.28,1.05,2.65][a.type]:level>=13?[1.12,1.09,1.24,1.48][a.type]:level===12?[1.18,1.12,1.08,1.1,1.15,a.phase===3?1.75:1.32,1.3,1.09][a.type]:level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type]);
   }
   // A canvas can have transparent rows beneath the soles. Keep the
   // original scale for every animation frame and align its visible base.
+  let lean=a.extra&&level===22&&a.wind>0?a.side*.11*Math.sin(a.wind*3.9):0;
+  if(m&&a.hp>0&&!frozen(a)){
+    const stride=Math.sin(m.step*Math.PI)*m.pace,impact=m.recoil/.19;
+    const push=m.release/.16,brace=a.wind>0?Math.min(1,a.wind*3):0;
+    const weight=a===guru?.45:a.type===2?.7:1;
+    lean=weight*(stride*.034+m.turn*.07+(a.side||1)*(.14*impact-.06*brace+.12*push))+
+      (a.rush>0?.14*m.facing:0);
+    dh*=1+weight*(.012*Math.sin(clock*3+a.x)+.026*Math.abs(stride)-.065*brace+.055*push-.09*impact);
+  }
+  // Resolve the height before placing the soles, including the defeat frame.
+  const fall=a.dead>0?clamp((a.dead-.18)/.55,0,1):0;
   const dw=dh*sw/img.height,left=cx-dw/2;
+  if(fall&&!a.launch&&!a.throwTo)dh*=1-.12*fall*fall;
   const drawY=foot-dh+dh*(img.baseGap||0)/img.height;
-  // Give fixed crew portraits a small wind-up before a projectile.
-  const lean=a.extra&&level===22&&a.wind>0?a.side*.11*Math.sin(a.wind*3.9):0;
-  const end=Math.min(w,Math.ceil(left+dw));
-  let x=Math.max(0,Math.floor(left));
+  const margin=Math.ceil(Math.abs(lean)*dh);
+  const end=Math.min(w,Math.ceil(left+dw)+margin);
+  let x=Math.max(0,Math.floor(left)-margin);
   if(x>=end || foot<0 || foot-dh>h)return;
   if([0,1,5,12,13,14,17,20,24,25,27,28,29,30,32,34,42,44,57].includes(a.id) && depth[clamp(Math.floor(cx),0,w-1)]>d){
     ctx.save();clipSector(Math.max(0,Math.floor(cx-dh)),Math.min(w,Math.ceil(cx+dh)),d,foot);
@@ -7297,7 +7401,7 @@ function sprite(a){
     const from=x;
     while(x<end && depth[x]>=d)x++;
     if(x<=from)continue;
-    ctx.save();if(sectors)clipSector(from,x,d,foot);ctx.beginPath();ctx.rect(from,0,x-from,a.hp>0&&!a.drone?Math.min(h,foot-immersion*scale):h);ctx.clip();
+    ctx.save();if(sectors)clipSector(from,x,d,foot,foot-dh*(a.launch||a.throwTo?2:1.25)-30);ctx.beginPath();ctx.rect(from,0,x-from,a.hp>0&&!a.drone?Math.min(h,foot-immersion*scale):h);ctx.clip();
     ctx.fillStyle='#0c04179c';ctx.beginPath();
     ctx.ellipse(cx,foot-Math.min(1,dh*.012),dw*.39,dh*.055,0,0,Math.PI*2);ctx.fill();
 
@@ -7323,12 +7427,6 @@ function sprite(a){
       ctx.translate(cx,foot-dh*.5-1.9*dh*t*(1-t));ctx.rotate(a.side*t*6.28);ctx.translate(-cx,-foot+dh*.5);
     }
     if(a.dead>0)ctx.globalAlpha=Math.max(0,1-Math.max(0,a.dead-.72)*1.5);
-    if(a.dead>0){
-      const t=clamp((a.dead-.28)/.64,0,1);
-      ctx.translate(cx,foot);ctx.rotate(.5*t*a.side);
-      ctx.translate(-cx,-foot);
-      dh*=1-.68*t*t;
-    }
     if(a.fall){
       const t=clamp(1-(a.fall-clock)/.48,0,1);
       ctx.translate(cx,foot);ctx.rotate(a.sign*1.37*t*t);ctx.translate(-cx,-foot);
@@ -7336,6 +7434,14 @@ function sprite(a){
     if(lean){ctx.save();ctx.translate(cx,foot);ctx.rotate(lean);ctx.translate(-cx,-foot)}
     ctx.drawImage(img,sx,0,sw,img.height,left,drawY,dw,dh);
     if(lean)ctx.restore();
+    if(m&&m.wet>0&&a.hp>0&&d<9&&!frozen(a)){
+      // Falling highlights on the jacket, with a fixed four-drop budget.
+      const r=Math.max(1,Math.round(dh*.013));
+      for(let i=0;i<4*m.wet;i++){
+        const t=(clock*1.65+i*.37+a.x)%1;
+        box(Math.round(cx+dw*((i%2?1:-1)*(.09+.025*i))),Math.round(foot-dh*(.68-.58*t)),r,r*2,i%2?aqua:'#d6ffff');
+      }
+    }
     if(level===7&&a.type===1&&a.hp>0&&(a.pillow??5)>0){
       box(cx-12,foot-dh-6,24,4,ink);box(cx-11,foot-dh-5,22*(a.pillow??5)/5,2,'#ff6dc0');
     }
@@ -7421,7 +7527,7 @@ function sprite(a){
       if(a.type===2&&level>=2){
         const bar=Math.min(68,dw);
         box(cx-bar/2,foot-dh+20,bar,4,ink);
-        box(cx-bar/2,foot-dh+20,bar*(1-a.wind/.83),4,'#ff4422');
+        box(cx-bar/2,foot-dh+20,bar*clamp(1-a.wind/.83,0,1),4,'#ff4422');
       }
       ctx.fillStyle='#ff5531';ctx.fillRect(cx-3,foot-dh,6,11);ctx.fillRect(cx-3,foot-dh+14,6,4);
     }

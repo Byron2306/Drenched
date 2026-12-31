@@ -1,6 +1,12 @@
-# Drenched · R29.11 Excess Baggage
+# Drenched · R29.12 Under Pressure
 
-R29.11 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.12 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.12 · Under Pressure
+
+Short outdoor barriers now have textured tops. Look across the Styx to see the opposite bank, or aim over low cover with direct jets. Movement and closed gates still use the solid grid. Enemy strides now track movement, attacks have a follow-through, and hits add recoil and dripping water. The existing defeat frames settle at ground level. These visual states do not change combat timers or the save format.
+
+Run `python tools/test_exploration.py` for the camera sweep, Styx depth and shot checks, animation states and campaign routes.
 
 ## R29.11 · Excess Baggage
 
@@ -178,7 +184,7 @@ Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.11.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.12.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

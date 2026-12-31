@@ -18,6 +18,49 @@ window.audit=()=>{
  const reload=()=>{checkpoint();const r=readSlot(level);check(r?.player,"save "+level);reset();restoreRun(r)};
  window.sfx.play=()=>{};
  const load=n=>{$('venue').value=n;reset();wins=0};
+ // Sample center rays across both river banks, including an exact grid line.
+ const look=(x,y,dir,pitch=0)=>{
+  Object.assign(player,{x,y,dir,pitch});cos=Math.cos(dir);sin=Math.sin(dir);world();
+  return screenZ[(h>>1)*w+(w>>1)];
+ };
+ load(18);
+ for(const dir of [0,Math.PI]){
+  for(const turn of [-.18,0,.18]){
+   const z=look(27.5,34.5,dir+turn);
+   check(z>4&&z<12,'far bank missing '+z);
+   const low=look(27.5,34.5,dir+turn,-.2);
+   check(low>2&&low<4,'near wall missing '+low);
+  }
+ }
+ look(27.5,34.5,0);
+ check(trace(1,0)===2.5&&trace(1,0,0)>4&&trace(1,0,-.2)===2.5,'cover height');
+ check(shotLimit(1,0,10,0)>4&&shotLimit(1,0,10,0)<5,'far bank impact');
+ check(trace(-1,0,0)>4,'west bank');
+ look(27.5,22.5,-Math.PI/2);
+ check(trace(0,-1,0)===3.5,'skull gate');
+ const actor=enemies[0];
+ animateCast(.016);
+ const gait=motion.get(actor),first=gait.step;
+ actor.x+=.08;animateCast(.04);
+ check(gait.step!==first&&gait.pace>0,'moving');
+ actor.wind=.25;animateCast(.04);check(actorPose(actor,gait)===2,'windup');
+ actor.wind=0;animateCast(.04);check(gait.release>0,'release');
+ actor.hp--;animateCast(.04);check(gait.wet>0&&gait.recoil>0,'water reaction');
+ actor.hp=0;check(actorPose(actor,gait)===3,'defeat');
+ for(const [v,x,y,dir] of [[4,28.5,28.5,0],[6,39.5,39.5,-Math.PI/2]]){
+  load(v);if(v===4)map[28][33]='.';
+  look(x,y,dir,.32);check(screenZ[w>>1]>=1e4,'skyline');
+ }
+ for(let n=0;n<24;n++){
+  load(n);
+  for(let k=0;k<12;k++){
+   screenZ.fill(NaN);
+   look(player.x,player.y,k*Math.PI/6,[0,-.62,.62][k%3]);
+   for(let j=0;j<screenZ.length;j++){
+    if(!(screenZ[j]>0&&Number.isFinite(screenZ[j])))throw Error('depth '+n+' '+k+' '+j);
+   }
+  }
+ }
  for(let n=0;n<24;n++)for(const side of [1,-1]){
   load(n);
   const door=secrets.at(-1);
@@ -446,7 +489,7 @@ window.audit=()=>{
  player.x=59.5;player.y=13.5;
  for(let i=0;i<241&&!stats.aired;i++)conStep(.05);
  check(stats.aired&&stats.wave===3,'broadcast');win();
- return 'Opening routes, express bridge, duck rescue, drum solo, valve orders, slide chain, cake trolleys, balcony, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
+ return 'Styx sightlines, 288 camera views, enemy poses, opening routes, express bridge, duck rescue, drum solo, valve orders, slide chain, cake trolleys, balcony, coffee run, parade, payroll leak, both alarms, carts, flamingo, gym plates, steam hold, jukebox, belt, set lists, 48 passage crossings, alternate exits, mail train, vigil, both Styx routes, rescue stairs, votes, forklift routes, factory scanner and live broadcast passed';
 };
 prepare().then('''))
   else:r.fulfill(path=str(path))
