@@ -1,14 +1,30 @@
 """Build an offline game with embedded textures, sound and scripts."""
-import base64,json,mimetypes,pathlib,sys
+import base64,mimetypes,pathlib,sys
 root=pathlib.Path(__file__).resolve().parents[1]
 def uri(path):
     return f'data:{mimetypes.guess_type(path)[0]};base64,'+base64.b64encode((root/path).read_bytes()).decode()
 paths=[str(f.relative_to(root)) for d in ['pixel','audio'] for f in sorted((root/'assets'/d).iterdir()) if f.name!='title.png']
-# Separate ASCII scripts avoid widening the entire asset bank to UTF-16
-# when the browser parses dialogue and non-ASCII venue names.
-assets=['<script>const embedded={};</script>']
+# Keep the large payload out of the JS parser and code cache. Materialise
+# one binary Blob at a time. The URL survives scene changes and is released
+# by the browser when the document closes.
+assets=["""<script>
+const embedded=Object.create(null);
+function unpackAsset(){
+ const node=document.currentScript.previousElementSibling, raw=node.textContent;
+ const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(raw):decode64(raw);
+ embedded[node.dataset.path]=URL.createObjectURL(new Blob([bytes],{type:node.dataset.mime}));
+ node.remove();document.currentScript.remove();
+}
+function decode64(raw){
+ const data=atob(raw), out=new Uint8Array(data.length);
+ for(let i=0;i<data.length;i++)out[i]=data.charCodeAt(i);
+ return out;
+}
+</script>"""]
 for path in paths:
-    assets.append('<script>embedded['+json.dumps(path)+']="'+uri(path)+'";document.currentScript.remove();</script>')
+    mime=mimetypes.guess_type(path)[0]
+    data=base64.b64encode((root/path).read_bytes()).decode()
+    assets.append(f'<script type="application/octet-stream" data-path="{path}" data-mime="{mime}">{data}</script><script>unpackAsset()</script>')
 html=(root/'index.html').read_text()
 css=(root/'src/style.css').read_text().replace('../assets/pixel/title.png',uri('assets/pixel/title.png'))
 html=html.replace('<link rel="stylesheet" href="src/style.css">','<style>'+css+'</style>')

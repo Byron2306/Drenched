@@ -72,10 +72,24 @@
     if(index>=71&&!(pending[0]>=122))pending.unshift(index);else pending.push(index);
     if(pending.length>2)pending.pop();
   }
+  // A weapon or a special event may request a line outside the current bank.
+  const waiting=new Map();
+  function requestLine(i){
+    const key='line'+i;
+    if(buffers[key]||waiting.has(key)||!files.includes(key))return;
+    const owner=venue;
+    waiting.set(key,decode(key).then(buf=>{if(owner===venue)buffers[key]=buf})
+      .catch(error=>console.warn(key,error)).finally(()=>waiting.delete(key)));
+  }
   function tick(){
+    if(active&&pending.length&&!talking){
+      const i=pending[0];
+      requestLine(i);
+      if(i>=317)requestLine(i+i%2);
+    }
     if(pending.length&&active&&!talking&&ctx.currentTime>=next&&pending[0]>=146&&pending[0]<=149){onAir(pending.shift());return}
-    if(pending.length && active && !talking && ctx.currentTime>=next && buffers['line'+pending[0]] && (pending[0]<317||buffers['line'+(pending[0]+1)]))
-      talk(0,false,pending.shift());
+    if(pending.length && active && !talking && ctx.currentTime>=next && buffers['line'+pending[0]] && (pending[0]<317||buffers['line'+(pending[0]+pending[0]%2)]))
+      if(talk(0,false,pending[0]))pending.shift();
   }
   let venue=0;
   let voice,duck,talking,serial=0,sequence=[0,0,0],next=0,used=new Set();
@@ -97,11 +111,12 @@
     caption.textContent='';
   }
   function resetTalk(index){
-    if(ready&&index!==venue)ready=ready.then(()=>loadBank(index));
+    if(streamName||source){stopSong();streamName=null}
+    if(ready&&index!==venue)ready=ready.then(()=>index===venue&&loadBank(index));
     pending.length=0;silence();returnSong=null;song=index===23?'con':index===22?'island':index===21?'ex':index===20?'love':index===19?'flatpack':index>=16?['express','ritual','inferno'][index-16]:index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;sequence=[0,0,0];next=0;used.clear();
   }
   function talk(kind,wet=false,solo=0){
-    if(!active||talking||ctx.currentTime<next||(!solo&&(!buffers.line17||pending.length)))return false;
+    if(!active||talking||ctx.currentTime<next||(!solo&&pending.length))return false;
     if(venue>=10&&!solo)return false;
     if(venue>=4&&!solo&&(wet||kind>(venue===8?3:venue===7?5:venue===6?3:2)))return false;
     const boss=solo>=105&&solo<=108;
@@ -111,7 +126,9 @@
     const answer=solo>=317?solo+solo%2:solo>=312?[279,286,287,289,290][solo-312]:
       solo===300?299:solo===311?292:solo===310?310:solo===307?307:solo===308?282:
       solo>=294&&solo<=306?solo-18:solo>=257&&solo<=275?solo-19:solo>=219&&solo<=226?solo-16:solo===227?216:solo>=230&&solo<=234?[211,212,210,213,215][solo-230]:solo===193?181:solo===194?182:solo===198?189:supreme?[163,164,165,168][solo-171]:boss?[100,101,102,103][solo-105]:solo===150?145:solo||(venue===9?[218,214,208][kind]:venue===8?184+kind:venue===7?157+kind:venue===6?133+kind:venue===5?113+kind:venue===4?93+kind:kind===3?[63,61,64,61][venue]:venue===3?[54,52,53][kind]:index+(venue?12:9));
-    if(!buffers['line'+index]||!buffers['line'+answer])return false;
+    if(!buffers['line'+index]||!buffers['line'+answer]){
+      requestLine(index);requestLine(answer);return false;
+    }
     if(!solo&&used.has(index))return false;
     used.add(index);
     if(!wet&&!solo&&kind<3)sequence[kind]++;
@@ -139,7 +156,7 @@
     speak(index);return true;
   }
   async function prepare(){
-    ctx=new AudioContext();
+    try{ctx=new AudioContext({sampleRate:32000})}catch{ctx=new AudioContext()}
     music=ctx.createGain(); effects=ctx.createGain();
     voice=ctx.createGain();duck=ctx.createGain();voice.connect(ctx.destination);music.connect(duck).connect(ctx.destination); effects.connect(ctx.destination);
     for(const [id,bus] of [['voices',voice],['music',music],['effects',effects]]){
@@ -157,12 +174,14 @@
   // between chapters so a long campaign does not retain every PCM buffer.
   async function loadBank(index){
     const ranges=[317,335,355,377,387,397,405,425,453,481,509,537];
-    const lo=index<13?0:ranges[index-13],hi=index<13?317:ranges[index-12];
+    const banks=[[0,18],[18,42],[18,42],[52,61],[93,113],[113,133],[130,157],
+      [157,193],[181,203],[203,239],[248,276],[238,248],[276,317]];
+    const [lo,hi]=banks[index]||[ranges[index-13],ranges[index-12]];
     const needed=name=>{
       if(!name.startsWith('line'))return true;
       const n=Number(name.slice(4));
-      // Older venues share the full set of incidental lines.
-      const shared=index<22?n<130:n>=122&&n<130||n===56;
+      const shared=n>=122&&n<130||n>=55&&n<=57||index===11&&n===266||
+        index<4&&n>=61&&n<=70||index===4&&n>=93&&n<=108;
       return messages.has(n)||replies.has(n)||shared||n>=lo&&n<hi||n===259||n===240;
     };
     for(const key of Object.keys(buffers))if(!needed(key))delete buffers[key];
@@ -170,33 +189,42 @@
     const first=queue.indexOf('line'+lo);
     if(first>0)queue.unshift(...queue.splice(first));
     async function worker(){
-      while(queue.length){
+      while(queue.length&&venue===index){
         const name=queue.shift();
         try{buffers[name]=await decode(name)}catch(error){console.warn(name,error)}
       }
     }
-    await Promise.all(Array.from({length:8},worker));
+    await Promise.all(Array.from({length:3},worker));
   }
   const songs=new Set(['backwash','con','island','ex','love','flatpack','express','ritual','inferno','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','office','review','elevator','villa','expo','grind','studio','sunset','fury']);
   async function decode(name){
     const ogg=songs.has(name)||name==='jet'||name==='geyser'||name.startsWith('line');
     const path='assets/audio/'+name+(ogg?'.ogg':'.wav');
-    // Avoid a second data URL and response allocation for embedded music.
-    if(typeof embedded!=='undefined'&&Uint8Array.fromBase64){
-      const uri=embedded[path];
-      return ctx.decodeAudioData(Uint8Array.fromBase64(uri.slice(uri.indexOf(',')+1)).buffer);
-    }
     const res=await fetch(path);
     return ctx.decodeAudioData(await res.arrayBuffer());
+  }
+  // Stream long songs through one mixer input. The two rhythm tracks alone
+  // need an AudioBuffer clock to keep hit windows in sync with the downbeat.
+  let stream,streamName;
+  function stopSong(){
+    if(stream){
+      stream.pause();
+      if(streamName!==song){stream.removeAttribute('src');stream.load();streamName=null}
+    }
+    if(source){
+      offset=(offset+ctx.currentTime-since)%source.buffer.duration;
+      source.stop();source.disconnect();source=null;
+    }
   }
   const musicCache=new Map();
   async function soundtrack(name){
     if(!musicCache.has(name)){
-      if(musicCache.size>=2)musicCache.delete(musicCache.keys().next().value);
+      musicCache.clear();
       musicCache.set(name,decode(name).catch(error=>{musicCache.delete(name);console.warn(name,error)}));
     }
     return musicCache.get(name);
   }
+  const sprayNoise=new Map();
   function play(name){
     if(name==='slide'){play('fill');play('splat');return}
     if(name==='wade'){
@@ -235,9 +263,13 @@
     if(name==='squirt'||name==='pump'||name==='splat'){
       const dur=name==='pump'?.29:.115, t=ctx.currentTime;
       const hiss=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),env=ctx.createGain();
-      hiss.buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*dur),ctx.sampleRate);
-      const a=hiss.buffer.getChannelData(0);
-      for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+      if(!sprayNoise.has(dur)){
+        const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*dur),ctx.sampleRate);
+        const samples=noise.getChannelData(0);
+        for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+        sprayNoise.set(dur,noise);
+      }
+      hiss.buffer=sprayNoise.get(dur);
       filter.type='bandpass';filter.frequency.setValueAtTime(name==='pump'?1900:4800,t);
       filter.frequency.exponentialRampToValueAtTime(580,t+dur);
       env.gain.setValueAtTime(name==='pump'?.55:.24,t);
@@ -248,9 +280,8 @@
   let song='backwash',motor;
   function track(name){
     if(returnSong&&name!=='fury'){returnSong=name;return}
-    if(song===name)return;
-    song=name;offset=0;
-    if(source){source.stop();source=null}
+    if(song===name){if(active&&!source&&!streamName)window.sfx.playMusic();return}
+    song=name;stopSong();offset=0;
     if(active)window.sfx.playMusic();
   }
   function jet(on){
@@ -308,14 +339,34 @@
       }
       if(i===168){returnSong=null;active=true;track('expo')}
       if(i===151){returnSong=null;active=true;track('sunset')}
-      if(i===156&&source){source.stop();source=null}
-      if(!buffers['line'+i])return;
+      if(i===156)stopSong();
+      if(!buffers['line'+i])await ready;
+      if(ticket!==serial||!buffers['line'+i])return;
       talking=ctx.createBufferSource();talking.buffer=buffers['line'+i];talking.connect(voice);talking.start();
     },
     snap,resumeFury,calm,jet,scene,track,tick,quip,mouth,talk,resetTalk,
     init(){ready??=prepare().catch(console.error);ctx?.resume()},
     async playMusic(){
-      active=true;const name=song,buffer=await soundtrack(name);
+      active=true;
+      const name=song;
+      if(name!=='festival'&&name!=='drop'){
+        musicCache.clear();
+        if(!stream){
+          stream=new Audio();stream.loop=true;
+          ctx.createMediaElementSource(stream).connect(music);
+        }
+        if(streamName!==name){
+          streamName=name;
+          const url='assets/audio/'+name+'.ogg';
+          stream.src=typeof embedded==='undefined'?url:embedded[url];
+        }
+        try{await stream.play();return}
+        catch(error){
+          if(!active||song!==name||error.name==='AbortError')return;
+          console.warn('Stream unavailable',name,error);
+        }
+      }
+      const buffer=await soundtrack(name);
       if(!active||source||song!==name||!buffer)return;
       source=ctx.createBufferSource();source.loop=true;source.buffer=buffer;
       source.connect(music);since=ctx.currentTime;source.start(0,offset);
@@ -324,10 +375,8 @@
       active=false;jet(false);
       if(end)silence();
       else ctx?.suspend();
-      if(source){
-        offset=(offset+ctx.currentTime-since)%source.buffer.duration;
-        source.stop();source=null;
-      }
+      stopSong();
+      if(end&&stream){stream.removeAttribute('src');stream.load();streamName=null}
     },
     play
   };

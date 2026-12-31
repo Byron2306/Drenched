@@ -1,6 +1,12 @@
-# Drenched · R29.12 Under Pressure
+# Drenched · R29.13 Wet Work
 
-R29.12 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+R29.13 starts fresh profiles at The Dive. WASD moves, Shift sprints and the mouse aims in both axes. Left click sprays, R refills and the wheel switches unlocked weapons. Press E near a labelled control. Hold Tab for the map and follow the yellow labels. Elevated landings are blue and ramps are teal.
+
+## R29.13 · Wet Work
+
+Ten sprite sheets add side and rear views to 101 cast entries, including the convention delegates’ home casts. Left-facing movement mirrors the right profile. The Dive trio and four Hell enemies also have a second profile stride and a three-quarter rear pose. Others use a single profile and rear pose with movement-driven timing. Attacks turn toward the player, brace and release. Look for flying hats, spinning halos, stars and a very undignified bubble bounce.
+
+The standalone packer now converts inert asset blocks to local blob URLs. Changing venues releases expanded map textures and keeps only shared sounds and the current voice bank, with uncommon lines loaded on demand. Music streams through the mixer except for the festival beat tracks, which use the audio clock. Run `python tools/test_wet_work.py` to exercise all 24 audio banks and five repeat visits in one browser session.
 
 ## R29.12 · Under Pressure
 
@@ -184,7 +190,7 @@ Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.12.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R29.13.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

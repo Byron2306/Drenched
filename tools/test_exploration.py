@@ -18,6 +18,17 @@ window.audit=()=>{
  const reload=()=>{checkpoint();const r=readSlot(level);check(r?.player,"save "+level);reset();restoreRun(r)};
  window.sfx.play=()=>{};
  const load=n=>{$('venue').value=n;reset();wins=0};
+ check(art.turns.size===101,'directional cast '+art.turns.size);
+ for(const [front,a] of art.turns){
+  check(front&&a.sheet.width===384&&a.back*96<4*a.sheet.height,'atlas bounds');
+ }
+ load(0);
+ const walker=enemies[0];Object.assign(walker,{x:player.x,y:player.y-3});
+ const heading={dx:1,dy:0,hold:.32};
+ check(bearing(walker,heading)===1,'right');
+ heading.dx=-1;check(bearing(walker,heading)===-1,'left');
+ heading.dx=0;heading.dy=-1;check(bearing(walker,heading)===3,'back');
+ heading.dy=1;check(bearing(walker,heading)===0,'front');
  // Sample center rays across both river banks, including an exact grid line.
  const look=(x,y,dir,pitch=0)=>{
   Object.assign(player,{x,y,dir,pitch});cos=Math.cos(dir);sin=Math.sin(dir);world();
@@ -43,7 +54,8 @@ window.audit=()=>{
  const gait=motion.get(actor),first=gait.step;
  actor.x+=.08;animateCast(.04);
  check(gait.step!==first&&gait.pace>0,'moving');
- actor.wind=.25;animateCast(.04);check(actorPose(actor,gait)===2,'windup');
+ actor.wind=.25;animateCast(.04);check(actorPose(actor,gait)===1,'brace');
+ actor.wind=.1;animateCast(.04);check(actorPose(actor,gait)===2,'windup');
  actor.wind=0;animateCast(.04);check(gait.release>0,'release');
  actor.hp--;animateCast(.04);check(gait.wet>0&&gait.recoil>0,'water reaction');
  actor.hp=0;check(actorPose(actor,gait)===3,'defeat');
@@ -53,6 +65,7 @@ window.audit=()=>{
  }
  for(let n=0;n<24;n++){
   load(n);
+  check(activeTiles.length<40,'tile retention '+activeTiles.length);
   for(let k=0;k<12;k++){
    screenZ.fill(NaN);
    look(player.x,player.y,k*Math.PI/6,[0,-.62,.62][k%3]);

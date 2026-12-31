@@ -2574,7 +2574,7 @@ function prop(id,x,y,h=.85,r=.25){
 function stash(x,y,dx,dy,reward){
  map[y][x]='S';secrets.push({x,y,dx,dy,reward,open:false});
 }
-function sign(x,y,label){signs[y*map[0].length+x]=art.labels[label]}
+function sign(x,y,label){signs[y*map[0].length+x]=(art.labels[label]??=art.makeLabel(label))}
 function pickup(x,y,n){if(!(inventory&(1<<n)))prop(n===3?56:35+n,x,y,.61,.06)}
 function guests(list){spawns=list.map(([x,y,k])=>[x+.5,y+.5,k])}
 const phaseHP=60;
@@ -4997,6 +4997,12 @@ function uncover(){
 }
 let outside;
 function setupLevel(index){
+ if(level!==index){
+  // Discard references beyond the bounds of smaller maps as well.
+  floors.length=ceilings.length=walls.length=0;
+  for(const release of activeTiles)release();
+  activeTiles.length=0;art.labels={};
+ }
  level=index;cards=0;boosted=cacheOpen=false;grin=routeTime=faceTick=smirkUntil=mist=0;wasTalking=false;
  secrets=[];signs={};
  inventory=entryGear=carry;carry=1;advance=-1;
@@ -5091,19 +5097,24 @@ function surface(width,height){
 // Bake club lighting and signs once, outside the render loop.
 // Keep the compact atlas until a venue first uses its tiles. A resolved
 // entry is an ordinary pixel buffer, including for identity checks in the raycaster.
+const activeTiles=[];
+const tileCanvas=surface(256,256);
 function tileAtlas(sheet,columns){
  const tiles=[];
  for(let i=0;i<columns*columns;i++){
-  Object.defineProperty(tiles,i,{configurable:true,enumerable:true,get(){
+  const loadTile=()=>Object.defineProperty(tiles,i,{configurable:true,enumerable:true,get(){
    const pixels=texture(sheet,null,null,i%columns*128,Math.floor(i/columns)*128);
    Object.defineProperty(tiles,i,{value:pixels,writable:true,enumerable:true,configurable:true});
+   activeTiles.push(loadTile);
    return pixels;
   }});
+  loadTile();
  }
  return tiles;
 }
 function texture(im,label,color,sx,sy){
-  const g=surface(256,256);
+  const g=tileCanvas;
+  g.save();g.clearRect(0,0,256,256);
   g.imageSmoothingEnabled=false;
   if(sx===undefined)g.drawImage(im,0,0,256,256);
   else g.drawImage(im,sx,sy,128,128,0,0,256,256);
@@ -5118,6 +5129,7 @@ function texture(im,label,color,sx,sy){
       g.fillStyle=color; g.fillText(label,128,87,210);
     }
   }
+  g.restore();
   return new Uint32Array(g.getImageData(0,0,256,256).data.buffer);
 }
 async function prepare(){
@@ -5179,7 +5191,7 @@ async function prepare(){
   art.doors=[0,1,2].map(i=>doorTexture(i));
   art.tokenDoors=[0,1,2].map(i=>doorTexture(i,'TOKEN'));
   art.labels={};
-  for(const label of ['POOL','BAR','LIVE','SPIN','ARCADE','SOAP','DRY','RINSE','YARD','STYLE','FOOD','TOYS','STAFF','BOOM','TIKI','PUMPS','VILLAS','VIP','EXIT','WASHER','LOCKERS','LIFT','STEAM','CAFE','SOAK','ROAST','DRIVE','HYDRO','COFFEE','MERCH','PLAY','STAGE','PARK','MIA','WEST','ICE','STUDIO','SUITE','ROOF','BADGE','FRONT','PAYROLL','FILES','HR','EAST','ROSE','CAKE'])art.labels[label]=texture(brick,label,'#6efff0');
+  art.makeLabel=label=>texture(brick,label,'#6efff0');
   art.foam=await load('foam.png');
   for(const [gun,color] of [[pump,'#ff993f'],[art.foam,'#aaff57']]){
     const g=surface(100,80);g.fillStyle='#191028';g.fillRect(3,59,94,21);
@@ -5421,6 +5433,24 @@ async function prepare(){
     }
     return pixels;
   });
+  // Index by the original front frame. Shared actors and visiting delegates
+  // use the same side and rear art as in their home venue.
+  // Each pair is [venue, type]. Venue 24 denotes the Island camera crew.
+  const rosters=[[[0,3],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2],[3,0],[3,1],[3,2],[4,0],[4,1]],[[4,2],[4,4],[5,0],[5,1],[5,2],[6,0],[6,1],[6,2],[6,3],[6,4],[7,0],[7,1]],[[7,2],[7,3],[7,4],[7,5],[7,6],[8,0],[8,1],[8,2],[8,3],[9,0],[9,1],[9,2]],[[9,3],[10,0],[10,1],[10,2],[10,3],[11,0],[11,1],[11,2],[11,3],[11,4],[11,5],[12,0]],[[12,1],[12,2],[12,3],[12,4],[12,5],[12,6],[13,0],[13,1],[13,2],[13,3],[14,0],[14,1]],[[14,2],[14,3],[15,0],[15,1],[15,2],[15,3],[16,0],[16,1],[16,2],[16,3],[17,0],[17,1]],[[17,2],[17,3],[19,0],[19,1],[19,2],[19,3],[20,0],[20,1],[20,2],[20,3],[21,0],[21,1]],[[21,2],[21,3],[22,0],[22,1],[22,2],[22,3],[23,3],[24,0],[24,1],[24,2]]];
+  art.turns=new Map();
+  for(let i=0;i<10;i++){
+    const sheet=await load('turn'+i+'.png');
+    if(i<8){
+      rosters[i].forEach(([v,r],j)=>{
+        const front=v===24?art.props[408+r]:art.people[v][r][0];
+        art.turns.set(front,{sheet,side:j,back:j+12});
+      });
+    }else{
+      const cast=art.people[i===8?0:18];
+      for(let r=0;r<(i===8?3:4);r++)
+        art.turns.set(cast[r][0],{sheet,side:r*4,back:r*4+3,full:true});
+    }
+  }
   // Cache bottom padding once. Ignore isolated flecks along atlas edges.
   const seen=new Set();
   for(const img of [...art.props,...art.people.flat(2)]){
@@ -7309,12 +7339,20 @@ function animateCast(dt){
   let m=motion.get(e);
   if(!m){
    m={x:e.x,y:e.y,hp:e.hp,step:(e.x*7+e.y*3)%2,pace:0,turn:0,
-      recoil:0,wind:0,release:0,wet:0,facing:1};
+      recoil:0,wind:0,release:0,wet:0,facing:1,dx:0,dy:0,hold:0,windMax:0};
    motion.set(e,m);
   }
   const dx=e.x-m.x,dy=e.y-m.y,dist=Math.hypot(dx,dy);
   m.x=e.x;m.y=e.y;
   if(frozen(e)){m.hp=e.hp;continue}
+  // Keep a world-space heading through brief pathfinding pauses. A wind-up
+  // faces its target. Knockback must never turn the attacker backwards.
+  if(e.wind>0&&e.wind>m.wind)m.windMax=e.wind;
+  m.hold-=dt;
+  if(e.wind>0||e.hp<m.hp||e.stun>0)m.hold=0;
+  else if(dist>.0005&&dist<.5){
+    m.dx=dx/dist;m.dy=dy/dist;m.hold=.32;
+  }
   const strafe=dy*cos-dx*sin;
   if(Math.abs(strafe)>.004&&dist<.5)m.facing=Math.sign(strafe);
   const ease=Math.min(1,dt*15);
@@ -7325,7 +7363,7 @@ function animateCast(dt){
   m.release=Math.max(0,m.release-dt);
   m.wet=Math.max(0,m.wet-dt*.07);
   if(e.hp<m.hp){
-   m.recoil=.19;m.wet=Math.min(1,m.wet+.22+.06*(m.hp-e.hp));
+   m.release=0;m.recoil=.19;m.wet=Math.min(1,m.wet+.22+.06*(m.hp-e.hp));
   }else if(m.wind>0&&!(e.wind>0)&&!(e.stun>0))m.release=.16;
   m.wind=e.wind;m.hp=e.hp;
  }
@@ -7334,9 +7372,48 @@ function actorPose(a,m){
  if(a.hp<=0)return 3;
  if(level===6&&a===guru)return a.rush>0?2:a.wind>0?1:0;
  if(a.crash>0)return 3;
- if(a.wind>0||a.rush>0||m?.release>0)return 2;
+ if(m?.release>0||a.rush>0)return 2;
+ if(a.wind>0)return m?.windMax&&a.wind>m.windMax*.7?1:2;
  if(m?.recoil>0||a.stun>0)return 1;
  return m?(m.pace>.15?Math.floor(m.step):0):(a.age*5|0)%2;
+}
+function bearing(a,m){
+ if(!m||m.hold<=0||a.hp<=0||a.wind>0||m.release>0||m.recoil>0||a.stun>0||a.crash>0)return 0;
+ const x=a.x-player.x,y=a.y-player.y,len=Math.hypot(x,y);
+ const along=(m.dx*x+m.dy*y)/(len||1);
+ if(along<-.64)return 0;
+ const sign=x*m.dy-y*m.dx<0?-1:1;
+ return sign*(along>.9?3:along>.49?2:1);
+}
+// Small, deterministic defeat gags. No extra entities or timers.
+function knockout(a,cx,foot,dh){
+ const t=a.dead,kind=a.type%3,sign=a.side||1;
+ if(!(t>0&&t<1)||a.z>10||a.throwTo||a.launch||a.node||a.drone)return;
+ const q=Math.min(1,t/.64),size=clamp(dh/64,1,5);
+ const x=Math.round(cx+sign*dh*.21*q),y=Math.round(foot-dh*(.22+.65*(1-q)+2.1*q*(1-q)));
+ if(kind===0){
+  // A halo (even in Hell) or the Dive's airborne fedora.
+  ctx.save();ctx.translate(x,y);ctx.rotate(sign*(q*6.28+.18));
+  if((a.origin??level)===0){
+   box(-9*size,-size,18*size,2*size,ink);box(-5*size,-6*size,10*size,6*size,ink);
+   box(-5*size,-3*size,10*size,size,orange);
+  }else{
+   ctx.strokeStyle='#ffde58';ctx.lineWidth=size;ctx.beginPath();
+   ctx.ellipse(0,0,7*size,2*size,0,0,7);ctx.stroke();
+  }
+  ctx.restore();
+ }else if(kind===1){
+  for(let i=0;i<3;i++){
+   const phase=10*t+i*2.094;
+   type('+',Math.round(cx+dh*.23*Math.sin(phase)),Math.round(foot-dh*(.8+.05*Math.cos(phase))),i===1?paper:'#ffe14b');
+  }
+ }else{
+  for(let i=0;i<5;i++){
+   const f=(t+i*.16)%1;
+   ctx.strokeStyle=i%2?paper:aqua;ctx.lineWidth=size;
+   ctx.beginPath();ctx.arc(cx+dh*.17*Math.sin(i*5+t*6),foot-dh*(.35+.74*f),size*(1+i%3),0,7);ctx.stroke();
+  }
+ }
 }
 function sprite(a){
   const d=a.z;
@@ -7345,7 +7422,7 @@ function sprite(a){
   const wet=waterCell(a.x,a.y),immersion=level===14?seaDepth(a.x,a.y)*.4:wet===3?(stats.leak?.16:0):wet?(stats.depth||0)*.22:0;
   const foot=horizon+(eye-.64-feet(a)-(a.bob||0))*scale+(a.drone&&a.hp>0?.31+.05*Math.sin(clock*6):.64)*scale;
   const m=a.id===undefined?motion.get(a):null;
-  let img,sx=0,sw,dh;
+  let img,sx=0,sy=0,sw,dh,turn=0,flip=false;
   if(a.id!==undefined){
     if(a.pane){
       const l=cx-scale*.51,t=foot-scale*1.4;
@@ -7364,7 +7441,20 @@ function sprite(a){
     img=level===10&&a.station?art.valves[Number(!!(cards&a.bit))]:level>=9&&a.skin?art.props[a.id>=66?(level===12?189:161):a.skin]:a.skin?art.props[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.props[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.props[a.id]; sw=img.width; dh=scale*a.h;if(a.id===314||a.id===297)dh*=1+.05*Math.sin(clock*6);if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);
   }else{
     const pose=actorPose(a,m);
-    img=a.extra&&level===22?art.props[408+a.type]:a.drone?art.props[134]:a.node?art.props[129]:art.people[a.origin??level][a===guru&&level===12&&a.phase===3?6:a.type][a===stats.mia?(clock<a.fury?3:clock<a.throwAt?2:(a.age*6|0)%2):pose];sw=img.width;
+    const extra=a.extra&&level===22;
+    const frames=a.drone||a.node||extra?null:art.people[a.origin??level][a===guru&&level===12&&a.phase===3?6:a.type];
+    img=extra?art.props[408+a.type]:a.drone?art.props[134]:a.node?art.props[129]:
+      frames[a===stats.mia?(clock<a.fury?3:clock<a.throwAt?2:(a.age*6|0)%2):pose];
+    sw=img.width;
+    const facing=bearing(a,m),angles=facing&&art.turns.get(frames?frames[0]:img);
+    if(angles){
+      turn=Math.abs(facing);
+      const stride=m.pace>.15&&m.step>=1;
+      const cell=turn===1?angles.side+Number(angles.full&&stride):
+        turn===2&&angles.full?angles.back-1:angles.back;
+      flip=(turn===3||turn===2&&!angles.full)?stride:facing<0;
+      img=angles.sheet;sx=(cell%4)*96;sy=(cell>>2)*96;sw=96;
+    }
     dh=scale*(level===23&&a===guru?2.4:level===20&&a===guru?2.1:level===19&&a===guru?1.93:level===18?[1.45,1.28,1.05,2.65][a.type]:level>=13?[1.12,1.09,1.24,1.48][a.type]:level===12?[1.18,1.12,1.08,1.1,1.15,a.phase===3?1.75:1.32,1.3,1.09][a.type]:level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type]);
   }
   // A canvas can have transparent rows beneath the soles. Keep the
@@ -7372,7 +7462,7 @@ function sprite(a){
   let lean=a.extra&&level===22&&a.wind>0?a.side*.11*Math.sin(a.wind*3.9):0;
   if(m&&a.hp>0&&!frozen(a)){
     const stride=Math.sin(m.step*Math.PI)*m.pace,impact=m.recoil/.19;
-    const push=m.release/.16,brace=a.wind>0?Math.min(1,a.wind*3):0;
+    const push=m.release/.16,brace=a.wind>0?1-a.wind/Math.max(.01,m.windMax):0;
     const weight=a===guru?.45:a.type===2?.7:1;
     lean=weight*(stride*.034+m.turn*.07+(a.side||1)*(.14*impact-.06*brace+.12*push))+
       (a.rush>0?.14*m.facing:0);
@@ -7380,10 +7470,13 @@ function sprite(a){
   }
   // Resolve the height before placing the soles, including the defeat frame.
   const fall=a.dead>0?clamp((a.dead-.18)/.55,0,1):0;
-  const dw=dh*sw/img.height,left=cx-dw/2;
+  const sh=turn?96:img.height;
+  const dw=dh*sw/sh,left=cx-dw/2;
   if(fall&&!a.launch&&!a.throwTo)dh*=1-.12*fall*fall;
-  const drawY=foot-dh+dh*(img.baseGap||0)/img.height;
-  const margin=Math.ceil(Math.abs(lean)*dh);
+  const drawY=foot-dh+dh*(turn?1:img.baseGap||0)/sh;
+  const gag=a.hp<=0&&a.dead>0&&!a.launch&&!a.throwTo&&d<10;
+  if(gag&&a.type%3===0)lean+=.18*(a.side||1)*Math.sin(10*a.dead)*(1-Math.min(1,a.dead));
+  const margin=Math.ceil((Math.abs(lean)+(gag?.17:0))*dh);
   const end=Math.min(w,Math.ceil(left+dw)+margin);
   let x=Math.max(0,Math.floor(left)-margin);
   if(x>=end || foot<0 || foot-dh>h)return;
@@ -7431,9 +7524,24 @@ function sprite(a){
       const t=clamp(1-(a.fall-clock)/.48,0,1);
       ctx.translate(cx,foot);ctx.rotate(a.sign*1.37*t*t);ctx.translate(-cx,-foot);
     }
-    if(lean){ctx.save();ctx.translate(cx,foot);ctx.rotate(lean);ctx.translate(-cx,-foot)}
-    ctx.drawImage(img,sx,0,sw,img.height,left,drawY,dw,dh);
-    if(lean)ctx.restore();
+    if(m||lean||flip||gag){
+      ctx.save();ctx.translate(cx,foot);ctx.rotate(lean);
+      if(flip)ctx.scale(-1,1);
+      if(gag&&a.type%3===2){
+        const bounce=Math.sin(Math.min(1,a.dead/.52)*Math.PI*2)*Math.exp(-a.dead*3);
+        ctx.scale(1+.23*bounce,1-.24*bounce);
+      }
+      ctx.drawImage(img,sx,sy,sw,sh,-dw/2,drawY-foot,dw,dh);
+      ctx.restore();
+    }else ctx.drawImage(img,sx,sy,sw,sh,left,drawY,dw,dh);
+    if(gag)knockout(a,cx,foot,dh);
+    if(m?.recoil>0&&a.hp>0&&d<9&&!frozen(a)){
+      const t=1-m.recoil/.19;
+      for(let j=-1;j<=1;j++){
+        const x=cx+dh*j*(.08+t*.2),y=foot-dh*(.63+.2*Math.sin(t*3)+.06*j);
+        box(Math.round(x),Math.round(y),2,2+3*(1-t),j?aqua:paper);
+      }
+    }
     if(m&&m.wet>0&&a.hp>0&&d<9&&!frozen(a)){
       // Falling highlights on the jacket, with a fixed four-drop budget.
       const r=Math.max(1,Math.round(dh*.013));
@@ -7527,7 +7635,7 @@ function sprite(a){
       if(a.type===2&&level>=2){
         const bar=Math.min(68,dw);
         box(cx-bar/2,foot-dh+20,bar,4,ink);
-        box(cx-bar/2,foot-dh+20,bar*clamp(1-a.wind/.83,0,1),4,'#ff4422');
+        box(cx-bar/2,foot-dh+20,bar*clamp(1-a.wind/(m?.windMax||.83),0,1),4,'#ff4422');
       }
       ctx.fillStyle='#ff5531';ctx.fillRect(cx-3,foot-dh,6,11);ctx.fillRect(cx-3,foot-dh+14,6,4);
     }
