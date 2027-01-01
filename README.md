@@ -1,4 +1,12 @@
-# Drenched · R38A Pretty When You're Angry
+# Drenched · R38B Losing Face
+
+Catch a heckler mid-boast with G. Each of the eight Book of Burn personalities has a smug and a mortified portrait. Boss exchanges use the boss's own frames. The three original Dive hecklers and four Hell enemies have 28 additional full-body frames for gloating, laughing, humiliation and water impacts, including their appearances as delegates.
+
+The campaign shares new movement, anticipation, recoil and defeat animations. A spray knockout sends a souvenir bouncing across the floor. A verbal knockout gives the victim a beat to register the insult before turning tail. Reduced motion disables the new bounce, lean and flying props.
+
+Run `CHROMIUM=/path/to/chromium python tools/test_cast.py` with Playwright to exercise scripted reaction frames and walkouts in all 24 venues. Sprite sheets for inspection are written to `VIEWS` (default `/tmp/cast`). The tests for combat, debates and burns cover the underlying mechanics.
+
+## Drenched · R38A Pretty When You're Angry
 
 All 24 venues have their own wall artwork and lighting palette. Light spills from fixtures, props and wall plaques. Exterior walls use fixed rooflines, with continuous trim across the entrances at The Dive, Spin Cycle and The Daily Grind. Sprite clipping now handles short walls with sky behind them, and directional animation frames sit on the same ground line.
 
@@ -47,7 +55,7 @@ Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R38A.html`. Run `python tools/test_intro.py Drenched-R38A.html` and `python tools/test_briefings.py Drenched-R38A.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R38B.html`. Run `python tools/test_intro.py Drenched-R38B.html` and `python tools/test_briefings.py Drenched-R38B.html` with Playwright and Chromium.
 
 ## R32.1 First Warning
 

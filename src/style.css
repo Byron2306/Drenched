@@ -335,3 +335,6 @@ body.reduced *{animation:none!important;transition:none!important}
 #grudges button{display:block;text-align:left;white-space:normal;font:bold 15px/1.35 Arial,sans-serif;padding:9px;background:#162143;color:#7effff;margin-top:9px}
 #grudges button[data-live]{background:#9e1741;color:white}
 #exchange{max-height:87vh;overflow:auto}
+#burnTitle canvas,#burnNote canvas{width:clamp(36px,4.7vw,74px);height:auto;vertical-align:middle;margin:-4px 12px -4px 0;background:#191536;border:2px solid #ed477e;image-rendering:pixelated}
+#burnNote canvas{width:clamp(30px,3.8vw,58px);border-color:#ffcf62}
+@media(max-height:510px){#burnTitle canvas,#burnNote canvas{width:26px;margin-right:6px}}
