@@ -53,7 +53,7 @@
     const name=returnSong;returnSong=null;track(name);
   }
   function scene(stage){
-    if(returnSong){pending.push(105+stage);return}
+    if(returnSong||exchangeActive){pending.push(105+stage);return}
     pending.length=0;silence();next=0;
     pending.push(105+stage);
   }
@@ -106,36 +106,39 @@
     const ticket=serial;
     const {speaker,bank,part,text}=line;
     const actor=speaker!=='ROXY';
-    caption.className=actor?'':'roxy';
+    caption.className=speaker==='MIA'?'mia':actor?'':'roxy';
     caption.textContent=speaker+' / '+text;
     next=Infinity;
     try{
-      const buffer=actorBank?.bank===bank?actorBank.buffer:await decode(bank);
+      const single=bank.startsWith('line');
+      const buffer=buffers[bank]||(actorBank?.bank===bank?actorBank.buffer:await decode(bank));
       if(ticket!==serial)return;
-      if(actor)actorBank={bank,buffer};
+      if(actor&&!single)actorBank={bank,buffer};
       const s=talking=ctx.createBufferSource();
       s.buffer=buffer;s.connect(voice);
       duck.gain.setTargetAtTime(.38,ctx.currentTime,.04);
-      const offset=part*4;
+      const offset=single?0:part*4;
       sampleAt=ctx.currentTime-offset;
       s.onended=()=>{
         if(ticket!==serial)return;
         talking=null;nextTurn();
       };
-      s.start(0,offset,4);
+      s.start(0,offset,single?buffer.duration:4);
     }catch{
       // Keep subtitles useful if the browser cannot decode a clip.
       if(ticket===serial)setTimeout(()=>{if(ticket===serial)nextTurn()},3200);
     }
   }
-  function exchange(line,reply){
+  function exchange(line,...rest){
     if(!ctx||!active)return;
     // A fresh prompt supersedes an abandoned exchange. A quick answer waits
     // for the boast to finish without delaying the combat result.
     const start=!exchangeActive||line.speaker!=='ROXY';
+    // A new answer takes priority over optional crowd chatter.
+    if(!start)turns.length=0;
     if(start){silence();exchangeActive=true}
     turns.push(line);
-    if(reply)turns.push(reply);
+    for(const part of rest)if(part)turns.push(part);
     if(start)nextTurn();
   }
   function silence(){

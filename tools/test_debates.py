@@ -51,10 +51,10 @@ window.runDebates=()=>{
    check(r===2?!e.hp:e.hp>0,name+' hp '+e.hp);
   }
   check(notes.trials[id].won,name+' win');
-  if(typeof cases[id][2]==='string'){
+  {
    const actor=spoken.filter(line=>line.speaker===name);
    check(actor.map(line=>line.part).join()==='0,4,0,1,2,3',name+' dialogue order');
-   check(actor.every(line=>line.text&&line.bank==='rival'+id+'D'),name+' bank');
+   check(actor.every(line=>line.text&&line.bank===rivalCue(id,line.part).bank),name+' bank');
    check(spoken.at(-2).speaker==='ROXY',name+' last word');
   }
   if(v===22)check(stats.live===(k===3?'off':'walk'),name+' gate');

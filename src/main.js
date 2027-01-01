@@ -6230,7 +6230,7 @@ function rememberBurn(e,n,crowd){
  const f=e.regular?.file;
  if(!f)return;
  f.wins++;if(e.quit)f.walks++;
- if(n>=26)f.lines|=1<<(n-26);
+ if(n>=26&&n<42)f.lines|=1<<(n-26);
  f.venue=level;f.line=n;f.crowd=crowd;
 }
 function loseFace(e,k,publicScene){
@@ -6292,7 +6292,96 @@ function showGrudges(){
  if(!panel.children.length)panel.textContent='Land a burn on the first heckler of each type. They’ll remember.';
  $('grudgeCount').textContent='Repeat offenders  /  '+panel.children.length+' of 8   •   '+total+' of 16 cuts';
 }
-burns.push(...cuts);
+// The stolen microphone from the opening scene. A witness who pipes up
+// becomes a valid target, but only while Roxy can still reach him.
+const micLines=[
+ "Your hat just asked me to walk it home alone.",
+ "You asked the mirror for a spot. It stepped aside.",
+ "Your badge is a sticker. I can see the banana.",
+ "Your mum's in the chat. She's asking me to block you.",
+ "You split the bill on a free sample.",
+ "I've met your entire audience. Lovely dog.",
+ "We broke up in March. It's fucking November.",
+ "You brought a pitchfork to a union meeting.",
+ "Keep the hat. I'm having the last word.",
+ "Breathe out, sweetheart. We've all seen the photo.",
+ "Arrest me. I'll wait for a grown-up.",
+ "Leave that bit in. It's the first laugh you've had.",
+ "Stop calling it a portfolio. It's a scratch card.",
+ "I didn't interrupt you. You stopped to inhale.",
+ "Oh, I miss you too. Hold still this time.",
+ "You can't fire me. I brought the fucking water.",
+ "That's a lot of confidence for a man on speakerphone.",
+ "One more word and your mates get the uncut version.",
+ "Oh, good. A witness. You'll want to sit down.",
+ "Congratulations. You've made the group chat.",
+ "I know. I was there. You cried into a bread roll.",
+ "Fuck me, he's brought a character reference.",
+ "You rehearsed that, didn't you? In the car.",
+ "I've had a coffee. I can do this all fucking day."
+];
+notes.takes??=[];
+notes.mic??={};
+const heckles=[[1,0,2],[130,489,491],[28,60,180],[131,200,485],[153,439,26],[146,147,149],[429,437,479],[425,531,533]];
+const witnessCalls=[6,3,28,200,153,521,437,531];
+const bossSides={
+ 0:[106,108,107],1:[148,149,147],2:[172,174,173],3:[234,233,232],
+ 6:[315,316,314],14:[445,443,447],15:[455,457,453],16:[461,463,459],
+ 17:[467,469,465],18:[473,479,475],19:[483,485,481],20:[489,491,487],
+ 21:[495,497,493],22:[501,505,503],23:[531,533,529]
+};
+function lineCue(speaker,id){
+ return {speaker,bank:'line'+id,part:0,text:window.sfx.line(id)};
+}
+function burnCue(n){
+ return n>=42?{speaker:'ROXY',bank:'mouthD',part:n-42,text:micLines[n-42]}:
+  {speaker:'ROXY',bank:n>=26?'grudgeD':'burn',part:n>=26?n-26:n,text:burns[n]};
+}
+function taunter(e){
+ const k=persona(e);
+ return e.regular?regulars[k][0].toUpperCase():dossiers[k][0];
+}
+function recordTake(e,kind,lines){
+ const title=principal(e)?cases[caseId(e)][1]:taunter(e);
+ const parts=lines.filter(Boolean).map(({speaker,bank,part,text})=>({speaker,bank,part:bank.startsWith('line')?0:part,text}));
+ if(!parts.length)return;
+ notes.takes.unshift({venue:level,title,kind,parts});
+ notes.takes.length=Math.min(12,notes.takes.length);
+}
+function hotMic(){
+ if(duel.id!==undefined||duel.setup!==undefined||duel.cut!==undefined)return;
+ const e=duel.e,k=persona(e);
+ if(!duel.canMic)return burnNotice('FIND A WITNESS OR A RETURNING HECKLER');
+ const last=e.lastBurn??e.regular?.past?.line??e.regular?.file.line;
+ const bank=(notes.mic[k]&1)&&(!(notes.mic[k]&2)||last===42+k)?50:42;
+ duel.cut=bank+k;duel.mic=true;
+ const start=Math.floor(Math.random()*3);
+ duel.options=[bank+(k+1+Math.floor(Math.random()*3))%8,bank+(k+4+Math.floor(Math.random()*4))%8];
+ duel.options.splice(start,0,duel.cut);
+ duel.selected=0;duel.left=Math.min(duel.left,5);
+ $('burnClock').max=$('burnClock').value=duel.left;
+ $('burnTitle').textContent='● HOT MIC  /  '+taunter(e)+(e.regular?.past?'  •  REMATCH':'');
+ $('burnHint').textContent='1–3   •   Match his weakness. A miss rallies his mates.';
+ paintBurnRows(duel.options);
+}
+function showTakes(){
+ const list=$('takes');list.replaceChildren();
+ const count=Object.values(notes.mic).reduce((n,b)=>n+(b&1)+((b>>1)&1),0);
+ $('takeCount').textContent='Hot mic  /  '+count+' of 16 finishers   •   '+notes.takes.length+' recent exchanges';
+ for(const take of notes.takes){
+  const card=document.createElement('article'),title=document.createElement('h3');
+  title.textContent=take.title+'  /  '+take.kind;card.append(title);
+  const where=document.createElement('i');where.textContent=levelNames[take.venue];card.append(where);
+  for(const part of take.parts){
+   const row=document.createElement('p'),name=document.createElement('b');
+   name.textContent=part.speaker+'  ';row.append(name,part.text);card.append(row);
+  }
+  const play=document.createElement('button');play.textContent='▶ Replay exchange';
+  play.onclick=()=>playTake(play,take.parts);card.append(play);list.append(card);
+ }
+ if(!list.children.length)list.textContent='Win or lose, your next exchange gets recorded here.';
+}
+burns.push(...cuts,...micLines);
 
 const knownProof=k=>Object.values(notes.proof).includes(k);
 const verdictLines=[
@@ -6453,6 +6542,7 @@ const outbursts={
 };
 function rivalCue(id,part){
  const [,speaker,a,b]=cases[id];
+ if(!outbursts[id])return {...lineCue(speaker,part===0?a:part===1?b:bossSides[id][part-2]),part};
  return {speaker,bank:'rival'+id+'D',part,text:part===0?a:part===1?b:outbursts[id][part-2]};
 }
 const caseId=e=>level===21?15+e.type:level===22?19+e.type:cases.findIndex(c=>c[0]===level);
@@ -6486,10 +6576,10 @@ function caseFiles(){
   if(file?.won){
    page.className='closedCase';
    const listen=document.createElement('button');
-   listen.textContent='▶ Last word';
-   listen.onclick=()=>playPage(listen,'finishD',4*id,4);
+   listen.textContent='▶ Final exchange';
+   listen.onclick=()=>playTake(listen,[rivalCue(id,2),{bank:'finishD',part:id},rivalCue(id,3)]);
    page.append(listen);
-   if(outbursts[id])add('i',name+' / “'+outbursts[id][1]+'”');
+   add('i',name+' / “'+rivalCue(id,3).text+'”');
    add('b',reaction);
   }
   list.append(page);
@@ -6526,8 +6616,7 @@ function debate(e){
  held=focus=false;challenge=null;$('taunt').hidden=$('burnNote').hidden=true;
  const claim=[a,b,receipt][round];
  $('burnTitle').textContent=name.toUpperCase()+'   /   '+['OPENING','REBUTTAL','LAST WORD'][round]+'   •   '+(round===2?'✦ '+receipt:'“'+claimText(claim)+'”');
- if(typeof claim==='number')window.sfx.burn(-1,claimText(claim),claim,undefined,undefined,'burn',name);
- else if(outbursts[id])window.sfx.exchange(rivalCue(id,round));
+ window.sfx.exchange(rivalCue(id,round));
  paintBurnRows(options,verdictLines[round]);
  $('burnHint').textContent='1–'+options.length+' or wheel + click   •   G cancel'+(researched&&round===2?'   ✦ Evidence ruled one out':'')+(patience===100?'   •   F snap':'');
  $('burnClock').max=$('burnClock').value=duel.left;
@@ -6562,16 +6651,25 @@ function verdict(i){
   }else burnNotice(debateGate(e,id,e.argument)||(round===0?'G  /  REBUTTAL': '✦ '+receipt+'   •   G LAST WORD'),3.6);
  }
  reactionPortrait($('burnNote'),e,n===id);
+ const response={speaker:'ROXY',bank:debateBanks[round],part:n,text:verdictLines[round][n]};
+ const answer=n!==id?4:!e.hp?3:null;
+ const reactionLine=answer===null?null:rivalCue(id,answer);
+ window.sfx.exchange(response,reactionLine);
+ recordTake(e,n!==id?'OBJECTION':!e.hp?'SILENCED':'REBUTTAL',[rivalCue(id,round),response,reactionLine]);
  inkBook();
- if(outbursts[id]){
-  const response={speaker:'ROXY',bank:debateBanks[round],part:n,text:verdictLines[round][n]};
-  const answer=n!==id?4:!e.hp?3:null;
-  window.sfx.exchange(response,answer===null?null:rivalCue(id,answer));
- }else window.sfx.burn(n,verdictLines[round][n],null,undefined,undefined,debateBanks[round]);
 }
 
 let stopPage=()=>{};
-function playPage(button,key,from,length){
+function playTake(button,parts){
+ let i=0;
+ function next(){
+  const p=parts[i++];
+  if(!p||!(/^(line[0-9]+|burn|grudgeD|mouthD|openingD|counterD|finishD|rival[0-9]+D)$/).test(p.bank))return;
+  playPage(button,p.bank,p.part*4,p.bank.startsWith('line')?Infinity:4,i<parts.length?next:null);
+ }
+ next();
+}
+function playPage(button,key,from,length,after=null){
  const replay=button.dataset.live;
  stopPage();
  if(replay)return;
@@ -6585,24 +6683,26 @@ function playPage(button,key,from,length){
   delete button.dataset.live;button.textContent=label;stopPage=()=>{};
  };
  stopPage=stop;
- sound.onended=sound.onerror=stop;
+ const finish=()=>{if(!button.dataset.live)return;stop();after?.()};
+ sound.onended=finish;sound.onerror=stop;
  const monitor=()=>{
-  if(!button.dataset.live)return;
-  if(sound.currentTime>=from+length-.025)stop();
+  if(stopPage!==stop||!button.dataset.live)return;
+  if(sound.currentTime>=from+length-.025)finish();
   else requestAnimationFrame(monitor);
  };
  requestAnimationFrame(monitor);
- sound.currentTime=from;sound.play().catch(stop);
+ sound.currentTime=from;sound.play().catch(()=>{if(stopPage===stop)stop()});
 }
 $('book').addEventListener('close',()=>stopPage());
-const bookTabs=['journalTab','caseTab','grudgeTab'];
+const bookTabs=['takeTab','journalTab','caseTab','grudgeTab'];
 for(const tab of bookTabs){
  $(tab).ontoggle=()=>{
   if($(tab).open)for(const other of bookTabs)if(tab!==other)$(other).open=false;
-  stopPage();
+  if($(tab).open||!bookTabs.some(t=>$(t).open))stopPage();
  };
 }
 function showBook(){
+ showTakes();$('takeTab').open=false;
  showGrudges();$('grudgeTab').open=false;
  caseFiles();
  $('caseTab').open=false;
@@ -6615,7 +6715,11 @@ function showBook(){
   const add=(tag,text)=>{const item=document.createElement(tag);item.textContent=text;page.append(item)};
   add('h3','0'+(k+1)+'   '+title);
   add('i',notes.heard&(1<<k)?'Mia • '+hint:'Still a mystery. Get him talking.');
-  for(const [line,success] of Object.entries(tests))add('div',(success?'✓  ':'×  ')+burns[line]);
+  for(const [line,success] of Object.entries(tests)){
+   if(!burns[line])continue;
+   const btn=document.createElement('button');btn.textContent=(success?'✓  ':'×  ')+burns[line]+'  ▶';
+   btn.onclick=()=>playTake(btn,[burnCue(+line)]);page.append(btn);
+  }
   if(!Object.keys(tests).length)add('div','No field tests yet.');
   if(knownProof(k))add('b','✦ '+proof+'  “'+burns[k+16]+'”');
   list.append(page);
@@ -6707,12 +6811,15 @@ function burnChoice(e,reply){
  }
  const rival=meetRegular(e),callback=cueRegular(e);
  const canCut=!!(rival?.past||e.wind>0||e.nerve===1||reply);
- duel={e,options,reply,selected:0,left:reply?5:7,canCut};
+ const canMic=!!(rival?.past||audience(e,4).length||e.calledOut);
+ const prompt=reply?e.prompt:lineCue(taunter(e),heckles[k][rival?.past?1:0]);
+ duel={e,options,reply,selected:0,left:reply?5:7,canCut,canMic,prompt};
+ if(!reply)window.sfx.exchange(prompt);
  held=focus=false;challenge=null;$('taunt').hidden=true;
  $('burnTitle').textContent=(rival?regulars[k][0].toUpperCase()+' • ':'')+dossiers[k][0]+' / '+(callback||e.callback||(reply?'“'+(e.retort||window.sfx.line(dossiers[k][1]))+'”':'PICK A FIGHT'));
  e.callback='';
  paintBurnRows(options);
- $('burnHint').textContent=(canCut?'R CUT IN   •   ':'')+'1–'+options.length+' or wheel + click   •   G cancel'+(!reply&&notes.heard&&(notes.heard&(notes.heard-1))?'   •   V chain':'')+(patience===100?'   •   F I’M DONE':'');
+ $('burnHint').textContent=(canMic?'T HOT MIC   •   ':'')+(canCut?'R CUT IN   •   ':'')+'1–'+options.length+' or wheel + click   •   G cancel'+(!reply&&notes.heard&&(notes.heard&(notes.heard-1))?'   •   V chain':'')+(patience===100?'   •   F I’M DONE':'');
  $('burnClock').max=$('burnClock').value=duel.left;
  $('exchange').hidden=false;
 }
@@ -6750,12 +6857,13 @@ function chainBurn(){
  paintBurnRows(duel.options);
 }
 function endBurn(answered=false){
- if(!answered&&duel&&outbursts[duel.id])window.sfx.cancelExchange();
+ if(!answered&&duel)window.sfx.cancelExchange();
  duel=null;$('exchange').hidden=true;
 }
 function pickFight(){
  if(duel){endBurn();readyBurn=clock+.65;return}
  if(clock<readyBurn)return burnNotice('CATCH YOUR BREATH  /  '+Math.ceil(readyBurn-clock)+'s',.7);
+ if(challenge&&(clock>challenge.until||!reachable(challenge.e)))challenge=null;
  const e=challenge?.e||markBurn();
  if(!reachable(e))return burnNotice('G  /  AIM AT A NEARBY HECKLER');
  burnChoice(e,!!challenge);
@@ -6766,9 +6874,9 @@ function breakNerve(e,duration){
 }
 function answerBurn(i){
  if(duel.id!==undefined)return verdict(i);
- const {e,options,reply,setup,cut}=duel,n=i===-1?25:options[i];
+ const {e,options,reply,setup,cut,mic,prompt}=duel,n=i===-1?25:options[i];
  if(n===undefined)return;
- endBurn();readyBurn=clock+2.6;nextTaunt=clock+9;
+ endBurn(true);readyBurn=clock+2.6;nextTaunt=clock+9;
  if(!reachable(e))return burnNotice('OUT OF EARSHOT');
  const k=persona(e),snapNow=n===25,match=snapNow||(cut!==undefined?n===cut:n%8===k);
  const combo=!snapNow&&setup!==undefined;
@@ -6782,9 +6890,8 @@ function answerBurn(i){
   notes.heard|=1<<k;e.lastBurn=n;e.remembers=clock+22;
  }
  if(snapNow)snap();
- if(combo)window.sfx.burn(setup,burns[setup],null,botched||!match?24:n,burns[botched||!match?24:n]);
- else if(n>=26)window.sfx.burn(n-26,burns[n],null,undefined,undefined,'grudgeD');
- else window.sfx.burn(n,burns[n]);
+ const spoken=combo?[burnCue(setup),burnCue(botched||!match?24:n)]:[burnCue(n)];
+ e.calledOut=false;
  if(stale||!match||botched){
   if(e.regular)e.regular.file.misses++;
   annoy(stale?16:11);
@@ -6793,10 +6900,18 @@ function answerBurn(i){
    e.stun=0;e.wait=0;
    if(!(e.wind>0))sidestep(e,true);
   }
-  e.retort=stale?'You used that one already.':dossiers[k][2];
+  e.prompt=lineCue(taunter(e),heckles[k][stale?1:0]);
+  e.retort=e.prompt.text;
   if(cut!==undefined&&!snapNow){
-   e.retort=regulars[k][3];e.confident=clock+5;e.backOff=0;
+   e.confident=clock+5;e.backOff=0;
   }
+  if(mic){
+   for(const mate of audience(e,4).slice(0,2)){
+    mate.alert=true;mate.goal=cellOf(player);mate.until=clock+4;mate.confident=clock+3;
+   }
+  }
+  window.sfx.exchange(...spoken,e.prompt);
+  recordTake(e,stale?'REPEAT':'MISS',[prompt,...spoken,e.prompt]);
   burnNotice('MISS   /   “'+e.retort+'”',3);reactionPortrait($('burnNote'),e,false);
   if(!reply&&cut===undefined){challenge={e,until:clock+3.8};readyBurn=clock}
   inkBook();return;
@@ -6821,6 +6936,23 @@ function answerBurn(i){
   if(e.quit)other.laughUntil=clock+1.35;
   if(snapNow)soak(other,6,1);
  }
+ if(mic&&!snapNow)notes.mic[k]=(notes.mic[k]||0)|(n>=50?2:1);
+ if(e.quit&&!combo&&!snapNow){
+  const mate=witnesses.find(o=>persona(o)!==k&&reachable(o)&&!o.calledOut);
+  if(mate){
+   const wk=persona(mate);
+   meetRegular(mate);mate.calledOut=true;mate.callback='';mate.retort='';
+   mate.prompt=lineCue(taunter(mate),witnessCalls[wk]);
+   mate.retort=mate.prompt.text;
+   challenge={e:mate,until:clock+7};readyBurn=clock+.55;nextScan=readyBurn;
+   notes.heard|=1<<wk;
+   spoken.push(mate.prompt,burnCue(58+wk));
+   result+='   •   G TAKE ON '+taunter(mate);
+  }else if(level===12&&stats.mia&&k===5)spoken.push(lineCue('MIA',297));
+  else spoken.push(lineCue(taunter(e),heckles[k][2]));
+ }
+ window.sfx.exchange(...spoken);
+ recordTake(e,mic&&!snapNow?'HOT MIC':e.quit?'WALKOUT':'BURN',[prompt,...spoken]);
  if(snapNow){cups.length=0;scatter(e.x,e.y,1,38,aqua)}
  burnNotice(result);reactionPortrait($('burnNote'),e,true);inkBook();window.sfx.bell(big?2:1);
 }
@@ -6848,7 +6980,8 @@ function burnStep(dt){
    const k=persona(e),id=dossiers[k][1];e.retort='';e.callback=cueRegular(e);
    challenge={e,until:clock+4};nextTaunt=clock+17;
    notes.heard|=1<<k;inkBook();
-   if(!e.callback)window.sfx.burn(-1,window.sfx.line(id),id);
+   e.prompt=lineCue(taunter(e),e.callback?heckles[k][1]:id);
+   window.sfx.exchange(e.prompt);
   }
  }
  $('taunt').hidden=!challenge;
@@ -10291,6 +10424,13 @@ function restoreRun(r){
  inventory=r.inventory;entryGear=r.entryGear;
  Object.assign(player,r.player);slot=r.slot;tanks=r.tanks;tanks[7]??=1;tanks[8]??=8;tanks[9]??=1;tanks[10]??=3;tanks[11]??=48;tanks[12]??=96;cards=r.cards;map=r.map;props=r.props;
  enemies.splice(0,enemies.length,...r.enemies);stats=r.stats;stats.band=-1;clock=r.clock;
+ // Reconnect saved rivals to the live journal after JSON breaks object identity.
+ castByType.clear();
+ for(const e of enemies)if(e.regular){
+  const k=persona(e);
+  e.regular.file=notes.grudges[k]??=e.regular.file;
+  castByType.set(k,e);
+ }
  // Resume with a fresh read, never an unseen queued shot.
  for(const e of enemies){e.order=null;e.returnAt=0}
  if(level>=12||(inventory&2048)){stats.slicks??=[];stats.pressure??=0;stats.vx??=0;stats.vy??=0}
@@ -10966,7 +11106,8 @@ document.addEventListener('keydown',e=>{
   if(duel){
     if(e.repeat)return;
     if(key==='escape'){pickFight();return}
-    if(key==='r')cutIn();
+    if(key==='t')hotMic();
+    else if(key==='r')cutIn();
     else if(key==='v')chainBurn();
     else if(key==='f'&&patience===100)answerBurn(-1);
     else if(/^[1-5]$/.test(key))answerBurn(+key-1);

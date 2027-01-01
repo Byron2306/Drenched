@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Drenched R38C • Moist</title>
-<link rel="stylesheet" href="src/style.css?v=38b">
+<title>Drenched R38D • Mouth Almighty</title>
+<link rel="stylesheet" href="src/style.css?v=38d">
 </head><body>
 <canvas id="game"></canvas>
 <div id="lift" hidden><div id="liftDoors"></div><b id="liftStop"></b></div>
@@ -19,11 +19,15 @@
 <dialog id="book" aria-labelledby="bookName">
  <header><h2 id="bookName">Book of Burn</h2><button data-close>Close</button></header>
  <strong id="bookCount"></strong>
- <p>Aim and tap G to start trouble or answer a heckler. Pick a line with the wheel and left click, or press its number. G cancels. Time slows. Nobody else shuts up.</p>
+ <p class="micGuide"><kbd>G</kbd> Pick a fight　<kbd>T</kbd> Hot mic　<kbd>R</kbd> Cut in　<kbd>V</kbd> Chain　<kbd>F</kbd> Snap</p>
+ <p>Aim and tap G to start trouble or answer a heckler. Pick a line with the wheel and left click, or press its number. G cancels. Time slows. With a witness nearby, try T for a personal finisher. Replay your last twelve exchanges under Hot mic.</p>
  <p>After studying two types, highlight an opener with the wheel and press V to chain a learned punchline. Both halves need to land.</p>
  <p>Land a comeback or two different burns to make a regular walk out. Big egos remember repeats. Bait a badge and step aside. Burn bosses to break their hydrant defence. At full Patience press F during an exchange.</p>
  <p>Find a secret or break three objects in a venue to unlock its receipt. A ✦ marks evidence, though you’ll have to work out who cares.</p>
  <small id="bookSave">Field notes carry across campaigns on this browser.</small>
+ <details id="takeTab"><summary id="takeCount">Hot mic</summary>
+ <p>Press <kbd>T</kbd> during a regular exchange with a witness or a returning rival. Match the line to his weakness. A miss rallies his mates. After a public walkout, press G to take on the next heckler.</p>
+ <section id="takes"></section></details>
  <details id="grudgeTab"><summary id="grudgeCount">Repeat offenders</summary>
  <p>The first heckler you confront in each group gets a name. He remembers where you burned him and who saw it. Try a fresh line when he returns.</p>
  <p>During G, press R to interrupt a wind-up, answer back, follow a hit to his ego or settle a grudge. You have four seconds. Nearby witnesses change the punchlines. A miss gives him an opening.</p>
@@ -43,7 +47,7 @@
  <div class="edition"><i>★</i> ROXY &nbsp; / &nbsp; BOOK OF BURN</div>
  <h1 id="heading">DRENCHED</h1>
  <div id="report" hidden></div>
- <p id="brief">R38C • Moist / E Operate • Tab Objectives • Mouse Aim</p>
+ <p id="brief">R38D • Mouth Almighty / E Operate • Tab Objectives • Mouse Aim</p>
  <div id="choice"><select aria-label="Choose venue" id="venue"><option value="0">01　THE DIVE</option><option value="1">02　SPIN CYCLE</option><option value="2">03　BACKSTAGE PASS</option><option value="3">04　RETAIL THERAPY</option><option value="4">05　SPLASH DAMAGE</option><option value="5">06　NO REP</option><option value="6">07　THE DAILY GRIND</option><option value="7">08　WEEBCON 2026</option><option value="8">09　UNSUBSCRIBED</option><option value="9">10　CORPORATE CULTURE</option><option value="10">11　WATER WORKS</option><option value="11">12　WET &amp; WILD</option><option value="12">13　TILL DEATH DO US PART</option><option value="13">14　AIRPORT / FINAL CALL</option><option value="14">15　CRUISE / SHIP HAPPENS</option><option value="15">16　FESTIVAL / FEEDBACK</option><option value="16">17　OFF THE RAILS</option><option value="19">18　FÜKKEA / SOME ASSEMBLY REQUIRED</option><option value="20">19　TERMS AND CONDITIONS</option><option value="21">20　THE EX FACTOR</option><option value="22">21　INFLUENCER ISLAND</option><option value="23">22　THE MANOSPHERE</option><option value="17">23　ONE LAST ENCORE</option><option value="18">24　HELL HATH NO FURY</option></select>
  <select id="difficulty" aria-label="Difficulty"><option value="0">Just Browsing</option><option value="1" selected>Bad Day</option><option value="2">Absolutely Fucking Not</option></select></div>
  <div id="rules"></div>
@@ -110,5 +114,5 @@
  <button id="enter">LET’S GO</button><button id="back">BACK</button></div>
 </article></div>
 <div id="snap" hidden><div></div><strong>I’M FUCKING DONE!</strong></div>
-<script src="src/sfx.js"></script><script src="src/main.js?v=38c"></script>
+<script src="src/sfx.js?v=38d"></script><script src="src/main.js?v=38d"></script>
 </body></html>
