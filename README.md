@@ -1,4 +1,10 @@
-# Drenched · R37 Get Good, Sweetheart
+# Drenched · R38A Pretty When You're Angry
+
+All 24 venues have their own wall artwork and lighting palette. Light spills from fixtures, props and wall plaques. Exterior walls use fixed rooflines, with continuous trim across the entrances at The Dive, Spin Cycle and The Daily Grind. Sprite clipping now handles short walls with sky behind them, and directional animation frames sit on the same ground line.
+
+Run `FULL=1 CHROMIUM=/path/to/chromium python tools/test_views.py` with Python Playwright installed. This samples the spawn and representative entrances, exits, slopes and steps in each venue, checks depth coverage, exercises movement and tests split sprite visibility. Opening images go to `VIEWS` (default `/tmp/views`). Inspect the images as well as the numbers. A complete depth buffer can still contain a wrong surface.
+
+## Drenched · R37 Get Good, Sweetheart
 
 On Bad Day, visible groups react to repeated strafing, retreating, standing still, spraying and reloading. On Absolutely Fucking Not, up to three attackers can also coordinate without waiting for a habit. They commit to a destination or firing angle at the warning. Change direction, get behind cover or interrupt the enemy marked INCOMING. Reads decay during play and reset on a new level or checkpoint restore. Just Browsing keeps the gentler solo AI.
 
@@ -41,7 +47,7 @@ Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R37.html`. Run `python tools/test_intro.py Drenched-R37.html` and `python tools/test_briefings.py Drenched-R37.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R38A.html`. Run `python tools/test_intro.py Drenched-R38A.html` and `python tools/test_briefings.py Drenched-R38A.html` with Playwright and Chromium.
 
 ## R32.1 First Warning
 
