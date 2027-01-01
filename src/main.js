@@ -6045,6 +6045,127 @@ function persona(e){
  const table=personaMap[e.origin??level]||personaMap[level];
  return Number(table[e.type]??(e.type%8));
 }
+// Each regular can claim one recurring identity per chapter. Other actors
+// sharing his dossier never inherit his memories or change the spawn budget.
+const regulars=[
+ ['Neville','Needs an audience','The hat is vintage.','Stop tagging the fucking hat!','The hat got a second date. He waited in the car.'],
+ ['Brock','Charges when laughed at','I had two more reps in me.','WHO FUCKING FILMED MY SPOTTER?','His emergency contact is a mirror.'],
+ ['Clint','Charges on the whistle','I was undercover.','That cone is interim management!','Somebody put a tiny tie on the cone.'],
+ ['Jax','Calls his camera crew','I deleted that stream.','Stop clipping my fucking apology!','His mum pinned the clip.'],
+ ['Trent','Backs away from losses','That was a paper loss.','That screenshot is pre-tax!','He tried to write me off as a business expense.'],
+ ['Declan','Interrupts and rallies','I edited that bit out.','I WAS GETTING CONSISTENT VIEWS!','His mum had six tabs open.'],
+ ['Kyle','Gets closer when ignored','I thought we agreed to forget.','You showed the GROUP CHAT?','He sent “who’s this?” from a new number.'],
+ ['Azrik','Charges after a slight','My horns were still growing.','My dad OWNS this fucking pit!','His dad made him come back and sweep it.']
+];
+const cuts=[
+ "She swiped right on the hat. Take it off. Let's check.",
+ "Your spotter just filed for joint custody of that lift.",
+ "You got frisked on the way into your own fucking job.",
+ "Those two viewers? Your mum checking if you're at work.",
+ "Your card got declined at the wishing well.",
+ "Your podcast has chapters. The good one's called End.",
+ "You sent me a dick pic. I forwarded it to Lost and Found.",
+ "You're the reason Hell has a fucking suggestion box.",
+ "Even your imaginary girlfriend wants to see other people.",
+ "You named your biceps. They still won't call you Dad.",
+ "I asked for your manager. You radioed a fucking cone.",
+ "Your fans are bots. One just asked for a human.",
+ "Your mum charges you rent in your own metaverse.",
+ "I played your podcast backwards. You finally took something back.",
+ "You said you needed space. How's your mum's garage?",
+ "All that eternal torment and you're still on a trial shift."
+];
+const castByType=new Map();
+notes.grudges??={};
+function meetRegular(e){
+ const k=persona(e);
+ if(!castByType.has(k))castByType.set(k,e);
+ if(castByType.get(k)!==e)return null;
+ if(!e.regular){
+  const file=notes.grudges[k]??={wins:0,walks:0,misses:0,lines:0};
+  const past=file.wins&&file.venue!==level?{...file}:null;
+  e.regular={file,past};
+ }
+ return e.regular;
+}
+function audience(e,radius){
+ return enemies.filter(o=>o!==e&&o.hp>0&&!o.hidden&&!principal(o)&&!o.node&&!o.echo&&!o.drone&&!frozen(o)&&
+  (level!==9||floorAt(o)===floorAt(e))&&Math.hypot(o.x-e.x,o.y-e.y)<=radius&&clearLine(e,o));
+}
+function cueRegular(e){
+ const k=persona(e),r=meetRegular(e),p=r?.past;
+ if(!p||r.greeted)return '';
+ r.greeted=true;
+ return levelNames[p.venue]+'? '+regulars[k][p.crowd?3:2];
+}
+function rememberBurn(e,n,crowd){
+ const f=e.regular?.file;
+ if(!f)return;
+ f.wins++;if(e.quit)f.walks++;
+ if(n>=26)f.lines|=1<<(n-26);
+ f.venue=level;f.line=n;f.crowd=crowd;
+}
+function loseFace(e,k,publicScene){
+ const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
+ if(k===2||k===7||k===1&&publicScene){
+  e.bait=clock+.8;e.vx=dx/d;e.vy=dy/d;e.stun=0;
+  return 'SEEING RED  /  STEP ASIDE';
+ }
+ if(k===4||k===0&&publicScene){
+  e.backOff=clock+1.55;e.stun=.25;
+  return 'BACKPEDALLING  /  PUSH IN';
+ }
+ if(k===3||k===5){
+  for(const ally of audience(e,6).slice(0,2)){
+   ally.alert=true;ally.goal=cellOf(player);ally.until=clock+4;ally.confident=clock+3;
+  }
+  return 'BACKUP CALLED  /  CUT HIM OFF';
+ }
+ if(k===6){e.stun=.35;e.wait=.4;e.confident=clock+3;return 'NOT OVER IT  /  WATCH YOUR BACK'}
+ return 'EGO BRUISED  /  R TO FINISH IN NEXT EXCHANGE';
+}
+function cutIn(){
+ if(duel.id!==undefined||duel.setup!==undefined||duel.cut!==undefined)return;
+ const e=duel.e,k=persona(e);
+ if(!duel.canCut)return burnNotice('CATCH A WIND-UP, BRUISE HIS EGO OR MEET HIM AGAIN');
+ const room=audience(e,4).length>0,bank=room?34:26;
+ duel.cut=bank+k;
+ duel.options=[bank+k,bank+(k+1+Math.floor(Math.random()*7))%8,bank+(k+4)%8];
+ if(duel.options[1]===duel.options[2])duel.options[1]=bank+(k+2)%8;
+ for(let i=2;i;i--){
+  const j=Math.floor(Math.random()*(i+1));[duel.options[i],duel.options[j]]=[duel.options[j],duel.options[i]];
+ }
+ duel.selected=0;duel.left=Math.min(duel.left,4);
+ $('burnClock').max=$('burnClock').value=duel.left;
+ $('burnTitle').textContent=room?'HOT MIC  /  MAKE THEM LAUGH':'ONE ON ONE  /  MAKE IT PERSONAL';
+ $('burnHint').textContent='1–3   •   A miss gives him the next move';
+ paintBurnRows(duel.options);
+}
+function showGrudges(){
+ const panel=$('grudges');panel.replaceChildren();
+ let total=0;
+ regulars.forEach(([name,style,,,note],k)=>{
+  const f=notes.grudges[k];
+  if(!f?.wins)return;
+  const card=document.createElement('article');
+  const line=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;card.append(el);return el};
+  line('h3',name+'  /  '+style);
+  line('b',levelNames[f.venue]+'  •  '+(f.crowd?f.crowd+' watching':'just us'));
+  line('blockquote','“'+burns[f.line]+'”');
+  line('i',note);
+  line('div',f.wins+' landed  /  '+f.walks+' walkouts  /  '+f.misses+' misses');
+  for(const i of [k,k+8]){
+   if(!(f.lines&(1<<i))){line('small',i<8?'🔒 Get him alone':'🔒 Get him in front of witnesses');continue}
+   total++;
+   const b=line('button','▶ '+cuts[i]);b.onclick=()=>playPage(b,'grudgeD',4*i,4);
+  }
+  panel.append(card);
+ });
+ if(!panel.children.length)panel.textContent='Land a burn on the first heckler of each type. They’ll remember.';
+ $('grudgeCount').textContent='Repeat offenders  /  '+panel.children.length+' of 8   •   '+total+' of 16 cuts';
+}
+burns.push(...cuts);
+
 const knownProof=k=>Object.values(notes.proof).includes(k);
 const verdictLines=[
  [
@@ -6344,10 +6465,15 @@ function playPage(button,key,from,length){
  sound.currentTime=from;sound.play().catch(stop);
 }
 $('book').addEventListener('close',()=>stopPage());
-for(const [tab,other] of [['journalTab','caseTab'],['caseTab','journalTab']]){
- $(tab).ontoggle=()=>{if($(tab).open)$(other).open=false;stopPage()};
+const bookTabs=['journalTab','caseTab','grudgeTab'];
+for(const tab of bookTabs){
+ $(tab).ontoggle=()=>{
+  if($(tab).open)for(const other of bookTabs)if(tab!==other)$(other).open=false;
+  stopPage();
+ };
 }
 function showBook(){
+ showGrudges();$('grudgeTab').open=false;
  caseFiles();
  $('caseTab').open=false;
  const list=$('pages');list.replaceChildren();
@@ -6399,6 +6525,7 @@ function discoverProof(){
  window.sfx.bell(2);
 }
 function resetBurn(){
+ castByType.clear();
  duel=challenge=null;nextScan=readyBurn=toastUntil=0;nextTaunt=4;
  for(const id of ['burnNote','exchange','taunt'])$(id).hidden=true;
 }
@@ -6434,26 +6561,31 @@ function burnChoice(e,reply){
  for(let i=options.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];
  }
- duel={e,options,reply,selected:0,left:reply?5:7};
+ const rival=meetRegular(e),callback=cueRegular(e);
+ const canCut=!!(rival?.past||e.wind>0||e.nerve===1||reply);
+ duel={e,options,reply,selected:0,left:reply?5:7,canCut};
  held=focus=false;challenge=null;$('taunt').hidden=true;
- $('burnTitle').textContent=dossiers[k][0]+'   /   '+(reply?'“'+(e.retort||window.sfx.line(dossiers[k][1]))+'”':'PICK A FIGHT');
+ $('burnTitle').textContent=(rival?regulars[k][0].toUpperCase()+' • ':'')+dossiers[k][0]+' / '+(callback||e.callback||(reply?'“'+(e.retort||window.sfx.line(dossiers[k][1]))+'”':'PICK A FIGHT'));
+ e.callback='';
  paintBurnRows(options);
- $('burnHint').textContent='1–'+options.length+' or wheel + click   •   G cancel'+(!reply&&notes.heard&&(notes.heard&(notes.heard-1))?'   •   V chain':'')+(patience===100?'   •   F I’M DONE':'');
+ $('burnHint').textContent=(canCut?'R CUT IN   •   ':'')+'1–'+options.length+' or wheel + click   •   G cancel'+(!reply&&notes.heard&&(notes.heard&(notes.heard-1))?'   •   V chain':'')+(patience===100?'   •   F I’M DONE':'');
  $('burnClock').max=$('burnClock').value=duel.left;
  $('exchange').hidden=false;
 }
 // Chain an observed reply onto a fresh opener. Neither half is graded in advance.
 function paintBurnRows(options,lines=burns){
  $('burnRows').replaceChildren(...options.map((n,i)=>{
-  const row=document.createElement('li');row.textContent=(i+1)+'   '+(lines===burns&&n>=16?'✦ ':'')+lines[n];const tried=duel.id!==undefined?notes.trials[duel.id].tests[duel.round]?.[n]:notes.tested[persona(duel.e)]?.[n];
-  if(tried===false){row.classList.add('missed');row.textContent+='   ×'}
+  const row=document.createElement('li');row.textContent=(i+1)+'   '+(lines===burns&&n>=16&&n<24?'✦ ':'')+lines[n];const tried=duel.id!==undefined?notes.trials[duel.id].tests[duel.round]?.[n]:notes.tested[persona(duel.e)]?.[n];
+  if(lines===burns&&!duel.e.triedCallback&&duel.e.regular?.past?.line===n){
+   row.classList.add('missed');row.textContent+='   / HE REMEMBERS';
+  }else if(tried===false){row.classList.add('missed');row.textContent+='   ×'}
   else if(tried===true)row.textContent+='   ✓';
   return row;
  }));
  $('burnRows').firstChild.classList.add('chosen');
 }
 function chainBurn(){
- if(duel.id!==undefined||duel.reply||duel.setup!==undefined)return;
+ if(duel.cut!==undefined||duel.id!==undefined||duel.reply||duel.setup!==undefined)return;
  const n=duel.options[duel.selected];
  if(n>=8)return burnNotice('CHOOSE AN OPENER FIRST',1);
  const bank=dossiers.map((_,k)=>k+8).filter(i=>notes.heard&(1<<(i-8)));
@@ -6485,17 +6617,19 @@ function pickFight(){
 }
 function breakNerve(e,duration){
  if(principal(e))return;
- e.wind=e.rush=e.bait=e.dodgeEnd=0;e.baitRun=false;e.stun=duration;e.wait=duration+.25;
+ e.wind=e.rush=e.bait=e.dodgeEnd=e.backOff=0;e.baitRun=false;e.stun=duration;e.wait=duration+.25;
 }
 function answerBurn(i){
  if(duel.id!==undefined)return verdict(i);
- const {e,options,reply,setup}=duel,n=i===-1?25:options[i];
+ const {e,options,reply,setup,cut}=duel,n=i===-1?25:options[i];
  if(n===undefined)return;
  endBurn();readyBurn=clock+2.6;nextTaunt=clock+9;
  if(!reachable(e))return burnNotice('OUT OF EARSHOT');
- const k=persona(e),snapNow=n===25,match=snapNow||n%8===k;
+ const k=persona(e),snapNow=n===25,match=snapNow||(cut!==undefined?n===cut:n%8===k);
  const combo=!snapNow&&setup!==undefined;
- const stale=!snapNow&&clock<e.remembers&&(e.lastBurn===n||combo&&setup===e.lastBurn);
+ const stale=!snapNow&&((clock<e.remembers&&(e.lastBurn===n||combo&&setup===e.lastBurn))||
+  (!e.triedCallback&&e.regular?.past?.line===n));
+ e.triedCallback=true;
  const botched=combo&&setup!==k;
  if(!snapNow){
   (notes.tested[k]??={})[n]=match;
@@ -6504,21 +6638,27 @@ function answerBurn(i){
  }
  if(snapNow)snap();
  if(combo)window.sfx.burn(setup,burns[setup],null,botched||!match?24:n,burns[botched||!match?24:n]);
+ else if(n>=26)window.sfx.burn(n-26,burns[n],null,undefined,undefined,'grudgeD');
  else window.sfx.burn(n,burns[n]);
  if(stale||!match||botched){
+  if(e.regular)e.regular.file.misses++;
   annoy(stale?16:11);
   e.alert=true;e.goal=cellOf(player);e.until=clock+4;e.confident=clock+3.5;
   if(!frozen(e)&&!(e.rush>0||e.foam>0)){
    e.stun=0;e.wait=0;
    if(!(e.wind>0))sidestep(e,true);
   }
-  e.retort=stale?'Already heard that one.':dossiers[k][2];
+  e.retort=stale?'You used that one already.':dossiers[k][2];
+  if(cut!==undefined&&!snapNow){
+   e.retort=regulars[k][3];e.confident=clock+5;e.backOff=0;
+  }
   burnNotice('MISS   /   “'+e.retort+'”',3);
-  if(!reply){challenge={e,until:clock+3.8};readyBurn=clock}
+  if(!reply&&cut===undefined){challenge={e,until:clock+3.8};readyBurn=clock}
   inkBook();return;
  }
  notes.wins++;stats.burns=(stats.burns||0)+1;
  const big=n>=16||combo;
+ const witnesses=audience(e,big?4:2.4);
  e.exposed=clock+(big?3.8:2.35);e.confident=0;
  let result=reply?'COMEBACK':'CRITICAL BURN';
  breakNerve(e,big?2.4:1.6);
@@ -6528,13 +6668,12 @@ function answerBurn(i){
   const angle=Math.atan2(e.y-player.y,e.x-player.x);
   e.fleeX=Math.cos(angle);e.fleeY=Math.sin(angle);stats.kos++;notes.folds++;
   result='PUBLIC HUMILIATION  /  WALKOUT';scatter(e.x,e.y,.9,18,pink);award('LAST WORD');
- }else if(k===2){
-  const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);
-  e.bait=clock+.8;e.vx=dx/d;e.vy=dy/d;e.stun=0;result='BAITED  /  STEP ASIDE';
- }
- for(const other of enemies){
-  if(other===e||other.hp<=0||principal(other)||other.node||frozen(other)||Math.hypot(other.x-e.x,other.y-e.y)>(big?4:2.4)||!clearLine(e,other))continue;
+ }else result=loseFace(e,k,witnesses.length>0);
+ rememberBurn(e,n,witnesses.length);
+ if(e.quit&&witnesses.length)result='WALKOUT  /  '+witnesses.length+' LAUGHING';
+ for(const other of witnesses){
   breakNerve(other,big?1.35:.55);
+  if(e.quit)other.laughUntil=clock+1.35;
   if(snapNow)soak(other,6,1);
  }
  if(snapNow){cups.length=0;scatter(e.x,e.y,1,38,aqua)}
@@ -6561,13 +6700,14 @@ function burnStep(dt){
    return;
   }
   if(e&&clock>=nextTaunt&&!window.sfx.busy()&&Math.hypot(e.x-player.x,e.y-player.y)<6){
-   const k=persona(e),id=dossiers[k][1];e.retort='';
+   const k=persona(e),id=dossiers[k][1];e.retort='';e.callback=cueRegular(e);
    challenge={e,until:clock+4};nextTaunt=clock+17;
-   notes.heard|=1<<k;inkBook();window.sfx.burn(-1,window.sfx.line(id),id);
+   notes.heard|=1<<k;inkBook();
+   if(!e.callback)window.sfx.burn(-1,window.sfx.line(id),id);
   }
  }
  $('taunt').hidden=!challenge;
- if(challenge)$('taunt').textContent='G  /  ANSWER '+dossiers[persona(challenge.e)][0];
+ if(challenge)$('taunt').textContent='G  /  '+(challenge.e.callback?regulars[persona(challenge.e)][0]+' • '+challenge.e.callback:'ANSWER '+dossiers[persona(challenge.e)][0]);
 }
 
 // Movement stays in the normal collision solver, including stairs, props and other actors.
@@ -6581,6 +6721,10 @@ function sidestep(e,revenge){
 function footwork(e,dt){
  if(principal(e)||e.node||e.echo||e.drone||frozen(e)||level===9&&floorAt(e)!==floorAt(player)||!level&&stats.jukebox&&e.crew)return false;
  if(e.stun>0||e.foam>0){e.bait=e.baitRun=0;if(e.foam>0)e.dodgeEnd=0;return false}
+ if(clock<e.backOff){
+  const x=e.x-player.x,y=e.y-player.y,step=dt*2.5/(Math.hypot(x,y)||1);
+  move(e,x*step,y*step,.18);e.age+=dt;return true;
+ }
  if(e.bait){
   if(clock>=e.bait){e.bait=0;e.baitRun=true;e.rush=.91}
   else return true;
@@ -8560,7 +8704,7 @@ function sprite(a){
     }else ctx.drawImage(img,sx,sy,sw,sh,left,drawY,dw,dh);
     if(gag)knockout(a,cx,foot,dh);
     if(d<10&&(a.hp>0||a.quit&&a.dead<1)){
-     const label=a.quit?'OWNED':a.bait?'RUSH!':a.exposed>clock?'BURNED':a.dodgeEnd>clock?'DODGE':a.confident>clock?'SMUG':'';
+     const label=a.quit?'OWNED':a.laughUntil>clock?'HA HA!':a.bait?'RUSH!':a.exposed>clock?'BURNED':a.dodgeEnd>clock?'DODGE':a.confident>clock?'SMUG':a.regular?.past&&d<6?regulars[persona(a)][0].toUpperCase():'';
      if(label&&depth[clamp(Math.floor(cx),0,w-1)]>=d-.1){
       const x=Math.round(cx-label.length*3),y=Math.max(4,Math.round(foot-dh-14));
       box(x-2,y-2,label.length*6+4,12,ink);type(label,x,y,a.bait||a.confident>clock?orange:pink);
@@ -10288,7 +10432,8 @@ document.addEventListener('keydown',e=>{
   if(duel){
     if(e.repeat)return;
     if(key==='escape'){pickFight();return}
-    if(key==='v')chainBurn();
+    if(key==='r')cutIn();
+    else if(key==='v')chainBurn();
     else if(key==='f'&&patience===100)answerBurn(-1);
     else if(/^[1-5]$/.test(key))answerBurn(+key-1);
     else if(key==='enter')answerBurn(duel.selected);

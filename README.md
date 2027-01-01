@@ -1,4 +1,12 @@
-# Drenched · R35 On the Record
+# Drenched · R36 Emotional Damage
+
+Open **J → Repeat offenders** to see who remembers you. The first regular of each personality you confront per venue can carry a grudge into another venue. Each file keeps the last successful line, location, witnesses, wins, walkouts and misses on this browser. Reusing the remembered line on the first exchange gives him a dodge. Boss debates stay separate.
+
+During **G**, press **R** when prompted to interrupt a wind-up, retaliate, follow a successful opener or settle a grudge. You get up to four seconds. A nearby witness with a clear view switches the selection from private digs to public takedowns. Land one to unlock the recording. Outside an exchange R still reloads. Use **V** instead to build a two-line combo.
+
+A bruised ego can send Brock charging, make Trent retreat, or get Declan calling reinforcements. Keep an eye on who’s watching. A walkout leaves nearby witnesses laughing and vulnerable.
+
+## R35 On the Record
 
 Roxy's last shift at the Dive opens a new 72-second cut. Each of the 24 illustrated chapters runs for 20 seconds. Roxy tells you why she's there before the route briefing. Skip to the objectives or enter immediately.
 
@@ -25,7 +33,7 @@ Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R35.html`. Run `python tools/test_intro.py Drenched-R35.html` and `python tools/test_briefings.py Drenched-R35.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R36.html`. Run `python tools/test_intro.py Drenched-R36.html` and `python tools/test_briefings.py Drenched-R36.html` with Playwright and Chromium.
 
 ## R32.1 First Warning
 

@@ -6,6 +6,7 @@ root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-zygote','--disable-gpu','--disable-dev-shm-usage'])
     p=b.new_page(viewport={'width':1280,'height':720})
+    p.set_default_timeout(120000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     def serve(r):
@@ -21,7 +22,36 @@ window.scenario=()=>{
  cos=1;sin=0;nextTaunt=1000;clock=5;
  window.actor=e;
 };
+window.winningCut=()=>duel.options.indexOf(duel.cut)+1;
 window.option=good=>duel.options.findIndex(n=>(n%8===persona(duel.e))===good)+1;
+window.grudgeTest=()=>{
+ const check=(v,msg)=>{if(!v)throw Error(msg)};
+ for(let k=0;k<8;k++){
+  for(const crowd of [0,1]){
+   resetBurn();scenario();const e=actor;delete e.regular;e.nerve=2;e.quit=false;e.remembers=0;
+   e.origin=[0,0,2,2,1,0,1,18][k];e.type=[0,1,2,1,2,2,1,0][k];
+   check(persona(e)===k,'persona '+k);
+   e.wind=.6;
+   if(crowd)enemies.push({...e,x:11.3,wind:0});
+   burnChoice(e,false);cutIn();
+   check(duel.cut===26+k+8*crowd,'bank '+k);
+   check(new Set(duel.options).size===3,'decoys');
+   answerBurn(duel.options.indexOf(duel.cut));
+   check(e.quit&&e.wind===0&&notes.grudges[k].crowd===crowd,'walkout '+k);
+   if(crowd)check(enemies[1].stun>0&&!meetRegular(enemies[1]),'witness');
+   enemies.length=0;enemies.push({...e,regular:null,hp:18,quit:false,nerve:2,lastBurn:null,remembers:0});
+  }
+ }
+ const last=level;level=1;resetBurn();scenario();delete actor.regular;actor.remembers=0;
+ const e=actor;e.origin=0;e.wind=0;
+ burnChoice(e,false);check(duel.canCut&&$('burnTitle').textContent.includes(levelNames[last]),'rematch');
+ cutIn();answerBurn(duel.options.indexOf(duel.cut));
+ check(e.quit,'private callback');
+ level=last;resetBurn();scenario();delete actor.regular;actor.quit=false;actor.origin=0;actor.wind=.5;
+ burnChoice(actor,false);cutIn();answerBurn(duel.options.findIndex(n=>n!==duel.cut));
+ check(actor.confident>clock&&!actor.quit,'miss');
+ level=last;
+};
 window.verifyBurn=()=>{
  const check=(v,msg)=>{if(!v)throw Error(msg)};
  const load=(n,m=2)=>{$('venue').value=n;$('difficulty').value=m;reset()};
@@ -73,11 +103,13 @@ prepare().then('''))
     p.evaluate('scenario()')
     p.keyboard.press('g')
     p.wait_for_selector('#exchange')
-    p.screenshot(path='/tmp/burn-options.jpg')
+    assert 'PICK A FIGHT' in p.inner_text('#burnTitle')
     p.keyboard.press(str(p.evaluate('option(false)')))
     p.wait_for_selector('#taunt')
     p.keyboard.press('g')
-    p.keyboard.press(str(p.evaluate('option(true)')))
+    p.keyboard.press('r')
+    assert 'ONE ON ONE' in p.inner_text('#burnTitle')
+    p.keyboard.press(str(p.evaluate('window.winningCut()')))
     assert p.evaluate('actor.quit')
     p.wait_for_function("document.getElementById('caption').className==='roxy'")
     p.keyboard.press('j')
@@ -85,9 +117,15 @@ prepare().then('''))
     p.screenshot(path='/tmp/burn-book.jpg')
     p.keyboard.press('Escape')
     print('Boss HP after 12 hits',p.evaluate('verifyBurn()'))
+    p.evaluate('grudgeTest()')
     p.reload()
     p.click('#bookBtn')
     assert 'Karaoke' in p.inner_text('#pages')
+    p.click('#grudgeCount')
+    assert '16 of 16' in p.inner_text('#grudgeCount').lower()
+    assert p.locator('#grudges article').count()==8
+    p.locator('#grudges button').first.click()
+    p.wait_for_selector('#grudges button[data-live]')
     assert not errors,errors
     print('Dossiers, keyboard, counters, walkout, receipts, persistence, rage, brace, commitment and dodge passed')
     b.close()
