@@ -6236,6 +6236,10 @@ function caseFiles(){
   }
   if(file?.won){
    page.className='closedCase';
+   const listen=document.createElement('button');
+   listen.textContent='▶ Last word';
+   listen.onclick=()=>playPage(listen,'finishD',4*id,4);
+   page.append(listen);
    if(outbursts[id])add('i',name+' / “'+outbursts[id][1]+'”');
    add('b',reaction);
   }
@@ -6257,6 +6261,7 @@ function debateGate(e,id,round){
 }
 function debate(e){
  const id=caseId(e),[,name,a,b,receipt]=cases[id],round=e.argument||0;
+ const researched=notes.proof[level]!==undefined;
  const gate=debateGate(e,id,round);
  if(gate)return burnNotice(gate);
  const file=notes.trials[id]??={seen:0,tests:[]};
@@ -6267,7 +6272,7 @@ function debate(e){
  const rivals=[[0,4,5,20,23],[1,2,9,11,19,22],[3,7,8,10,13],[6,14,15,16,17,18],[12,11,5,21,14]];
  const pool=rivals.find(group=>group.includes(id)).filter(i=>i!==id);
  const options=[id];
- while(options.length<3)options.splice(Math.floor(Math.random()*(options.length+1)),0,pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+ while(options.length<(researched&&round===2?2:3))options.splice(Math.floor(Math.random()*(options.length+1)),0,pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
  duel={e,id,round,options,selected:0,left:round===2?12:10};
  held=focus=false;challenge=null;$('taunt').hidden=$('burnNote').hidden=true;
  const claim=[a,b,receipt][round];
@@ -6275,7 +6280,7 @@ function debate(e){
  if(typeof claim==='number')window.sfx.burn(-1,claimText(claim),claim,undefined,undefined,'burn',name);
  else if(outbursts[id])window.sfx.exchange(rivalCue(id,round));
  paintBurnRows(options,verdictLines[round]);
- $('burnHint').textContent='1–3 or wheel + click   •   G cancel'+(patience===100?'   •   F snap':'');
+ $('burnHint').textContent='1–'+options.length+' or wheel + click   •   G cancel'+(researched&&round===2?'   ✦ Evidence ruled one out':'')+(patience===100?'   •   F snap':'');
  $('burnClock').max=$('burnClock').value=duel.left;
  $('exchange').hidden=false;
 }
@@ -6314,6 +6319,34 @@ function verdict(i){
  }else window.sfx.burn(n,verdictLines[round][n],null,undefined,undefined,debateBanks[round]);
 }
 
+let stopPage=()=>{};
+function playPage(button,key,from,length){
+ const replay=button.dataset.live;
+ stopPage();
+ if(replay)return;
+ const label=button.textContent,sound=new Audio(mediaUrl('assets/audio/'+key+'.ogg'));
+ sound.volume=Number($('voices').value)/100;
+ button.dataset.live='1';button.textContent='■ Stop';
+ const stop=()=>{
+  if(!button.dataset.live)return;
+  sound.pause();sound.onended=sound.ontimeupdate=sound.onerror=null;
+  sound.removeAttribute('src');sound.load();
+  delete button.dataset.live;button.textContent=label;stopPage=()=>{};
+ };
+ stopPage=stop;
+ sound.onended=sound.onerror=stop;
+ const monitor=()=>{
+  if(!button.dataset.live)return;
+  if(sound.currentTime>=from+length-.025)stop();
+  else requestAnimationFrame(monitor);
+ };
+ requestAnimationFrame(monitor);
+ sound.currentTime=from;sound.play().catch(stop);
+}
+$('book').addEventListener('close',()=>stopPage());
+for(const [tab,other] of [['journalTab','caseTab'],['caseTab','journalTab']]){
+ $(tab).ontoggle=()=>{if($(tab).open)$(other).open=false;stopPage()};
+}
 function showBook(){
  caseFiles();
  $('caseTab').open=false;
@@ -6334,7 +6367,22 @@ function showBook(){
  for(const [n,k] of Object.entries(notes.proof)){
   const item=document.createElement('small');item.textContent=levelNames[n]+' / '+scraps[n]+' • '+dossiers[k][0];list.append(item);
  }
- $('book').showModal();
+ const journal=$('journal'),chapters=campaign.filter(n=>notes.visited?.[n]||notes.proof[n]!==undefined);
+ $('journalCount').textContent='Roxy’s tapes   /   '+chapters.length+' of 24';
+ $('journalTab').open=false;
+ journal.replaceChildren();
+ if(!chapters.length)journal.textContent='Start a chapter to collect its tape.';
+ for(const n of chapters){
+  const entry=document.createElement('article'),title=document.createElement('h3'),body=document.createElement('p'),note=document.createElement('i');
+  title.textContent=String(campaign.indexOf(n)+1).padStart(2,'0')+'   /   '+levelNames[n];
+  body.textContent=memories[n].join(' ');
+  note.textContent=notes.proof[n]!==undefined?'✦ '+scraps[n]+'   /   '+marginNotes[n]:'Find a secret or break three objects here to read the margin note.';
+  const listen=document.createElement('button');
+  listen.textContent='▶ Play tape';
+  listen.onclick=()=>playPage(listen,'episode'+n,0,12);
+  entry.append(title,body,note,listen);journal.append(entry);
+ }
+ $('book').showModal();$('book').scrollTop=0;
 }
 $('bookBtn').onclick=showBook;
 function burnNotice(msg,seconds=2.2){
@@ -6347,7 +6395,7 @@ function discoverProof(){
  cases.forEach(([venue],id)=>{
   if(venue===level)(notes.trials[id]??={seen:0,tests:[]}).proof=true;
  });
- inkBook();burnNotice('✦ '+scraps[level]+'  /  '+dossiers[k][0]+'   •   J BOOK',4);
+ inkBook();burnNotice('✦ '+scraps[level]+'  /  NEW MARGIN NOTE   •   J BOOK',4);
  window.sfx.bell(2);
 }
 function resetBurn(){
@@ -6397,9 +6445,12 @@ function burnChoice(e,reply){
 // Chain an observed reply onto a fresh opener. Neither half is graded in advance.
 function paintBurnRows(options,lines=burns){
  $('burnRows').replaceChildren(...options.map((n,i)=>{
-  const row=document.createElement('li');row.textContent=(i+1)+'   '+(lines===burns&&n>=16?'✦ ':'')+lines[n];return row;
+  const row=document.createElement('li');row.textContent=(i+1)+'   '+(lines===burns&&n>=16?'✦ ':'')+lines[n];const tried=duel.id!==undefined?notes.trials[duel.id].tests[duel.round]?.[n]:notes.tested[persona(duel.e)]?.[n];
+  if(tried===false){row.classList.add('missed');row.textContent+='   ×'}
+  else if(tried===true)row.textContent+='   ✓';
+  return row;
  }));
- $('burnRows').firstChild.className='chosen';
+ $('burnRows').firstChild.classList.add('chosen');
 }
 function chainBurn(){
  if(duel.id!==undefined||duel.reply||duel.setup!==undefined)return;
@@ -9327,6 +9378,9 @@ function curtainCall(){
   [0,'THE BAND WOULD LIKE TO THANK YOU','Development  /  OpenAI Codex     •     Illustrations  /  OpenAI'],
   [1,'THE DARK ROAST','Hell management regrets the delay. Your order was filed under “when Hell freezes over.”'],
   [2,'THE MORNING AFTER','Roxy and Mia  /  '+stats.kos+' soaked in Hell  •  '+Math.floor(stats.elapsed)+'s  •  '+secrets.filter(s=>s.open).length+' of '+secrets.length+' secrets'],
+  [0,'THE DIVE   /   SIX WEEKS LATER','Mia bought the old sound desk at auction. The crew turned up on Saturday to help carry it.'],
+  [0,'SOUND CHECK',notes.proof[6]!==undefined?'The barista who wrote on the sleeve sings lead now. Roxy kept her first cup beside the faders.':'Mia tapped the mic three times. Roxy came running. “Sorry, force of habit.”'],
+  [2,'SIDE B   /   THE BOOK OF BURN','They wiped the stolen footage. The women who wanted to tell their stories got the mic. The others got a seat and a coffee.'],
   [3,'NO REFUNDS','Mia  /  “You kept the receipt, right?”'],
   [2,'ONE LAST SHOT','Roxy  /  “Double espresso. And I’m watching you make it.”']
  ];
@@ -9473,12 +9527,12 @@ function replayAwards(){
 
 let saved=null,restoring=false,lastCheck='',intro=false;
 const chapterText=[
- ['08:05 / THE SPILL','One quiet Saturday. One spilled espresso. Soak the three crew members on the raised stage. Storm the stairs or hit E at the northeast jukebox to lure them under the sprinklers. Tab marks the crew.'],
+ ['08:05 / THE SPILL','The people taking bets are her old crew. Soak the three crew members on the raised stage. Storm the stairs or hit E at the northeast jukebox to lure them under the sprinklers. Tab marks the crew.'],
  ['09:12 / SPIN CYCLE','Coffee down her shirt. One clean top in the dryer. Press E at the northwest washer. Catch the basket on the west belt or collect it at the far end. Start the southeast dryer after the spin. Escape through the east exit.'],
- ['11:30 / SOUND CHECK','The laundromat owes her a coffee. Restore power in the northeast with E. Follow the set list with E. Bass in wardrobe, drums in the booth, lead up the rigging. Tab tracks the next stop. Exit behind the south stage.'],
+ ['11:30 / SOUND CHECK','The band needs a replacement sound tech. Restore power in the northeast with E. Follow the set list with E. Bass in wardrobe, drums in the booth, lead up the rigging. Tab tracks the next stop. Exit behind the south stage.'],
  ['13:15 / STORE CREDIT','The band pays up in mall vouchers. Roxy can smell the espresso from here. E at Style opens the northwest stockroom. Food opens the kitchen stairs instead. Spray popcorn carts to bowl over security. Find the Toys override and flee through Staff.'],
  ['15:40 / ALL INCLUSIVE','The café is closed for a private seminar. The man with the headset has booked the whole bloody beach. Spray the west pump. Ride the flamingo with E or climb the boardwalk to the east dock. Steal the villa pass. Beat the Alpha or escape within 18 seconds of stealing it.'],
- ['17:55 / ONE LAST SET','The Alpha’s gym has the last espresso machine in town. Sprint through Lockers with Shift. Spray the upstairs weight rack to reverse the treadmills. Hold the steam valve for four seconds to open the café.'],
+ ['17:55 / ONE LAST SET','The villa pass opens the Alpha’s gym. Sprint through Lockers with Shift. Spray the upstairs weight rack to reverse the treadmills. Hold the steam valve for four seconds to open the café.'],
  ['18:00 / GROUNDS FOR DIVORCE','The gym machine takes tokens. Across the street, The Daily Grind is still open. Derek has booked the rooftop for a live podcast. Deliver the west brew east in 42 seconds. Ride the bag conveyor or use the floor. Spray steam tanks for five seconds of heat. Keep 21 seconds to skip Derek after the loft mic.'],
  ['EPISODE TWO / ROXY’S DAY OFF','Mia texts from WeebCon. “The Supreme Moderator locked me on the cosplay stage. Bring water.” Win Star Panic with E or deploy the sprinkler with 8 and fire by LINK. Grab the catwalk badge. Press E at the southeast car to crash the parade.'],
  ['EPISODE TWO / 20:45','The WeebCon rescue is trending. A mansion full of influencers is streaming Mia’s location. Hunt the LIVE drone round the pool and studio. Optional dishes jam it for seven seconds and slow it permanently. Collect the tape. Climb either outside wing and press E at ERASE on the roof.'],
@@ -9607,15 +9661,24 @@ function slotMenu(){
  if(saved)$('continue').textContent=saved.player?'CONTINUE / '+Math.floor(saved.player.hp)+' HP':'CONTINUE CAMPAIGN';
 }
 // The same time line drives captions, camera and sound. No game clock runs here.
+const narration=["For six years I mixed sound at the Dive. Last night they fired me.","I cut the feed when some prick put the dressing room camera on the big screen.","Mia quit halfway through her set. Walked right off stage, still wearing their microphone.","We were meeting at eight. I'd get my last pay. She'd give back the mic.","I bought coffee with the change in my guitar case. Then this guy turns up.","I said no. He took the picture anyway.","Then I saw what they were doing with it.","They'd put a price on getting me to smile. And Mia's name was next.","That mic was still on. I hit record. First page of the Book of Burn."];
 const opening=[
- [0,    'SATURDAY   /   08:03', '', 'My day off. Just me and a double espresso.', 'brief-3.ogg'],
- [3600, 'THE DIVE   /   PARKING LOT', 'SELFIE GUY', 'Come on, give me a smile.', 'line6.ogg'],
- [6500, 'FIRST CONTACT', '', 'His elbow. My coffee. My only clean shirt.', 'brief-2.ogg'],
- [9400, '08:04   /   PATIENCE DEPLETED', 'ROXY', 'I WANTED ONE FUCKING COFFEE!', 'line123.ogg'],
- [12800,'THE DIVE   /   MAIN STAGE', '', 'He ran inside. His mates put the selfie on the big screen.', 'brief-1.ogg'],
- [17300,'08:05   /   FIRST WARNING', 'ROXY', 'Smile, dickhead. You’re about to go viral.', 'line326.ogg']
+ [0,'FRIDAY   /   THE DIVE','ROXY',narration[0],'diary0.ogg',4],
+ [6000,'23:48   /   CAMERA 04','ROXY',narration[1],'diary1.ogg',5],
+ [12000,'23:49   /   DEAD AIR','ROXY',narration[2],'diary2.ogg',6],
+ [18000,'SATURDAY   /   07:54','ROXY',narration[3],'diary3.ogg',7],
+ [24000,'08:03   /   PARKING LOT','ROXY',narration[4],'diary4.ogg',0],
+ [30000,'08:03   /   PARKING LOT','SELFIE GUY','Come on, give me a smile.','line6.ogg',1],
+ [32900,'FIRST CONTACT','ROXY',narration[5],'diary5.ogg',1],
+ [38900,'08:04   /   THE SPILL','ROXY','His elbow. My coffee. My only clean shirt.','brief-2.ogg',2],
+ [41800,'PATIENCE DEPLETED','ROXY','I WANTED ONE FUCKING COFFEE!','line123.ogg',3],
+ [45200,'THE DIVE   /   MAIN STAGE','ROXY','He ran inside. His mates put the selfie on the big screen.','brief-1.ogg',1],
+ [49700,'LIVE   /   312 WATCHING','ROXY',narration[6],'diary6.ogg',5],
+ [55700,'LIVE   /   884 WATCHING','ROXY',narration[7],'diary7.ogg',1],
+ [61700,'REC   /   TAPE 01','ROXY',narration[8],'diary8.ogg',7],
+ [67700,'08:05   /   FIRST WARNING','ROXY','Smile, dickhead. You’re about to go viral.','line326.ogg',8]
 ];
-const durationMs=21500,film=$('film'),seenKey='drenched.spill.seen';
+const durationMs=71900,film=$('film'),seenKey='drenched.soundcheck.seen';
 let seen=false;
 try{seen=!!localStorage.getItem(seenKey)}catch{}
 function showFilm(campaignStart){
@@ -9626,7 +9689,9 @@ function showFilm(campaignStart){
   sound.volume=level*Number($(bus).value)/100;
   return sound;
  };
- const theme=track('backwash.ogg','music',.33);
+ const theme=track('backwash.ogg','music',.23);
+ theme.loop=true;
+ const artUrl=mediaUrl('assets/pixel/soundcheck.jpg');
  const sounds=opening.map(([,,,,file])=>file&&track(file,file.endsWith('.ogg')?'voices':'effects'));
  const play=a=>a.play().catch(()=>{});
  const spill=track('splat.wav','effects',.48);
@@ -9640,19 +9705,21 @@ function showFilm(campaignStart){
   const t=(pos-start)/((opening[i+1]?.[0]??durationMs)-start);
   if(shot!==i){
    sounds[shot]?.pause();spill.pause();shot=i;
-   if(i===2){spill.currentTime=0;if(!paused)play(spill)}
-   $('shot').classList.toggle('reveal',i===5);
-   $("shot").classList.toggle("broadcast",i===4);
-   const cell=[0,1,2,3,1][i];
-   $('shot').style.backgroundPosition=i===5?'center':(cell%2*100)+'% '+(cell>1?100:0)+'%';
+   if(i===7){spill.currentTime=0;if(!paused)play(spill)}
+   const picture=opening[i][5],cell=picture%4,shotEl=$('shot');
+   shotEl.classList.toggle('reveal',picture===8);
+   shotEl.classList.toggle('broadcast',i>=9&&i<=11);
+   shotEl.style.backgroundImage=picture>=4&&picture<8?'url("'+artUrl+'")':'';
+   shotEl.style.backgroundPosition=picture===8?'center':(cell%2*100)+'% '+(cell>1?100:0)+'%';
+   $('evidence').textContent=({1:'CAM 04   /   SIGNAL LOST',3:'MIA   •   See you at eight. Bring the book.',9:'LIVE   •   THE SMILE CHALLENGE',10:'BOUNTY   /   $500',11:'UP NEXT   /   MIA',12:'●   REC   /   THE BOOK OF BURN'})[i]||'';
    $('slate').textContent=stamp;$('speaker').textContent=who;$('words').textContent=line;
-   $('speaker').style.backgroundColor=i===1?'#ffc651':'';
+   $('speaker').style.backgroundColor=i===5?'#ffc651':'';
    if(sounds[i]){sounds[i].currentTime=0;if(!paused)play(sounds[i])}
   }
-  const zoom=[1.13-.09*t,1.04+.12*t,1.04+.21*Math.exp(-10*t),1.03+.19*t,1.58-.25*t,1.13-.1*t][i];
-  $('shot').style.transform=reduced?'scale(1.03)':'scale('+zoom+') translateX('+(i===4?-9+3*t:0)+'%)';
+  const zoom=i===7?1.04+.21*Math.exp(-10*t):i===6||i===11?1.52-.23*t:i%2?1.04+.13*t:1.16-.12*t;
+  $('shot').style.transform=reduced?'scale(1.035)':'scale('+zoom+') translateX('+(i===6||i===11?-8+3*t:0)+'%)';
   $('meter').value=pos;
-  theme.volume=.33*Number($('music').value)/100*Math.min(1,(durationMs-pos)/900);
+  theme.volume=.22*Number($('music').value)/100*Math.min(1,(durationMs-pos)/900);
  }
  function finish(){
   cancelAnimationFrame(raf);theme.pause();spill.pause();sounds[shot]?.pause();
@@ -9674,7 +9741,7 @@ function showFilm(campaignStart){
   paused=!paused;$('hold').textContent=paused?'Play':'Pause';
   if(paused){cancelAnimationFrame(raf);theme.pause();spill.pause();sounds[shot]?.pause()}
   else{
-   play(theme);if(shot===2&&!spill.ended)play(spill);if(sounds[shot]&&!sounds[shot].ended)play(sounds[shot]);
+   play(theme);if(shot===7&&!spill.ended)play(spill);if(sounds[shot]&&!sounds[shot].ended)play(sounds[shot]);
    last=performance.now();tick();
   }
  }
@@ -9696,6 +9763,138 @@ function showFilm(campaignStart){
 }
 $('filmBtn').onclick=()=>showFilm(false);
 // The IDs here follow asset order. Campaign order moves the cemetery and Hell to the end.
+const memories=[
+ [
+  "I know that stage. I laid every cable under it.",
+  "Three of my old crew are taking bets. One of them taught me to solder."
+ ],
+ [
+  "I left my shirt spinning here before work. My last pay slip's in the pocket.",
+  "They washed the ink right off it. Lucky I write everything down."
+ ],
+ [
+  "The band offered me a shift. I needed the money. I missed the noise.",
+  "Then I heard my own voice coming through the monitors. Somebody was sampling my no."
+ ],
+ [
+  "They paid me in mall vouchers. Guess whose face is on the bloody gift card?",
+  "The girl at the till slipped me a delivery note. Beach resort. Private seminar."
+ ],
+ [
+  "There's my picture, twelve feet high. How to turn a no into a yes.",
+  "I want the bloke selling this course to explain it to me. Slowly. Underwater."
+ ],
+ [
+  "The villa pass gets me into his gym. My old boss is on the members' wall.",
+  "Six years without a raise. Apparently I bought that bastard a sauna."
+ ],
+ [
+  "Derek wants my side of the story. He's already selling adverts in the middle of it.",
+  "I promised myself one hot coffee today. He can interview the fucking steam."
+ ],
+ [
+  "Mia missed our meeting. I thought she was angry I hadn't called.",
+  "Then I heard her tapping our sound check through the mic. Three taps means help."
+ ],
+ [
+  "I got Mia off that stage. Somebody posted the address of her sister's wedding.",
+  "Every time we move, the map moves. Look up, Rox. It's following us."
+ ],
+ [
+  "The stream belongs to the company that owns the Dive. My signature's on the release.",
+  "I signed for a locker key. They cropped out the word locker."
+ ],
+ [
+  "We sent the tape to every bar in town. Head office shut the water off.",
+  "The night plumber left me his keys. His daughter's on that list too."
+ ],
+ [
+  "Mia bought us two tickets. For ten whole minutes we were just idiots on a slide.",
+  "Then her sister rang. Chadwick's selling tickets to the wedding. Front row costs extra."
+ ],
+ [
+  "Mia's sister didn't ask me to stop the wedding. She asked me to stop the broadcast.",
+  "There's a difference. I'm aiming for the camera. Mostly."
+ ],
+ [
+  "Mia booked us a way out. Two seats, one suitcase, no forwarding address.",
+  "My notebook's in that pink case. So is the only copy of the tape."
+ ],
+ [
+  "Somebody paid the crew to sink our luggage. They got the wrong deck.",
+  "There's a kid in a life jacket asking if I'm the captain. I said yes."
+ ],
+ [
+  "Our old band got us backstage. For once, I wanted to hear the whole damn song.",
+  "Then the screens lit up with Mia's address. Give me the sound desk."
+ ],
+ [
+  "The train home was supposed to be quiet. Then the guard called me by my stage name.",
+  "I haven't used that name since Julian. How the hell did he know it?"
+ ],
+ [
+  "The last name in the book belongs to a band that died before I was born.",
+  "Their fans kept the amps warm. We played the tape backwards. Something answered."
+ ],
+ [
+  "He offered to erase every copy. All I had to do was sign for everybody.",
+  "That's how this started. Nobody gets to sign for someone else. Not even me."
+ ],
+ [
+  "The guard's delivery slip led to a warehouse. I found my old flat in aisle six.",
+  "Same sofa. Same coffee stain. Even Biscuit's bloody chew marks. Somebody rebuilt my life."
+ ],
+ [
+  "Every showroom is a dating profile. They're testing which lies get a second date.",
+  "My account's been active for three years. I deleted it the night I met Julian."
+ ],
+ [
+  "Four men sold my private messages. Julian threw in the spare keys.",
+  "I could forgive the sofa. I can hear my dog barking behind that door."
+ ],
+ [
+  "Biscuit's safe with Mia's sister. I volunteered for the show. Yes, really.",
+  "They'll give me thirty seconds live if I win. I've got twenty seconds of tape."
+ ],
+ [
+  "They cut me off after one word. So I followed the cable downstairs.",
+  "Every bloke who paid for a copy is in this room. Lovely. One sound check."
+ ]
+];
+// What Roxy wrote down after finding each physical clue.
+const marginNotes=[
+ "My old sound tech crossed my name out of the betting pool. Then he wrote Mia’s underneath. I taught him how to read a room.",
+ "The laundry tag still has my staff number. Payroll says I never worked there. Keeping the shirt.",
+ "There’s a breath before the sample. Mine. I recognise the click my front tooth makes on a mic.",
+ "Someone scrawled a room number on the voucher. The cashier looked over her shoulder twice before handing it back.",
+ "His seminar handout calls me a success story. He’s helpfully printed the names of all his sponsors on the back.",
+ "Six monthly debits from the Dive. Same date as every unpaid overtime claim. Same amount down to the cent.",
+ "My cup says ROXY. Underneath it the barista wrote ‘I heard the whole tape. I believe you.’ I’m keeping the sleeve.",
+ "Three dents in the grille of Mia’s mic. Our old distress signal. We made it up the night the van broke down.",
+ "A little red dot is moving away from the house. It’s tracking her phone, even with the app closed.",
+ "Found the other half of the form. My signature sits right under ‘replacement locker keys cost five bucks’.",
+ "The plumber circled his daughter’s name. I asked if I could keep it. He rang her first. See how easy that was?",
+ "Mia kept both wristbands. One for the book, one for her sister. We used to do that at gigs we couldn’t afford.",
+ "The bride crossed the broadcast clause out herself. There’s a second copy with her initials traced back in.",
+ "Mia sewed a pocket into the lining. The tape fits exactly. She remembered I never trust the locks.",
+ "The crew list has a price next to my bag. Somebody spent more trying to drown this book than I earned last year.",
+ "Someone wrote ‘PLAY IT’ on the set list. Half the band signed. The other half asked who’s on the tape. Fair question.",
+ "My old stage name was Feedback. Only four people called me that. The return address on this label is Julian’s.",
+ "The coffin lid has three little dents in it. I knocked twice. Something inside finished the signal.",
+ "His ledger has a column for permission. Every box is blank. I’m tearing the page out and leaving the names behind.",
+ "The catalogue calls our old living room ‘Recently Single’. They got the wallpaper right. Biscuit never slept on that side.",
+ "Every match lists the same source. A form I signed for a locker key six years ago. Full fucking circle.",
+ "Biscuit’s adoption form has my thumbprint in gravy. Julian kept the pedigree. He always did like a piece of paper.",
+ "The producer’s running order says ‘Roxy cries’ at 8:14. At 8:14 I was in the booth changing the password.",
+ "On the back of the broadcast log, a dedication to a dead band. The date is tonight. Venue’s a cemetery."
+];
+const leads=[
+ 'STAFF ONLY / STAGE INPUTS','PAYROLL / WASH 07','STOLEN AUDIO / TRACK 03','DISPATCH / BEACHFRONT','SEMINAR / GUEST LIST','DIRECT DEBIT / THE DIVE',
+ 'ORDER 07 / PAID','MIA / THREE TAPS','LOCATION SHARING / ON','LOCKER 07 / SIGN HERE','NIGHT SHIFT / SPARE KEYS','WEDDING / FRONT ROW',
+ 'BRIDE / NO CAMERAS','BAG 07 / PRIORITY','SALVAGE / CASH OFFER','MONITOR 02 / LIVE','FEEDBACK / RETURN ADDRESS','SIDE B / PLAY IN REVERSE',
+ 'FINAL RELEASE / UNSIGNED','AISLE 06 / DISPLAY ONLY','ACCOUNT / STILL ACTIVE','BISCUIT / FRONT DOOR','LIVE SLOT / 30 SECONDS','B3 / PRIVATE SCREENING'
+];
+
 const voiceovers=[
  "Three idiots on stage. I can take the stairs, or hit the jukebox and let the sprinklers do the encore.",
  "Start the washer, catch the basket and get to the dryer. I swear to God, if somebody took my machine…",
@@ -9729,7 +9928,8 @@ let stopBriefing=()=>{};
 function briefing(n){
  stopBriefing();
  const view=$('venueShot'),button=$('briefPlay'),bar=$('briefBar');
- const voice=new Audio(mediaUrl('assets/audio/brief'+n+'.ogg'));
+ const voice=new Audio(mediaUrl('assets/audio/episode'+n+'.ogg'));
+ $('briefClue').textContent=leads[n];
  voice.volume=Number($('voices').value)/100;
  const reduced=$('motion').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const text=voiceovers[n],split=text.lastIndexOf('. ')+1;
@@ -9738,20 +9938,21 @@ function briefing(n){
  poster.src=mediaUrl('assets/pixel/cut'+n+'.webp');
  let raf=0,active=true,done=false,paused=true,cut=-1,last=0,elapsed=0,silent=false;
  function draw(){
-  const i=elapsed<2?0:elapsed<cueTimes[n]?1:2;
+  const i=elapsed<6?0:elapsed<12?1:elapsed<12+cueTimes[n]?2:3;
   if(i!==cut){
    cut=i;
 
-   $('briefScene').textContent=['ON LOCATION','ENTRY POINT','WATCH OUT'][i];
-   view.style.backgroundPosition=i===2?'center bottom':'center top';
+   $('briefScene').textContent=['ROXY / ON TAPE','FOLLOW THE LEAD','ENTRY POINT','WATCH OUT'][i];
+   $('briefClue').hidden=i!==1;
+   view.style.backgroundPosition=i===3?'center bottom':'center top';
   }
-  const phrase=lines[+(elapsed>=replyTimes[n])];
+  const phrase=i<2?memories[n][i]:lines[+(elapsed>=12+replyTimes[n])];
   if($('briefLine').textContent!==phrase)$('briefLine').textContent=phrase;
-  const progress=elapsed/8;
-  view.hidden=!i||!poster.naturalWidth;
+  const progress=elapsed/20;
+  view.hidden=i<2||!poster.naturalWidth;
   if(!reduced){
-   $('comic').style.transform='scale('+(1.02+progress*.22)+')';
-   view.style.transform='scale('+(i===1?1.19-progress*.2:1+progress*.12)+')';
+   $('comic').style.transform='scale('+(i===1?1.34-(elapsed-6)*.034:1.02+elapsed*.021)+')';
+   view.style.transform='scale('+(i===2?1.26-progress*.2:1+progress*.12)+')';
   }
   bar.value=progress;
  }
@@ -9759,7 +9960,7 @@ function briefing(n){
   paused=true;voice.pause();cancelAnimationFrame(raf);button.textContent='Play';
  }
  function finish(){
-  pause();done=true;elapsed=8;bar.value=1;button.textContent='Replay';
+  pause();done=true;elapsed=20;$('briefClue').hidden=true;bar.value=1;button.textContent='Replay';
   view.hidden=true;$('comic').style.transform='';
   $('briefScene').textContent='READY';$('briefLine').textContent=text;
  }
@@ -9767,7 +9968,7 @@ function briefing(n){
   if(paused||!active)return;
   const now=performance.now();
   elapsed=silent?elapsed+(now-last)/1000:voice.currentTime;last=now;
-  if(elapsed>=8||voice.ended)return finish();
+  if(elapsed>=20||voice.ended)return finish();
   draw();raf=requestAnimationFrame(tick);
  }
  function start(){
@@ -9796,6 +9997,7 @@ function briefing(n){
 }
 function story(index){
  intro=true;
+ (notes.visited??={})[index]=true;inkBook();
  $('chapter').hidden=false;$('menu').hidden=true;
  $('chapter').firstElementChild.classList.toggle('expo',index>=7);
  comicPanel($('comic'),index);
@@ -10054,9 +10256,9 @@ document.addEventListener('mousemove',e=>{
 });
 canvas.onwheel=e=>{e.preventDefault();
   if(duel){
-    const rows=$('burnRows').children;rows[duel.selected].className='';
+    const rows=$('burnRows').children;rows[duel.selected].classList.remove('chosen');
     duel.selected=(duel.selected+(e.deltaY>0?1:-1)+rows.length)%rows.length;
-    rows[duel.selected].className='chosen';return;
+    rows[duel.selected].classList.add('chosen');return;
   }
   if(playing&&!ride&&!stats.slide&&!swap)for(let i=1;i<=weapons.length;i++){
     const next=(slot+i*(e.deltaY>0?1:-1)+weapons.length)%weapons.length;

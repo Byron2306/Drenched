@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     page.add_init_script("""window.Audio=class extends Audio{
         constructor(src){super(src);window.current=this}
     }""")
-    page.goto(Path(sys.argv[1]).resolve().as_uri())
+    page.goto(Path(sys.argv[1]).resolve().as_uri(),timeout=120000)
     page.wait_for_selector('#startBtn:enabled',timeout=60000)
     page.evaluate("document.querySelector('#filmBtn').click()")
     page.click('#skip')
@@ -21,14 +21,14 @@ with sync_playwright() as pw:
         if page.is_visible('#film'):
             page.click('#skip')
         page.wait_for_function('current.readyState>=2 && current.currentTime>0')
-        page.evaluate('current.currentTime=2.25')
-        page.wait_for_selector('#venueShot')
+        page.evaluate('current.currentTime=6.25')
+        page.wait_for_selector('#briefClue')
         page.click('#briefPlay')
         assert page.evaluate('current.paused')
         if n in [0,7,18,22]:
             page.screenshot(path=f'/tmp/brief{n}.jpg')
         page.click('#briefPlay')
-        page.evaluate('current.currentTime=6.8')
+        page.evaluate('current.currentTime=18.8')
         page.wait_for_function("document.getElementById('briefScene').textContent==='WATCH OUT'")
         if n!=18:
             page.click('#briefSkip')

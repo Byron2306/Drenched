@@ -6,6 +6,7 @@ root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-zygote','--disable-gpu','--disable-dev-shm-usage'])
     p=b.new_page(viewport={'width':1280,'height':720})
+    p.set_default_timeout(120000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     def serve(r):
@@ -40,11 +41,12 @@ window.runDebates=()=>{
     burnChoice(e,false);check(!duel,name+' shield');
    }
    activeTower=null;e.locked=false;e.vent=0;cover.length=0;
+   if(r===2&&id%2===0)discoverProof();
    if(id===6&&r===1)e.phase=3;
    if(id===12)e.phase=r+1;
    if((id===13||id===14)&&r)e.phase=2;
    burnChoice(e,false);
-   check(duel?.round===r&&new Set(duel.options).size===3,name+' round '+r);
+   check(duel?.round===r&&new Set(duel.options).size===(r===2&&notes.proof[v]!==undefined?2:3),name+' round '+r);
    answerBurn(duel.options.indexOf(id));
    check(r===2?!e.hp:e.hp>0,name+' hp '+e.hp);
   }
@@ -64,12 +66,19 @@ prepare().then('''))
     p.route('http://local/**',serve)
     p.goto('http://local/index.html')
     p.click('#startBtn')
+    if p.is_visible('#film'): p.click('#skip')
     p.click('#enter')
     p.evaluate('runDebates()')
     p.reload()
     p.click('#bookBtn')
     p.click('#caseCount')
     assert p.locator('.closedCase').count()==24
+    p.click('#journalCount')
+    p.locator('#journal button').first.click()
+    p.wait_for_selector('#journal button[data-live]')
+    p.click('#caseCount')
+    p.locator('#files button').first.click()
+    p.wait_for_selector('#files button[data-live]')
     assert not errors,errors
     print('24 debates, misses, shields, knockouts, TV and ex progression and saved files passed')
     b.close()

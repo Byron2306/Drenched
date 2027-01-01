@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-body{margin:0;background:#100812;color:#fff5da;font:16px system-ui;overflow:hidden;user-select:none}
+body{margin:0;background:#100812;color:#fff5da;font:16px Arial,sans-serif;overflow:hidden;user-select:none}
 canvas,#menu,#hud{position:fixed;inset:0;width:100%;height:100%}
 canvas{image-rendering:pixelated;cursor:none}
 #menu{display:flex;align-items:center}
@@ -92,7 +92,7 @@ body:has(#game) #hud.mapOpen #caption{top:2%}
 #ending:not([hidden]){position:fixed;inset:0;background:#100916;display:grid;place-items:center;text-align:center;align-content:center;gap:10px}
 #sip{height:min(65vh,80vw);aspect-ratio:1;background-size:200% 200%;border:4px solid #ffbb49;box-shadow:8px 8px #942442}
 #credits{color:#ffbe50;font:bold clamp(14px,2.5vh,32px) monospace;letter-spacing:.12em;margin-top:12px}
-#lastLine{font:bold clamp(16px,3.3vh,40px) system-ui;margin:0 0 12px}
+#lastLine{font:bold clamp(16px,3.3vh,40px) Arial,sans-serif;margin:0 0 12px}
 #ending.last{background:#040207}
 #ending.last #sip{display:none}
 #ending.last #credits{color:#ff2b67}
@@ -194,7 +194,7 @@ body.reduced *{animation:none!important;transition:none!important}
 #runs button[aria-pressed=true]{border-color:#56fcff;background:#153344;color:#6afcff}
 #runs button:disabled{opacity:.65;cursor:not-allowed}
 #runs button:enabled:hover,#runs button:focus-visible{background:#662449;border-color:#ff5298}
-#replays small{display:block;font:500 13px/1.35 system-ui;letter-spacing:0;text-transform:none;color:#eadff0;margin-top:6px}
+#replays small{display:block;font:500 13px/1.35 Arial,sans-serif;letter-spacing:0;text-transform:none;color:#eadff0;margin-top:6px}
 #medalCount{font:bold 19px monospace;color:#ff699f;text-transform:uppercase}
 #medals div{font-size:14px;background:#171125;border-left-color:#59436a;color:#c8b4d9}
 #medals .won{border-color:#df963d;color:#ffcf55;background:#342031}
@@ -258,7 +258,7 @@ body.reduced *{animation:none!important;transition:none!important}
 #strip{position:absolute;top:5%;left:3%;display:flex;font:bold clamp(10px,1vw,16px) monospace;letter-spacing:.09em}
 #strip span{background:#0c0926eb;padding:.45em .75em}
 #strip #briefNumber{background:#ff3975;color:#09021e}
-#briefCaption{padding:16px 5% 8px;min-height:6.6em;font:bold clamp(15px,1.38vw,22px)/1.4 system-ui;color:#fff8e2}
+#briefCaption{padding:16px 5% 8px;min-height:6.6em;font:bold clamp(15px,1.38vw,22px)/1.4 Arial,sans-serif;color:#fff8e2}
 #briefCaption b{font:900 .85em monospace;letter-spacing:.1em;margin-right:.55em}
 #briefControls{display:flex;align-items:center;gap:12px;padding:8px 5% 18px}
 #briefControls #briefBar{flex:1;min-width:0;height:6px;accent-color:#63f8ff}
@@ -279,7 +279,7 @@ body.reduced *{animation:none!important;transition:none!important}
 /* Book of Burn */
 #menu:not(.overlay) #bookBtn{grid-column:1/-1;color:#ffdc73;border-color:#d85273}
 #menu:not(.overlay) #bookBtn:hover{color:#111}
-#book{background:#ffefca;color:#28142a;border:5px solid #401e41;box-shadow:7px 7px #ff3c75;font:600 clamp(14px,1.2vw,18px)/1.35 system-ui}
+#book{background:#ffefca;color:#28142a;border:5px solid #401e41;box-shadow:7px 7px #ff3c75;font:600 clamp(14px,1.2vw,18px)/1.35 Arial,sans-serif}
 #book h2{color:#a01043;text-shadow:none}
 #book p{margin:.6em 0;text-shadow:none}
 #book strong,#book b{color:#991048}
@@ -307,7 +307,20 @@ body.reduced *{animation:none!important;transition:none!important}
 #book{background:radial-gradient(circle at 88% 17%,transparent 43px,#a76c3533 44px 47px,transparent 50px),#ffefca}
 
 #caseTab{margin:14px 0;border-block:2px solid #991048}
-#caseCount{cursor:pointer;padding:10px;color:#991048;font:900 italic 1.2em system-ui;text-transform:uppercase}
+#caseCount{cursor:pointer;padding:10px;color:#991048;font:900 italic 1.2em Arial,sans-serif;text-transform:uppercase}
 #caseTab[open]~#pages{display:none}
 #files .closedCase{border-left:5px solid #098078}
 #files .closedCase h3:after{content:' SILENCED';display:inline-block;transform:rotate(-6deg);color:#a01043;border:2px solid;padding:2px 6px;margin-left:8px;font:900 13px monospace}
+#evidence,#briefClue{position:absolute;right:5%;top:23%;max-width:48%;transform:rotate(3deg);background:#ffefca;color:#200e2d;box-shadow:4px 5px #ed2260;padding:.65em .9em;font:900 1.75vw/1.28 monospace;z-index:1;text-align:left}
+#evidence:empty{display:none}
+#briefClue{top:auto;bottom:12%;max-width:84%;font-size:clamp(11px,1.1vw,17px)}
+#journalTab{margin:12px 0;border-block:2px solid #15647a}
+#journalCount{cursor:pointer;color:#134965;padding:10px;font:900 italic 1.2em Arial,sans-serif;text-transform:uppercase}
+#journalTab[open]~#pages{display:none}
+#journal{display:grid;gap:14px;padding-bottom:12px}
+#journal article{padding:15px 20px;text-align:left;background:#fff9e3;border-left:4px solid #ed2260;box-shadow:2px 3px #72352044}
+#journal h3{color:#0e3959;margin:0}
+#journal i{display:block;color:#991048}
+#journal button,#files button{display:block;background:#162143;color:#72ffff;margin:12px 0;padding:9px 12px}
+#journal button[data-live],#files button[data-live]{background:#9e1741;color:white}
+#exchange li.missed:not(.chosen){color:#ffa8c4}

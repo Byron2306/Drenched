@@ -1,4 +1,10 @@
-# Drenched · R34.2 The Last Word
+# Drenched · R35 On the Record
+
+Roxy's last shift at the Dive opens a new 72-second cut. Each of the 24 illustrated chapters runs for 20 seconds. Roxy tells you why she's there before the route briefing. Skip to the objectives or enter immediately.
+
+**J → Roxy’s tapes** replays visited chapters in campaign order. A venue receipt unlocks a handwritten note and removes a decoy in that venue's last debate round. A check or cross beside an answer records your own previous experiments. Boss files replay the winning punchline after a verbal knockout. The final credits return to the Dive.
+
+## R34.2 The Last Word
 
 **J → Boss files** tracks 24 opponents. Aim at a boss and press **G** once per round. Choose an opening, answer the rebuttal, then use their own receipt to deliver the last word. You get 10 seconds per exchange and 12 on the final choice. A miss brings their next attack forward. Winning two exchanges reveals their receipt, or you can investigate the venue early. Boss shields, phase changes and arena objectives still apply. At full Patience **F** spends your snap to win the current exchange.
 
@@ -19,7 +25,7 @@ Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R34.2.html`. Run `python tools/test_intro.py Drenched-R34.2.html` and `python tools/test_briefings.py Drenched-R34.2.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R35.html`. Run `python tools/test_intro.py Drenched-R35.html` and `python tools/test_briefings.py Drenched-R35.html` with Playwright and Chromium.
 
 ## R32.1 First Warning
 
