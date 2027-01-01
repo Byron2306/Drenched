@@ -427,7 +427,7 @@ function supportStep(e,dt){
    e.wait=3+e.type*.52;
   }
  }else if(d>6+e.type)pursue(e,dt);
- else if(e.wait<=0){e.wind=.8;e.aim=Math.atan2(dy,dx)}
+ else if(e.wait<=0){e.wind=.8;e.aim=readStrafe(e)}
  else{
   e.age+=dt;
   const advance=d<2?-1:0,strafe=e.side*Math.cos(e.age*1.4);
@@ -1386,7 +1386,7 @@ function hose(){
   for(const e of enemies)if(e.hp>0)probe(e,e===guru?.57:.31,0,e===guru?2:1.14);
   for(let i=cups.length-1;i>=0;i--){
    const b=cups[i],x=b.x-player.x,y=b.y-player.y,d=x*dx+y*dy;
-   if(d>0&&d<end&&Math.abs(x*dy-y*dx)<.29&&Math.abs(origin+pitch*d-feet(b)-b.height)<.36){
+   if(!b.rebound&&d>0&&d<end&&Math.abs(x*dy-y*dx)<.29&&Math.abs(origin+pitch*d-feet(b)-b.height)<.36){
     scatter(b.x,b.y,b.height,9,aqua);cups.splice(i,1);
    }
   }
@@ -1414,7 +1414,7 @@ function hose(){
   }
   else{
    const before=a.hp;
-   soak(a,focus?3:2,4);
+   soak(a,focus?3:2,4,'hose');
    if(a===guru||a.hp>=before||((level===21||level===22)&&!a.extra))continue;
    if(a.hp<=0){if(full&&!a.throwTo)a.launch=true;continue}
    const theta=Math.atan2(a.y-player.y,a.x-player.x);
@@ -6420,7 +6420,8 @@ function verdict(i){
   burnNotice('OBJECTION  /  '+cases[id][1].toUpperCase()+' GETS THE NEXT SHOT',3);
  }else{
   notes.wins++;stats.burns=(stats.burns||0)+1;
-  e.exposed=clock+3.5;
+  breakBrace(e,0);
+  e.exposed=clock+[3.5,1.45,.92][difficulty];
   if(round===1)file.proof=true;
   e.argument=Math.min(2,round+1);
   // Advance at most one scripted phase. Leave the knockout for the exhibit.
@@ -6777,23 +6778,176 @@ function footwork(e,dt){
  }
  return false;
 }
+// Short-lived observations belong to this encounter, never the campaign save.
+// Only a visible group gets a read. Its plan fixes positions at the callout.
+let tactics;
+function resetTactics(){
+ tactics={scan:0,next:0,still:0,back:0,strafe:0,jet:0,read:'',actors:[],boss:null};
+}
+function combatView(e,range){
+ if(!e||e.hp<=0||e.hidden||e.echo||e.node||e.drone||frozen(e))return false;
+ if(level===9&&floorAt(player)!==floorAt(e))return false;
+ if(level===21&&(e.extra?e.section:e.type)!==exZone(player.x,player.y))return false;
+ if(level===22&&(stats.live==='poll'||(e.extra?e.section:e.type)!==tvZone(player.y)))return false;
+ const x=e.x-player.x,y=e.y-player.y,d=Math.hypot(x,y);
+ return d>.05&&d<range&&clearLine(player,e)&&!behindCover(e,x,y,d);
+}
+function bossWindow(e){
+ if(level===21)return e.started&&!e.hidden&&e.type===exZone(player.x,player.y)&&
+  !(e.type===0&&stats.broken<2||e.type===1&&!(clock<e.open));
+ if(level===22)return stats.live==='duel'&&stats.round===e.type&&tvZone(player.y)===e.type;
+ return arena&&!activeTower&&!e.locked&&!e.casting&&!(clock<e.vent)&&
+  !(level===11&&e.phase===3&&clock>=e.open);
+}
 function bossJet(e,amount){
- if(!difficulty||e.exposed>clock||e.locked||activeTower||e.casting||clock<e.vent)return amount;
- // After the opening burst a boss braces. Bite again after letting the jet go cold.
- if(!(clock<e.jetUntil))e.jetCount=0;
- e.jetUntil=clock+.85;
- if(++e.jetCount<=3)return amount;
- if(e.jetCount===4)burnNotice('BRACED  /  SWITCH OR BURN',1.3);
- if(difficulty===2&&e.jetCount%10===5&&arena&&clearLine(e,player)&&cups.length<24){
-  const a=Math.atan2(player.y-e.y,player.x-e.x);
-  shootCup(e,a+.23,'mic');shootCup(e,a-.23,'mic');
+ if(!difficulty||!bossWindow(e))return amount;
+ tactics.boss=e;
+ const hard=difficulty===2;
+ // Successful arguments and a deliberate weapon swap each buy a short burst.
+ if(e.exposed>clock||e.cracked>clock)return amount;
+ if(!(clock<e.jetUntil)||e.jetLoad==null){e.jetLoad=0;e.jetChip=0}
+ e.jetUntil=clock+(hard?1.85:1.35);
+ const limit=hard?7:11;
+ if(e.jetLoad<limit){
+  const hit=Math.min(amount,limit-e.jetLoad);
+  e.jetLoad+=hit;return hit;
  }
- return difficulty===2?(e.jetCount%2?1:0):1;
+ if(!(clock<e.returnReady)&&!e.returnAt&&cups.length<20&&combatView(e,11)){
+  e.returnAt=clock+(hard?.78:1.04);
+  e.returnAim=Math.atan2(player.y-e.y,player.x-e.x);
+  e.returnReady=clock+(hard?3.6:5);
+  window.sfx.play('metal');
+ }
+ // Chip is time limited even during rage, and shared by both high-flow weapons.
+ if(clock<e.jetChip)return 0;
+ e.jetChip=clock+(hard?.46:.29);
+ return 1;
+}
+function braced(e){
+ return e.jetUntil>clock&&e.jetLoad>=(difficulty===2?7:11);
+}
+function breakBrace(e,duration){
+ e.jetUntil=e.jetLoad=e.returnAt=0;
+ e.cracked=clock+duration;
+}
+function returnFire(e){
+ if(!e.returnAt)return;
+ if(!bossWindow(e)||e.hp<=0||e.stun>0){e.returnAt=0;return}
+ if(clock<e.returnAt||duel?.e===e)return;
+ e.returnAt=0;
+ if(cups.length>20||!combatView(e,12))return;
+ const a=e.returnAim;
+ const ricochet=angle=>{
+  shootCup(e,angle,'water');cups[cups.length-1].rebound=true;
+ };
+ ricochet(a);
+ if(difficulty===2){ricochet(a-.27);ricochet(a+.27)}
+ window.sfx.play('squirt');
+}
+function tacticalStep(){
+ const t=tactics;
+ if(!difficulty)return;
+ if(t.boss){
+  if(t.boss.hp<=0)t.boss=null;
+  else returnFire(t.boss);
+ }
+ if(clock<t.scan||clock<balance[difficulty].delay)return;
+ t.scan=clock+.24;
+ const team=t.actors;team.length=0;
+ for(const e of enemies){
+  if(principal(e)||e.order||level===23&&stats.run===1&&e.type===0||!(e.alert||e.engaged)||e.wind>0||e.rush>0||e.bait||e.baitRun||
+     e.foam>0||e.stun>0||e.exposed>clock||e.backOff>clock||e.dodgeEnd>clock||
+     level===0&&stats.jukebox&&e.crew||level===20&&stats.mirror&&e.copy!==undefined||
+     !combatView(e,8))continue;
+  team.push(e);
+  if(team.length===6)break;
+ }
+ const moving=Math.hypot(lateralX,lateralY);
+ // A change of direction actively erases the previous prediction.
+ const side=lateralY*cos-lateralX*sin,seen=team.length>0;
+ t.strafe=clamp(t.strafe*.73+(seen&&Math.abs(side)>1?Math.sign(side):0),-3,3);
+ t.back=clamp(t.back+(seen&&lateralX*cos+lateralY*sin<-.9?1:-2),0,6);
+ t.still=clamp(t.still+(seen&&moving<.45?1:-2),0,8);
+ t.jet=clamp(t.jet+(seen&&held&&!refill&&[4,6,12].includes(slot)?1:-2),0,6);
+ t.read=!seen?'':refill>0?'RELOAD':t.jet>=3?'SPLIT':t.back>=3?'CHASE':
+  Math.abs(t.strafe)>1.9?'CUT OFF':t.still>=5?'PIN':'';
+ if(clock<t.next||team.length<2||!t.read&&difficulty===1||duel||stats.driving||stats.bird||stats.parade)return;
+ const hard=difficulty===2;
+ const plan=t.read||'FLANK';
+ const distance=e=>(player.x-e.x)**2+(player.y-e.y)**2;
+ team.sort((a,b)=>distance(a)-distance(b));
+ const front=team[0],rear=team[team.length-1];
+ const right=t.strafe<0?-1:1;
+ const run=plan==='RELOAD'||plan==='CHASE';
+ const width=plan==='SPLIT'?2.8:1.65;
+ const assign=(e,role,wing,delay)=>{
+  e.order={role,start:clock+delay,end:clock+delay+(hard?1.08:.84),
+   x:player.x+clamp(lateralX*.55,-1.65,1.65)-sin*wing,
+   y:player.y+clamp(lateralY*.55,-1.65,1.65)+cos*wing};
+ };
+ assign(front,run?'PRESS':'FLANK',run?0:width*right,0);
+ if(hard&&team.length>2)assign(team[1],'FLANK',-width*right,.28);
+ if((hard||plan==='PIN')&&distance(rear)>8&&cups.length<16){
+  assign(rear,'COVER',0,0);
+  rear.order.end=clock+(hard?.88:1.12);
+  rear.order.aim=Math.atan2(rear.order.y-rear.y,rear.order.x-rear.x);
+ }else assign(rear,'FLANK',-width*right,.32);
+ t.next=clock+(hard?3.25:5.2);
+ t.call=plan;t.until=clock+1.05;
+}
+function followOrder(e,dt){
+ const o=e.order;
+ if(!o)return false;
+ if(e.foam>0||e.stun>0||e.wind>0||e.rush>0||e.bait||e.baitRun||e.exposed>clock||
+   e.dodgeEnd>clock||e.backOff>clock||frozen(e)||e.hidden||duel?.e===e||
+   level===0&&stats.jukebox&&e.crew||level===20&&stats.mirror&&e.copy!==undefined||
+   level===9&&floorAt(e)!==floorAt(player)||level===22&&(stats.live==='poll'||e.section!==tvZone(player.y))||
+   level===21&&e.section!==exZone(player.x,player.y)){
+  e.order=null;return false;
+ }
+ if(clock<o.start)return false;
+ if(e.detour>clock||stats.driving||stats.parade||stats.bird){e.order=null;return false}
+ const d=Math.hypot(e.x-player.x,e.y-player.y);
+ if(clock>=o.end||d<1.1){
+  e.order=null;
+  if(o.role==='COVER'&&d>=1.1&&cups.length<20&&combatView(e,9)){
+   shootCup(e,o.aim,'water');window.sfx.play('squirt');e.wait=1.35;return true;
+  }
+  return false;
+ }
+ e.age+=dt;e.wait=Math.max(0,e.wait-dt);
+ if(o.role==='COVER')return true;
+ const x=o.x-e.x,y=o.y-e.y,len=Math.hypot(x,y);
+ if(len<.24){e.order=null;return false}
+ const step=dt*(o.role==='PRESS'?3.35:2.72)*balance[difficulty].pace/len;
+ const u=e.x,v=e.y;
+ move(e,x*step,y*step,.18);
+ if(u===e.x&&v===e.y){e.order=null;return false}
+ return true;
+}
+function tacticalHUD(){
+ const t=tactics,e=t.boss;
+ if(!difficulty||!t||duel||keys.has('tab'))return;
+ let label='',color=aqua;
+ if(e&&e.hp>0&&bossWindow(e)){
+  if(e.returnAt){label='RETURN FIRE / MOVE';color=orange}
+  else if(e.exposed>clock||e.cracked>clock)label='OPEN '+(Math.max(e.exposed||0,e.cracked||0)-clock).toFixed(1);
+  else if(braced(e)){label='BRACED / PUMP OR G';color=pink}
+ }
+ if(!label&&t.until>clock){label='PACK / '+t.call;color=orange}
+ if(!label)return;
+ const x=(w-label.length*6)>>1;
+ box(x-4,7,label.length*6+8,13,ink);type(label,x,10,color);
 }
 
-function soak(e,amount,weapon){
-  if(weapon===6&&principal(e)&&amount<=12&&e.hp>0){
-   amount=bossJet(e,amount);if(!amount)return;
+function soak(e,amount,weapon,stream=null){
+  if(difficulty&&principal(e)&&e.hp>0){
+   if(weapon===6||stream==='hose'){
+    amount=bossJet(e,amount);if(!amount)return;
+   }else if(weapon===1&&stream==='pump'&&braced(e)&&bossWindow(e)){
+    breakBrace(e,difficulty===2?1.15:1.48);
+    window.sfx.bell(1);
+   }
   }
   if(level===23&&e===guru)return apexHit(amount);
   if(level===22&&!e.extra)return tvHit(e,amount);
@@ -6899,7 +7053,7 @@ function soak(e,amount,weapon){
 }
 function remark(event){if(level>=10)return;if(level===9){if(event===2)window.sfx.call(217);return}if(level===8){window.sfx.call([192,195,191,188,190][event]);return}window.sfx.quip(level===7?[128,128,127,128,128][event]:level===6?[102,101,101,102,102][event]:level===5?[75,77,76,78,79][event]:level===4?[56,50,57,56,58][event]:29+5*level+event)}
 function reset(){
-  resetBurn();
+  resetBurn();resetTactics();
   ride=null;$('lift').hidden=true;
   openingVolley=guardUntil=slow=finishTime=0;difficulty=Number($('difficulty').value);
   patience=rage=meltdowns=0;lastCheck='';$('snap').hidden=true;
@@ -7000,8 +7154,8 @@ function move(a,dx,dy,r){
 // No hard ammo gates. Pressure is paid in time and position.
 const balance=[
  {damage:.55,fill:.72,pace:.83,grace:.55,delay:2.3,hint:'Gentle pursuit • Fast refills • Longer recovery after a hit'},
- {damage:1,fill:1,pace:1,grace:.21,delay:1.7,hint:'Standard pursuit • Quick top-ups • Chain three soaks for water'},
- {damage:1.35,fill:1.14,pace:1.14,grace:.09,delay:1.15,hint:'Flanking packs • Committed attacks • Bosses brace against the hydrant'}
+ {damage:1,fill:1,pace:1,grace:.21,delay:1.7,hint:'Packs punish habits • Pump breaks a boss brace • G opens a damage window'},
+ {damage:1.28,fill:1.09,pace:1.19,grace:.16,delay:1.15,hint:'Crossfire • Predictive rushes • Dodge return fire or break the brace with your pump'}
 ];
 let fillTime=1,guardUntil=0,openingVolley=0;
 // Stagger newly alerted groups. Existing attack animations and boss clocks stay in sync.
@@ -7096,7 +7250,7 @@ function drawBalloon(b){
     ctx.drawImage(art.props[b.duck?167:b.kind==='chair'?173:171],x-size*.5,y-size*.5,size,size);return;
   }
   if(b.geyser)return geyserFX(b,x,y,scale,dot);
-  if(b.kind==='water'&&!b.life){dot(x,y,.15*scale,'#ff465b');dot(x,y,.09*scale,'#fff69c');return}
+  if(b.kind==='water'&&!b.life){if(b.rebound)dot(x,y,.195*scale,'#ffae30');dot(x,y,.15*scale,'#ff465b');dot(x,y,.09*scale,'#fff69c');return}
   if(b.soda&&!b.life){
     if(x<0||x>=w||depth[x|0]<b.z)return;
     const size=scale*.39;
@@ -7191,7 +7345,7 @@ function fire(){
     if(slot===4||slot===6){
       for(let i=cups.length-1;i>=0;i--){
         const b=cups[i],x=b.x-player.x,y=b.y-player.y,d=x*dx+y*dy;
-        if(d>.1&&d<Math.min(nearest,maxRange)&&Math.abs(x*dy-y*dx)<.26&&Math.abs(player.pitch*d)<.32){
+        if(!b.rebound&&d>.1&&d<Math.min(nearest,maxRange)&&Math.abs(x*dy-y*dx)<.26&&Math.abs(player.pitch*d)<.32){
           scatter(b.x,b.y,b.height,16,'#ffe253');cups.splice(i,1);
         }
       }
@@ -7267,7 +7421,7 @@ function fire(){
     if(level===2 && e.type===1)window.sfx.quip(8);
     if(slot===11){e.bubbles=clock+.5;soak(e,damage*2,4);continue}
     if(slot===2)e.foam=2.7;
-    soak(e,slot===6?damage*3:slot===2?2*boost:damage,slot);
+    soak(e,slot===6?damage*3:slot===2?2*boost:damage,slot,slot===1?'pump':null);
   }
 }
 // Heavy guards commit to one heading. A miss gives Roxy time to counter.
@@ -7299,7 +7453,9 @@ function guard(e,dt,dx,dy,d){
   }else if(e.wind>0){
     if((e.wind-=dt)<=0){e.rush=.98;window.sfx.play('pump')}
   }else if(e.wait<=0){
-    e.wind=.83;e.vx=-dx/d;e.vy=-dy/d;window.sfx.play('grunt');
+    e.wind=difficulty===2?.72:.83;
+    const heading=readStrafe(e);
+    e.vx=Math.cos(heading);e.vy=Math.sin(heading);window.sfx.play('grunt');
   }else if(d>1.15){
     e.age+=dt;move(e,-dx/d*dt*.8,-dy/d*dt*.8,.17);
   }
@@ -7327,13 +7483,14 @@ const cups=[];
 let lateralX=0,lateralY=0;
 function readStrafe(e){
  const dx=player.x-e.x,dy=player.y-e.y;
- const lead=difficulty===2&&e!==guru?Math.min(.48,Math.hypot(dx,dy)/9):0;
+ const tracked=Math.abs(tactics.strafe)>1.9||tactics.back>=3;
+ const lead=e===guru||!difficulty?0:difficulty===2?Math.min(tracked?.7:.4,Math.hypot(dx,dy)/8):tracked?.27:0;
  return Math.atan2(dy+lateralY*lead,dx+lateralX*lead);
 }
 function toss(e,dt,dx,dy,d){
   if(e.wind>0){
     if((e.wind-=dt)<=0){
-      const aim=difficulty===2&&e.lead!=null?e.lead:Math.atan2(-dy,-dx);
+      const aim=difficulty&&e.lead!=null?e.lead:Math.atan2(-dy,-dx);
       cups.push({x:e.x,y:e.y,vx:Math.cos(aim),vy:Math.sin(aim),height:.79,age:0,soda:true});
       window.sfx.play('squirt');e.wait=2.35;
     }
@@ -7461,6 +7618,7 @@ function update(dt){
   window.sfx.jet(stats.driving?Math.abs(stats.motor)>1:(slot===4||slot===6||slot===12)&&held&&!refill&&flash>0,pumping?linePressure:0);
   effectsStep(dt);projectiles(dt);sodaStep(dt);
   mist-=dt;
+  tacticalStep();
   for(const e of enemies){
     if(level===12&&e.echo&&clock>e.expiry)e.hp=0;
     if(e.hp<=0){
@@ -7473,7 +7631,7 @@ function update(dt){
       if(level===4&&e===guru&&e.dead>6.5)window.sfx.quip(62);
       continue;
     }
-    if(footwork(e,dt))continue;
+    if(followOrder(e,dt)||footwork(e,dt))continue;
     if(level===23){conAI(e,dt);continue}
     if(level===21||level===22){if(e.extra)supportStep(e,dt);continue}
     if(level===20&&stats.mirror&&e.copy!==undefined&&!frozen(e)){
@@ -8704,7 +8862,7 @@ function sprite(a){
     }else ctx.drawImage(img,sx,sy,sw,sh,left,drawY,dw,dh);
     if(gag)knockout(a,cx,foot,dh);
     if(d<10&&(a.hp>0||a.quit&&a.dead<1)){
-     const label=a.quit?'OWNED':a.laughUntil>clock?'HA HA!':a.bait?'RUSH!':a.exposed>clock?'BURNED':a.dodgeEnd>clock?'DODGE':a.confident>clock?'SMUG':a.regular?.past&&d<6?regulars[persona(a)][0].toUpperCase():'';
+     const label=a.quit?'OWNED':a.order?.role==='COVER'?'INCOMING':a.order?.role==='PRESS'?'PRESS':a.order?'FLANK':a.laughUntil>clock?'HA HA!':a.bait?'RUSH!':a.exposed>clock?'BURNED':a.dodgeEnd>clock?'DODGE':a.confident>clock?'SMUG':a.regular?.past&&d<6?regulars[persona(a)][0].toUpperCase():'';
      if(label&&depth[clamp(Math.floor(cx),0,w-1)]>=d-.1){
       const x=Math.round(cx-label.length*3),y=Math.max(4,Math.round(foot-dh-14));
       box(x-2,y-2,label.length*6+4,12,ink);type(label,x,y,a.bait||a.confident>clock?orange:pink);
@@ -9463,7 +9621,7 @@ function render(){
     ctx.fillStyle=hit>0?'#ffae30':brightSight?'#efff44' :'#eeffff';ctx.fillRect(4,0,3,1);
   }
   ctx.restore();
-  overlay();
+  overlay();tacticalHUD();
   if(runMode!=='story'&&!keys.has('tab')){
    const label=timedRun()?(runMode==='daily'?'DAILY ':'RUSH ')+Math.max(0,Math.ceil(secondsLeft()))+'S':
      runMode==='plus'?'NG+':runMode==='glass'?'ONE HIT':'FUSE';
@@ -9761,6 +9919,8 @@ function restoreRun(r){
  inventory=r.inventory;entryGear=r.entryGear;
  Object.assign(player,r.player);slot=r.slot;tanks=r.tanks;tanks[7]??=1;tanks[8]??=8;tanks[9]??=1;tanks[10]??=3;tanks[11]??=48;tanks[12]??=96;cards=r.cards;map=r.map;props=r.props;
  enemies.splice(0,enemies.length,...r.enemies);stats=r.stats;stats.band=-1;clock=r.clock;
+ // Resume with a fresh read, never an unseen queued shot.
+ for(const e of enemies){e.order=null;e.returnAt=0}
  if(level>=12||(inventory&2048)){stats.slicks??=[];stats.pressure??=0;stats.vx??=0;stats.vy??=0}
  patience=r.patience;rage=r.rage||0;meltdowns=r.meltdowns;chain=r.chain;chainUntil=r.chainUntil;
  boosted=r.boosted;cacheOpen=r.cacheOpen;secrets=r.secrets;addPassage();arena=r.arena;
@@ -9788,6 +9948,7 @@ function restoreRun(r){
  if(level===15&&stats.drop)window.sfx.track("drop");
  else if(level<16&&arena&&guru.hp>0)window.sfx.track(level===14?'cruise':level===13?'airport':level===12?'wedding':level>=9?'review':level>=6?'studio':'apex');
  if(rage)window.sfx.resumeFury();
+ tactics.boss=enemies.find(e=>principal(e)&&braced(e)&&bossWindow(e));
  tell('CHECKPOINT RESTORED');hud();
 }
 function records(){

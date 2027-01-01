@@ -1,4 +1,12 @@
-# Drenched · R36 Emotional Damage
+# Drenched · R37 Get Good, Sweetheart
+
+On Bad Day, visible groups react to repeated strafing, retreating, standing still, spraying and reloading. On Absolutely Fucking Not, up to three attackers can also coordinate without waiting for a habit. They commit to a destination or firing angle at the warning. Change direction, get behind cover or interrupt the enemy marked INCOMING. Reads decay during play and reset on a new level or checkpoint restore. Just Browsing keeps the gentler solo AI.
+
+The hydrant and industrial fire hose share a boss brace on the two higher difficulties. After 11 points of stream damage on Bad Day or 7 on the hardest setting, sustained jets only chip away at the guard. Let the stream cool for 1.35 or 1.85 seconds, land a pump hit, or win a G exchange to reopen the target. When RETURN FIRE appears, dodge or get behind a wall. Orange-ringed shots punch through a continuous stream. Existing arena objectives and shields still apply.
+
+Run `python tools/test_combat.py` with Playwright and CHROMIUM set to the browser executable. The test checks attack reads, cover, counter timing and the 24 debate opponents in scripted combat setups.
+
+## R36 Emotional Damage
 
 Open **J → Repeat offenders** to see who remembers you. The first regular of each personality you confront per venue can carry a grudge into another venue. Each file keeps the last successful line, location, witnesses, wins, walkouts and misses on this browser. Reusing the remembered line on the first exchange gives him a dodge. Boss debates stay separate.
 
@@ -33,7 +41,7 @@ Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R36.html`. Run `python tools/test_intro.py Drenched-R36.html` and `python tools/test_briefings.py Drenched-R36.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R37.html`. Run `python tools/test_intro.py Drenched-R37.html` and `python tools/test_briefings.py Drenched-R37.html` with Playwright and Chromium.
 
 ## R32.1 First Warning
 
