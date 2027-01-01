@@ -18,7 +18,7 @@ window.agencyTest=()=>{
  const check=(x,msg)=>{if(!x)throw Error(msg)};
  const at=(x,y)=>Object.assign(player,{x:x+.5,y:y+.5,dir:-Math.PI/2,pitch:0});
  check(level===24&&campaign[21]===24&&campaign[22]===23,'order');
- check(secrets.length===3&&enemies.length===23,'roster');
+ check(secrets.length===3&&enemies.length===31,'roster');
  const reachableCell=(x,y)=>route({x:player.x,y:player.y,goal:y*64+x})!==-1;
  check(reachableCell(23,8),'approach');
  for(let j=0;j<45;j++)update(1/60);
@@ -43,6 +43,10 @@ window.agencyTest=()=>{
   for(const p of props)if(p.sent&&!p.used)check(tile(p.x,p.y)==='.','wall');
  }
  check(stats.safe===4,'evac '+stats.safe);
+ const old=structuredClone(snap);
+ delete old.stats.studio;
+ localStorage.setItem(saveKey+24,JSON.stringify(old));reset();restoreRun(readSlot(24));
+ check(stats.studio===2&&stats.cut&&stats.safe===4&&!guru,'refit');
  at(23,45);agencyUse();check(!playing&&advance===23&&readSlot(23),'handoff');
 };
 prepare().then('''))

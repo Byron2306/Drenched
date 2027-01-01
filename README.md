@@ -1,4 +1,13 @@
-# Drenched · R39A Running Water
+# Drenched · R39B Line of Sight
+
+Negative Space now has a freight entrance, breakable darkroom shortcut, offset runway, elevated casting rooms, sunken rehearsal pit and lighting gantry. Look away from the photographer, sidestep the director’s spray and bait the bouncer into a wall. Technicians can raise the alarm until you cut the feed. The four studio roles have dedicated artwork. Press **Tab** to locate the crew and **E** to guide each woman to safety.
+
+Older in-progress agency saves restart at the loading bay with inventory, health, uplink progress and anyone already dispatched counted safe. Enemy positions, damage to scenery and secrets reset for the new floor plan. Other venue save IDs are unchanged.
+
+- `python tools/test_sight.py` checks enemy starts, rendered turns, depth masks, camera clearance and wall collisions. A missing stride flag previously produced an invalid source rectangle during side turns.
+- `python tools/test_agency.py` checks the revised map, escape routes, checkpoint migration and campaign handoff.
+
+## Drenched · R39A Running Water
 
 **Negative Space** is chapter 22 of 25, between Influencer Island and The Manosphere. Nia uses the booking calendar to alert Roxy that a modelling agency has locked four women inside and forced them to appear on camera. Previous chapters keep their save IDs.
 
