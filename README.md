@@ -1,4 +1,12 @@
-# Drenched · R38B Losing Face
+# Drenched · R38C Moist
+
+Shoot a blue tank to knock nearby hecklers back or a pink one to cover them in foam. One Squirter hit starts a leak. A second hit or a Pump blast ruptures the tank. Clear lines of sight let the pressure break nearby glass and set off more tanks. Wrecks are walkable. Boss shields and campaign objective counters stay separate.
+
+Fresh starts place five tanks per venue. Existing mid-level saves retain their original layouts. Water leaves reflective patches that dry in about seven seconds. Glass, paper, metal and wood break into different debris. Look for alternating twin jets, a five-way Pump fan, a pulsing hose, a charging BFG and a wobbling explosive duck.
+
+Run `CHROMIUM=/path/to/chromium python tools/test_moist.py` with Playwright. The scripted sweep checks placement, damage states, wet floor expiry, collision removal, save restoration and weapon rendering. Output goes to `VIEWS` (default `/tmp/moist`).
+
+## Drenched · R38B Losing Face
 
 Catch a heckler mid-boast with G. Each of the eight Book of Burn personalities has a smug and a mortified portrait. Boss exchanges use the boss's own frames. The three original Dive hecklers and four Hell enemies have 28 additional full-body frames for gloating, laughing, humiliation and water impacts, including their appearances as delegates.
 
@@ -55,7 +63,7 @@ Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R38B.html`. Run `python tools/test_intro.py Drenched-R38B.html` and `python tools/test_briefings.py Drenched-R38B.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R38C.html`. Run `python tools/test_intro.py Drenched-R38C.html` and `python tools/test_briefings.py Drenched-R38C.html` with Playwright and Chromium.
 
 ## R32.1 First Warning
 
