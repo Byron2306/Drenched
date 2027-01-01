@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     def serve(r):
-        path=root/r.request.url.split('local/')[1]
+        path=root/r.request.url.split('local/')[1].split('?')[0]
         if path.name!='main.js':
             return r.fulfill(path=str(path))
         r.fulfill(content_type='text/javascript',body=path.read_text().replace('prepare().then(','''

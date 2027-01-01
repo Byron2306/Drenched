@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: errors.append(str(e)))
 
     def serve(route):
-        path = root / route.request.url.split('local/')[1]
+        path = root / route.request.url.split('local/')[1].split('?')[0]
         if path.name == 'main.js':
             route.fulfill(content_type='text/javascript',body=path.read_text().replace(
                 'prepare().then(', """window.finishTest=title=>{

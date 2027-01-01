@@ -26,6 +26,7 @@ for path in paths:
     data=base64.b64encode((root/path).read_bytes()).decode()
     assets.append(f'<script type="application/octet-stream" data-path="{path}" data-mime="{mime}">{data}</script><script>unpackAsset()</script>')
 html=(root/'index.html').read_text()
+html=html.replace("src/main.js?v=37","src/main.js")
 css=(root/'src/style.css').read_text()
 for name in ['cover.jpg','spill.jpg']:
     css=css.replace('../assets/pixel/'+name,uri('assets/pixel/'+name))
