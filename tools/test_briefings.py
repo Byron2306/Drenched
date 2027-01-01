@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     page.wait_for_selector('#startBtn:enabled',timeout=60000)
     page.evaluate("document.querySelector('#filmBtn').click()")
     page.click('#skip')
-    for n in range(24):
+    for n in range(25):
         page.select_option('#venue',str(n))
         page.click('#startBtn')
         if page.is_visible('#film'):
@@ -38,5 +38,5 @@ with sync_playwright() as pw:
         page.click('#back')
         assert page.evaluate("current.paused && !current.hasAttribute('src')")
     assert not errors,errors
-    print('24 / 24 offline briefings passed')
+    print('25 / 25 offline briefings passed')
     browser.close()

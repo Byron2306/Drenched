@@ -1,4 +1,21 @@
-# Drenched · R38E Spill the Tea
+# Drenched · R39A Running Water
+
+**Negative Space** is chapter 22 of 25, between Influencer Island and The Manosphere. Nia uses the booking calendar to alert Roxy that a modelling agency has locked four women inside and forced them to appear on camera. Previous chapters keep their save IDs.
+
+Spray cameras before the meter fills. Take the runway north and press **E** at the raised control booth to cut the feed and open the partitions. Use **Tab** to find Nia, Jo, Tess and Rae. Press **E** near each woman to guide her out. Stay close to speed up the evacuation or go ahead to clear the next wing. Once all four reach the van, press **E** there. There are three secrets, including a service hatch.
+
+The renderer shares depth calculations across flat surfaces and keeps the slope calculation for ramps. Wet tiles and depth rows reuse bounded storage. Art loads in parallel batches, and concurrent audio requests share the same decode. Original texture resolution, audio assets and mixer settings are unchanged.
+
+## Release checks
+
+Run the Python Playwright scripts with Chromium. Set CHROMIUM to a local browser executable if needed.
+
+- `FULL=1 python tools/test_views.py` samples depth and occlusion at starts and elevation changes. In one headless Chromium comparison against the previous sector renderer, world pixel hashes matched at six venues. The two runs per renderer totalled 9.08 s against 11.06 s over 624 samples each. Wet & Wild and Influencer Island were slower in that run. Timings vary with machine load.
+- `python tools/test_lifetime.py` cycles all 25 venues three times and checks pooled water, depth storage and JavaScript heap after collection.
+- `python tools/test_agency.py` checks alarm, routes, checkpoint recovery, evacuation and transition into The Manosphere. It moves the player directly to interactions.
+- `python tools/standalone.py Drenched-R39A.html` builds the offline edition. Run `python tools/test_briefings.py Drenched-R39A.html` to check the 25 briefings.
+
+## Drenched · R38E Spill the Tea
 
 Listen for three taps when Mia walks out of the Dive. Each of the 24 chapter briefings pairs a message, document or private note with the original spoken tape. The messages are written clues. The chapter controls still let you skip straight to combat.
 

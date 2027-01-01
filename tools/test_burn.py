@@ -55,7 +55,7 @@ window.grudgeTest=()=>{
 window.verifyBurn=()=>{
  const check=(v,msg)=>{if(!v)throw Error(msg)};
  const load=(n,m=2)=>{$('venue').value=n;$('difficulty').value=m;reset()};
- for(let n=0;n<24;n++){
+ for(let n=0;n<25;n++){
   load(n);
   for(const e of enemies)check(dossiers[persona(e)],'missing dossier '+n);
  }

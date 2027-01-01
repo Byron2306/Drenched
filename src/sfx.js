@@ -66,13 +66,18 @@
     if(pending.length>2)pending.pop();
   }
   // A weapon or a special event may request a line outside the current bank.
+  let silentLine;
   const waiting=new Map();
   function requestLine(i){
     const key='line'+i;
     if(buffers[key]||waiting.has(key)||!files.includes(key))return;
     const owner=venue;
     waiting.set(key,decode(key).then(buf=>{if(owner===venue)buffers[key]=buf})
-      .catch(error=>console.warn(key,error)).finally(()=>waiting.delete(key)));
+      .catch(error=>{
+        console.warn(key,error);
+        // Preserve caption timing instead of retrying a missing line every frame.
+        if(owner===venue)buffers[key]=silentLine;
+      }).finally(()=>waiting.delete(key)));
   }
   function tick(){
     if(active&&pending.length&&!talking){
@@ -152,14 +157,14 @@
     actorBank=null;
     if(streamName||source){stopSong();streamName=null}
     if(ready&&index!==venue)ready=ready.then(()=>index===venue&&loadBank(index));
-    pending.length=0;silence();returnSong=null;song=index===23?'con':index===22?'island':index===21?'ex':index===20?'love':index===19?'flatpack':index>=16?['express','ritual','inferno'][index-16]:index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;adLibAt=0;sequence=[0,0,0];next=0;used.clear();
+    pending.length=0;silence();returnSong=null;song=index===24?'villa':index===23?'con':index===22?'island':index===21?'ex':index===20?'love':index===19?'flatpack':index>=16?['express','ritual','inferno'][index-16]:index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;adLibAt=0;sequence=[0,0,0];next=0;used.clear();
   }
   // Pick a recorded heckle and retort as a pair. Scripted calls retain priority.
   const visitors=[
     [236,208,'TECH'],[111,95,'LIFEGUARD'],[7,16,'GUEST'],[28,40,'GATE AGENT'],
     [109,93,'TOURIST'],[3,12,'GATEKEEPER'],[7,16,'COMMUTER'],[0,9,'NIGHT OWL'],
     [105,102,'DEMON'],[58,54,'SALES REP'],[155,136,'MATCH'],[1,10,'WINGMAN'],
-    [131,114,'CAMERA CREW'],[152,133,'DELEGATE']
+    [131,114,'CAMERA CREW'],[152,133,'DELEGATE'],[131,114,'CAMERA CREW']
   ];
   let adLibAt=0;
   function heckle(){
@@ -228,7 +233,7 @@
     }
     // Silent buffers time caption-only comebacks against the audio clock and pause
     // with the rest of the scene. The notification is a separate effect.
-    const pause=ctx.createBuffer(1,Math.floor(ctx.sampleRate*2.55),ctx.sampleRate);
+    const pause=silentLine=ctx.createBuffer(1,Math.floor(ctx.sampleRate*2.55),ctx.sampleRate);
     for(const id of replies)buffers['line'+id]=pause;
     await loadBank(venue);
   }
@@ -238,7 +243,7 @@
     const ranges=[317,335,355,377,387,397,405,425,453,481,509,537];
     const banks=[[0,18],[18,42],[18,42],[52,61],[93,113],[113,133],[130,157],
       [157,193],[181,203],[203,239],[248,276],[238,248],[276,317]];
-    const [lo,hi]=banks[index]||[ranges[index-13],ranges[index-12]];
+    const [lo,hi]=index===24?[181,203]:banks[index]||[ranges[index-13],ranges[index-12]];
     const needed=name=>{
       if(!name.startsWith('line'))return true;
       const n=Number(name.slice(4));
@@ -253,16 +258,25 @@
     async function worker(){
       while(queue.length&&venue===index){
         const name=queue.shift();
-        try{buffers[name]=await decode(name)}catch(error){console.warn(name,error)}
+        try{const buffer=await decode(name);if(venue===index)buffers[name]=buffer}catch(error){console.warn(name,error)}
       }
     }
     await Promise.all(Array.from({length:3},worker));
   }
   const songs=new Set(['backwash','con','island','ex','love','flatpack','express','ritual','inferno','festival','drop','cruise','airport','surf','apex','gym','wedding','wild','works','office','review','elevator','villa','expo','grind','studio','sunset','fury']);
-  async function decode(name){
+  // An on-demand line can race the chapter loader or a second Hot Mic.
+  // Share work only while decoding, leaving retention to the voice banks.
+  const decoding=new Map();
+  function decode(name){
+    if(!decoding.has(name))
+      decoding.set(name,decodeFile(name).finally(()=>decoding.delete(name)));
+    return decoding.get(name);
+  }
+  async function decodeFile(name){
     const ogg=name==='burn'||name.endsWith('D')||songs.has(name)||name==='jet'||name==='geyser'||name.startsWith('line');
     const path='assets/audio/'+name+(ogg?'.ogg':'.wav');
     const res=await fetch(path);
+    if(!res.ok)throw Error(name+' HTTP '+res.status);
     return ctx.decodeAudioData(await res.arrayBuffer());
   }
   // Stream long songs through one mixer input. The two rhythm tracks alone

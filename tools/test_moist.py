@@ -69,7 +69,7 @@ prepare().then('''))
     out=Path(os.getenv('VIEWS','/tmp/moist'))
     out.mkdir(exist_ok=True)
     total=0
-    for v in range(24):
+    for v in range(25):
         count,shot=p.evaluate('v=>moistProbe(v)',v)
         (out/f'{v:02}.png').write_bytes(base64.b64decode(shot.split(',')[1]))
         print(v,count,flush=True)

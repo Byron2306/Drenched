@@ -67,7 +67,7 @@ prepare().then('''))
     output=Path(os.getenv('VIEWS','/tmp/views'))
     output.mkdir(exist_ok=True)
     count=bad=ms=0
-    for i in range(24):
+    for i in range(25):
         data=p.evaluate('([i,f])=>viewProbe(i,f)',[i,bool(os.getenv('FULL'))])
         (output/f'{i:02}.jpg').write_bytes(base64.b64decode(data.pop('shot').split(',')[1]))
         print(data,flush=True)

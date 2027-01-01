@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         tab.click()
         total+=cards.count()
         assert cards.evaluate_all("a=>a.every(b=>b.querySelector('span').style.backgroundImage.includes('url'))")
-    assert total==24
+    assert total==25
     page.locator('#acts button').nth(3).click()
     cards.last.click()
     assert page.input_value('#venue')=='23'
@@ -89,5 +89,5 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     assert page.is_visible('#book')
     assert not errors,errors
-    print('24 cards, settings, pause, Manosphere to Encore to Hell and saved hose passed')
+    print('25 cards, settings, pause, Manosphere to Encore to Hell and saved hose passed')
     browser.close()
