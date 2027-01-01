@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'), args=[
         '--no-zygote','--js-flags=--max-old-space-size=384','--disable-accelerated-2d-canvas', '--disable-gpu', '--disable-dev-shm-usage', '--disable-software-rasterizer'])
     page = browser.new_page(viewport={'width':1280,'height':720})
+    page.set_default_timeout(150000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
 
@@ -67,9 +68,26 @@ with sync_playwright() as pw:
     assert page.evaluate('ward()')
     assert page.evaluate('rescue()')
     page.evaluate("finishTest('DECAF')")
+    page.click('#endPause')
+    assert page.text_content('#endPause')=='Play'
+    page.click('#endNext')
+    page.click('#endNext')
+    page.click('#endPause')
+    page.wait_for_selector('#cutFeed',timeout=16000)
+    page.keyboard.press('e')
+    assert 'OFF AIR' in page.inner_text('#credits')
     page.click('#roll')
     page.wait_for_function("document.querySelector('#credits').innerText.includes('DRENCHED')")
     page.click('#closeEnd')
+    page.click('#bookBtn')
+    page.click('#journalCount')
+    page.get_by_text('Replay the ending',exact=False).click()
+    page.click('#roll')
+    page.click('#endNext')
+    page.click('#endNext')
+    assert 'heart stopped' in page.inner_text('#lastLine')
+    page.keyboard.press('Escape')
+    assert page.is_visible('#book')
     assert not errors,errors
     print('24 cards, settings, pause, Manosphere to Encore to Hell and saved hose passed')
     browser.close()

@@ -1,4 +1,12 @@
-# Drenched · R38D Mouth Almighty
+# Drenched · R38E Spill the Tea
+
+Listen for three taps when Mia walks out of the Dive. Each of the 24 chapter briefings pairs a message, document or private note with the original spoken tape. The messages are written clues. The chapter controls still let you skip straight to combat.
+
+After Hell, press **E** or choose **Cut feed** at the desk. Space pauses the film, arrows move between shots and Credits skips ahead. Stay through the credits for Biscuit. Finish Hell to save **Side B** in **J → Roxy’s tapes**. The latest finish remembers the graveyard ward, Hell statistics and your Book totals. A Daily Grind receipt adds a scene.
+
+The finale includes four new illustrations and twelve new Roxy recordings. Run `python tools/test_side_b.py Drenched-R38E.html` for the offline ending test. It seeds a temporary browser profile with a completed run.
+
+## Drenched · R38D Mouth Almighty
 
 Press **G** on a heckler, then **T** when a witness is nearby or a rival returns. Match one of three lines to his weakness within five seconds. A public walkout can draw another heckler into the argument. Press **G** to answer him. Miss and up to two mates rally.
 
@@ -71,7 +79,7 @@ Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R38D.html`. Run `python tools/test_intro.py Drenched-R38D.html` and `python tools/test_briefings.py Drenched-R38D.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R38E.html`. Run `python tools/test_intro.py Drenched-R38E.html` and `python tools/test_briefings.py Drenched-R38E.html` with Playwright and Chromium.
 
 ## R32.1 First Warning
 
