@@ -26,13 +26,13 @@ for path in paths:
     data=base64.b64encode((root/path).read_bytes()).decode()
     assets.append(f'<script type="application/octet-stream" data-path="{path}" data-mime="{mime}">{data}</script><script>unpackAsset()</script>')
 html=(root/'index.html').read_text()
-html=html.replace("src/sfx.js?v=44b","src/sfx.js").replace("src/main.js?v=44b","src/main.js")
+html=html.replace("src/sfx.js?v=44c","src/sfx.js").replace("src/main.js?v=44c","src/main.js")
 css=(root/'src/style.css').read_text()
 for name in ['cover.jpg','spill.jpg']:
     if "../assets/pixel/"+name not in css: continue
     css=css.replace('../assets/pixel/'+name,uri('assets/pixel/'+name))
-html=html.replace('<link rel="stylesheet" href="src/style.css?v=44b">','<style>'+css+'</style>')
-html=html.replace('<link rel="stylesheet" href="src/final.css?v=44b">','<style>'+(root/'src/final.css').read_text()+'</style>')
+html=html.replace('<link rel="stylesheet" href="src/style.css?v=44c">','<style>'+css+'</style>')
+html=html.replace('<link rel="stylesheet" href="src/final.css?v=44c">','<style>'+(root/'src/final.css').read_text()+'</style>')
 for name in ['sfx','main']:
     code=(root/f'src/{name}.js').read_text()
     if name=='sfx': code=code.replace('fetch(path)','fetch(embedded[path])')

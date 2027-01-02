@@ -11,7 +11,7 @@ dialog:not(#film,#book) header{padding-bottom:13px;border-bottom:1px solid #ffff
 .edition i{width:25px;height:12px;transform:skew(-17deg);background:repeating-linear-gradient(90deg,var(--rose) 0 6px,transparent 6px 9px)}
 .edition:after{content:"";height:1px;background:#45869d;flex:1}
 .edition b{color:#f7a9c1;letter-spacing:.08em}
-#menu:not(.overlay) h1{font-size:min(7.35vw,94px);letter-spacing:-.055em;margin:10px 0 23px;line-height:1.08;transform:skew(-9deg) rotate(-3deg);text-shadow:-2px 3px #00dbe6,-3px 6px #211642,-5px 9px #fa2f72,0 10px 32px #ff387253}
+#menu:not(.overlay) h1{font-size:var(--fit,min(7.35vw,94px));letter-spacing:-.055em;margin:10px 0 23px;line-height:1.08;transform:skew(-9deg) rotate(-3deg);text-shadow:-2px 3px #00dbe6,-3px 6px #211642,-5px 9px #fa2f72,0 10px 32px #ff387253}
 #menu:not(.overlay) #choice{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:6px}
 #menu:not(.overlay) #choice select{font-size:clamp(12px,1.06vw,16px);padding:12px 6px}
 #menu:not(.overlay) #rules{font:500 clamp(14px,1.12vw,17px)/1.36 Arial,sans-serif;min-height:2.72em;margin:10px 0 8px;color:#deddee}
@@ -49,7 +49,7 @@ dialog:not(#film,#book) header{padding-bottom:13px;border-bottom:1px solid #ffff
 #prefs output{min-width:48px;text-align:right}
 #prefs label{font:600 15px/1.25 Arial,sans-serif;min-height:36px;color:#ffefdc}
 #prefs .mix label{display:grid;grid-template-columns:72px 1fr 52px}
-#prefs .mix input{width:100%}
+#prefs .mix input{width:calc(100% - 16px);margin:0 8px}
 #prefs header,#picker header{position:sticky;top:-1px;z-index:2;background:#160f27;padding:7px 4px}
 #prefState{margin-top:9px;color:var(--sun)}
 #film nav{background:#09091fee;border-top:1px solid #81648a;padding:8px 12px;bottom:2%;gap:8px}
@@ -92,10 +92,10 @@ body.largeText #ending.sideB #lastLine{font-size:clamp(20px,3.3vh,40px)}
 body.opaque #hud #caption,body.opaque #words,body.opaque #subtitle,body.opaque #briefCaption,body.opaque #ending #lastLine{background:#030417;text-shadow:none;transform:none;font-style:normal;letter-spacing:0}
 body.opaque #hud #caption{transform:translateX(-50%)}
 @media(max-width:960px){#menu:not(.overlay) section{width:49vw}#menu{padding:0 3%}#menu:not(.overlay) #choice{grid-template-columns:1fr}}
-@media(max-height:600px){#menu:not(.overlay) h1{margin:0 0 12px;font-size:min(6vw,50px)}#menu:not(.overlay) section{padding:12px}#menu:not(.overlay) #tools button{padding:8px 1px}#menu:not(.overlay) #rules{min-height:0;margin:6px 0}#menu:not(.overlay) #choice select{padding:7px 4px}#menu:not(.overlay) #startBtn,#menu:not(.overlay) #continue{height:38px;font-size:16px}#film nav button{padding:5px 7px}}
+@media(max-height:600px){#menu:not(.overlay) h1{margin:0 0 12px;font-size:var(--fit,min(6vw,50px))}#menu:not(.overlay) section{padding:12px}#menu:not(.overlay) #tools button{padding:8px 1px}#menu:not(.overlay) #rules{min-height:0;margin:6px 0}#menu:not(.overlay) #choice select{padding:7px 4px}#menu:not(.overlay) #startBtn,#menu:not(.overlay) #continue{height:38px;font-size:16px}#film nav button{padding:5px 7px}}
 @media(orientation:portrait){
  #menu:not(.overlay) section{width:100%;max-height:79dvh;padding:18px 6%;background:linear-gradient(transparent,#060720ee 18%,#060720 66%)}
- #menu:not(.overlay) h1{font-size:min(15vw,78px)}
+ #menu:not(.overlay) h1{font-size:var(--fit,min(15vw,78px))}
  #menu:not(.overlay)::after{background:linear-gradient(transparent 25%,#05061ba8 49%,#05061b 72%)}
  #frame #subtitle{top:104%;bottom:auto;left:5%;max-width:91%;transform:none}
  #film nav{width:96%;flex-wrap:wrap;gap:4px;padding:6px}
@@ -117,3 +117,41 @@ body.opaque #hud #caption{transform:translateX(-50%)}
 #scriptList button{scroll-margin-block:90px}
 body.largeText #scriptList button{font-size:21px}
 @media(max-width:1140px){#chapter #briefControls button{padding:7px 5px;font-size:12px}}
+
+/* R44C • Measure the tilted wordmark independently of its scroll container. */
+#menu:not(.overlay) #heading{width:max-content;max-width:none;white-space:nowrap;margin-left:.08em}
+#menu:not(.overlay) #choice.stacked{grid-template-columns:minmax(0,1fr)}
+#menu .edition,#report header{flex-wrap:wrap}
+#menu.overlay h1{font-size:clamp(24px,min(6vh,8vw),66px);text-wrap:balance}
+#menu.overlay section,#cards strong,#prefs,#book,#staff{overflow-wrap:anywhere}
+#prefs input[type=range]{min-width:0}
+#prefs output{white-space:nowrap}
+@media(max-width:420px),(max-width:680px) and (orientation:landscape){
+ #menu:not(.overlay) #tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #menu:not(.overlay) #tools button{padding:9px 1px}
+ #staff dl{grid-template-columns:1fr}
+ #staff dd{margin-bottom:8px}
+ #prefs label:has(#sense){display:grid;grid-template-columns:1fr auto}
+ #prefs #sense{margin:0;grid-row:2;grid-column:1/-1;width:100%}
+ #prefs input[type=checkbox]{flex:none}
+ #report dl div{padding:8px}
+}
+@media(max-width:360px){
+ #cards{grid-template-columns:1fr}
+ #book{padding:10px}
+ #menu:not(.overlay) section{padding-inline:4%}
+}
+dialog header button{flex:none;overflow-wrap:normal}
+@media(max-width:680px) and (orientation:landscape){
+ #menu:not(.overlay) section{width:min(63vw,342px)}
+ #film nav{width:98%;gap:4px;padding:4px}
+ #film nav button{font-size:12px;padding:6px}
+ #frame #subtitle{bottom:19%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #ending.sideB #sip{height:38dvh}
+ #ending.sideB #lastLine{min-height:0}
+ #ending.sideB #endProgress,#ending.sideB #endCount{margin:2px auto}
+ #ending.sideB #endControls button{padding:6px}
+}
+#prefs .keys{display:flex;flex-wrap:wrap;column-gap:1em}

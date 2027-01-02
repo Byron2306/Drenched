@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Drenched R44B • Last Call for Coffee</title>
-<link rel="stylesheet" href="src/style.css?v=44b">
+<title>Drenched R44C • Last Call for Coffee</title>
+<link rel="stylesheet" href="src/style.css?v=44c">
 <style>
 #prefs{overflow-y:auto}
 #openSaves,#exportSave{background:#64f6ff;color:#110c21}
@@ -26,7 +26,7 @@
 #menu #themeButton:hover{background:#281736;color:white}
 @media(max-width:720px){#menu .edition{font-size:10px;letter-spacing:0;gap:4px}#menu .edition i{display:none}#menu #themeButton{padding:5px}}
 </style>
-<link rel="stylesheet" href="src/final.css?v=44b">
+<link rel="stylesheet" href="src/final.css?v=44c">
 </head><body>
 <canvas id="game"></canvas>
 <div id="lift" hidden><div id="liftDoors"></div><b id="liftStop"></b></div>
@@ -67,10 +67,10 @@
 <main id="menu">
  <div id="coverArt" aria-hidden="true"></div><canvas id="spritz" aria-hidden="true"></canvas>
  <section>
- <div class="edition"><i></i> LAST CALL FOR COFFEE <b>R44B</b><button id="themeButton" type="button" aria-pressed="false" aria-label="Title music">PLAY THEME</button></div>
+ <div class="edition"><i></i> LAST CALL FOR COFFEE <b>R44C</b><button id="themeButton" type="button" aria-pressed="false" aria-label="Title music">PLAY THEME</button></div>
  <h1 id="heading">DRENCHED</h1>
  <div id="pauseTask"></div><div id="report" hidden></div>
- <p id="brief">R44B • Last Call for Coffee / E Operate • Tab Objectives • Mouse Aim</p>
+ <p id="brief">R44C • Last Call for Coffee / E Operate • Tab Objectives • Mouse Aim</p>
  <div id="choice"><select autocomplete="off" aria-label="Choose venue" id="venue"><option value="0">01　THE DIVE</option><option value="1">02　SPIN CYCLE</option><option value="2">03　BACKSTAGE PASS</option><option value="3">04　RETAIL THERAPY</option><option value="4">05　SPLASH DAMAGE</option><option value="5">06　NO REP</option><option value="6">07　THE DAILY GRIND</option><option value="7">08　WEEBCON 2026</option><option value="8">09　UNSUBSCRIBED</option><option value="9">10　CORPORATE CULTURE</option><option value="10">11　WATER WORKS</option><option value="11">12　WET &amp; WILD</option><option value="12">13　TILL DEATH DO US PART</option><option value="13">14　AIRPORT / FINAL CALL</option><option value="14">15　CRUISE / SHIP HAPPENS</option><option value="15">16　FESTIVAL / FEEDBACK</option><option value="16">17　OFF THE RAILS</option><option value="19">18　FÜKKEA / SOME ASSEMBLY REQUIRED</option><option value="20">19　TERMS AND CONDITIONS</option><option value="21">20　THE EX FACTOR</option><option value="22">21　INFLUENCER ISLAND</option><option value="24">22　NEGATIVE SPACE</option><option value="23">23　THE MANOSPHERE</option><option value="17">24　ONE LAST ENCORE</option><option value="18">25　HELL HATH NO FURY</option></select>
  <select autocomplete="off" id="difficulty" aria-label="Difficulty"><option value="0">Just Browsing</option><option value="1" selected>Bad Day</option><option value="2">Absolutely Fucking Not</option></select></div>
  <div id="rules"></div>
@@ -93,7 +93,7 @@
  <dt>Development</dt><dd>OpenAI Codex</dd>
  <dt>Illustration &amp; voices</dt><dd>OpenAI</dd></dl>
  <p>For everyone who’s ever had to say it twice.</p>
- <small>LAST CALL FOR COFFEE　 /　 R44B　 •　 25 VENUES</small>
+ <small>LAST CALL FOR COFFEE　 /　 R44C　 •　 25 VENUES</small>
 </dialog>
 <dialog id="film" aria-label="On the Record • Opening cinematic">
  <div id="frame">
@@ -139,8 +139,7 @@
 </dialog>
 <dialog id="prefs" aria-labelledby="optionTitle">
  <header><h2 id="optionTitle">Settings</h2><button data-close>Done</button></header>
- <details><summary>Controls &amp; arsenal</summary><p class="keys"><b>G</b> Insult or reply　<b>J</b> Book of Burn<br><b>WASD</b> Move　<b>Shift</b> Sprint　<b>Mouse</b> Aim<br>
- <b>Left</b> Spray　<b>Right</b> Focus　<b>R</b> Refill　<b>Esc</b> Pause<br><b>1</b> Squirter　<b>2</b> Pump　<b>3</b> Foam　<b>4</b> Bazooka　<b>5</b> Washer　<b>6</b> Super Soaker　<b>7</b> Hydrant　<b>8</b> Sprinkler　<b>9</b> Ice Queen　<b>0</b> BFG<br><b>Wheel</b> Switch　<b>Tab</b> Map　<b>F</b> Berserker when full<br><b>B</b> Duck　<b>C</b> Champagne　<b>H</b> Hose　<b>F3</b> FPS</p></details>
+ <details><summary>Controls &amp; arsenal</summary><p class="keys"><span><b>G</b> Insult or reply</span><span><b>J</b> Book of Burn</span><span><b>WASD</b> Move</span><span><b>Shift</b> Sprint</span><span><b>Mouse</b> Aim</span><span><b>Left</b> Spray</span><span><b>Right</b> Focus</span><span><b>R</b> Refill</span><span><b>Esc</b> Pause</span><span><b>1</b> Squirter</span><span><b>2</b> Pump</span><span><b>3</b> Foam</span><span><b>4</b> Bazooka</span><span><b>5</b> Washer</span><span><b>6</b> Super Soaker</span><span><b>7</b> Hydrant</span><span><b>8</b> Sprinkler</span><span><b>9</b> Ice Queen</span><span><b>0</b> BFG</span><span><b>Wheel</b> Switch</span><span><b>Tab</b> Map</span><span><b>F</b> Berserker when full</span><span><b>B</b> Duck</span><span><b>C</b> Champagne</span><span><b>H</b> Hose</span><span><b>F3</b> FPS</span></p></details>
  <label>Mouse sensitivity <input autocomplete="off" type="range" id="sense" min="2" max="25" value="10"><output id="value">1.0×</output></label>
  <fieldset><legend>Sound mix</legend><div class="mix"><label>Voices <input autocomplete="off" type="range" id="voices" value="98"><output id="voicesLevel" for="voices"></output></label><label>Music <input autocomplete="off" type="range" id="music" value="65"><output id="musicLevel" for="music"></output></label><label>Effects <input autocomplete="off" type="range" id="effects" value="82"><output id="effectsLevel" for="effects"></output></label></div>
  <label><input autocomplete="off" type="checkbox" id="centreAudio"> Centre directional sounds</label>
@@ -177,5 +176,5 @@
  <button id="enter">LET’S GO</button><button id="back">BACK</button></div>
 </article></div>
 <div id="snap" hidden><div></div><strong>I’M FUCKING DONE!</strong></div>
-<script src="src/sfx.js?v=44b"></script><script src="src/main.js?v=44b"></script>
+<script src="src/sfx.js?v=44c"></script><script src="src/main.js?v=44c"></script>
 </body></html>

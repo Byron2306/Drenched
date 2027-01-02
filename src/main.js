@@ -12909,6 +12909,44 @@ function titleSpray(){
  $('motion').addEventListener('input',refresh);$('defaults').addEventListener('click',refresh);frame();
 }
 titleSpray();
+// Measure only while the menu is visible. System fallback faces vary widely,
+// and a select's scrollWidth does not reveal a truncated selected option.
+function bindMenuFit(){
+ const menu=$('menu'),heading=$('heading'),choice=$('choice'),panel=heading.parentElement;
+ const pen=document.createElement('canvas').getContext('2d');
+ function fit(){
+  if(menu.hidden||menu.classList.contains('overlay'))return;
+  heading.style.removeProperty('--fit');
+  choice.classList.remove('stacked');
+  const fields=Array.from(choice.querySelectorAll('select'));
+  for(const field of fields)field.style.removeProperty('font-size');
+  const width=choice.clientWidth;
+  if(!width)return;
+  const size=parseFloat(getComputedStyle(heading).fontSize);
+  // Include the rotated box, italic overhang, stroke and shadow.
+  const extent=heading.getBoundingClientRect().width+.24*size;
+  if(extent>width)heading.style.setProperty('--fit',size*width/extent+'px');
+  const labels=fields.map(field=>{
+   const css=getComputedStyle(field);
+   pen.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
+   return {field,size:parseFloat(css.fontSize),text:pen.measureText(field.selectedOptions[0]?.label||'').width};
+  });
+  // Reserve space for native arrows and padding, even with classic scrollbars.
+  if(labels.some(({field,text})=>text+40>field.clientWidth)){
+   choice.classList.add('stacked');
+   for(const {field,size,text} of labels){
+    if(text+40>width)field.style.fontSize=Math.max(11,size*(width-40)/text)+'px';
+   }
+  }
+ }
+ new ResizeObserver(fit).observe(panel);
+ new MutationObserver(fit).observe($('rules'),{childList:true});
+ choice.addEventListener('change',fit);
+ window.addEventListener('resize',fit);
+ document.fonts.ready.then(fit);
+ fit();
+}
+bindMenuFit();
 // Keep one looping stream outside the combat mixer. On restrictive browsers,
 // unlock it during a real menu gesture without delaying a new game.
 function titleMusic(){

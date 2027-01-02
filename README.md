@@ -1,4 +1,6 @@
-# Drenched · R44B Last Call for Coffee
+# Drenched · R44C Last Call for Coffee
+
+The title and selectors adapt to installed fonts and available space. Run `python tools/layout.py` with Playwright to check menu layouts.
 
 The title has a new instrumental theme. If the browser blocks autoplay, select **Play Theme** or interact with the menu. **Settings → Music** controls the volume. The track pauses for the Book of Burn, the opening, mission briefings, gameplay and endings. Returning to the title resumes it unless you paused it yourself.
 
