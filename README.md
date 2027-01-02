@@ -1,4 +1,16 @@
-# Drenched · R42A Running Water
+# Drenched · R42B The Sound of Violence
+
+Enemy voices follow the speaker as you turn. Listen for the descending boss warning, projectile launches, breaking cover and impacts. Roxy, radio calls and the Book of Burn stay centred. In Settings, **Centre directional sounds** keeps positional cues in the middle while preserving range and wall filtering. Music, voices and effects retain independent controls.
+
+## Audio engineering
+
+- All 641 existing audio assets were analysed with FFmpeg EBU R128 and true peak measurement. Playback trims target −15.5 LUFS for 28 music files and −18 LUFS for dialogue before the bus mix. Peak and gain limits take priority. These are per-file adjustments, including multi-line banks. No stems, voice takes or timing were replaced.
+- Speech lowers the music and effects temporarily. Silent caption cues and a muted voice channel release the mix. A separate media graph handles intros, briefings, ending and replays while gameplay audio is paused.
+- The combat mixer uses dialogue presence EQ, independent dynamics and master compression with headroom. Spatial effects use stereo panning, distance and line-of-sight filtering. Moving speech updates at most 20 times per second. The boss cue bypasses wall filtering and repeated impact suppression.
+- Run `python tools/master.py` from the repository root to regenerate the trims JSON for the constant in src/sfx.js. Short effects use manual gain choices because integrated loudness can miss very short transients.
+- Run `python tools/audio.py` with Playwright Chromium to exercise a cinematic file, a streamed track, a decoded beat track, speech ducking and release, stereo direction, obstruction, centred cues and a simultaneous-effects peak test. The test uses real game audio. It does not certify every mix or substitute for listening on different speakers.
+
+## Drenched · R42A Running Water
 
 The loader looks ahead ten images. World sprites read directly from the atlas, expanded venue art expires at transitions and the HUD caches up to 96 short labels. The renderer writes depth in column order. An 80 ms hitch advances combat twice by 40 ms each. Longer stalls get at most two 50 ms steps and hiding the tab pauses play.
 

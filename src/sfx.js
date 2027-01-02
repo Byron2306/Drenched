@@ -2,6 +2,107 @@
 (() => {
   let ctx, music, effects, ready, active=false, source, offset=0, since=0;
   const buffers={};
+  const trims={"airport":-4.5,"apex":-1.9,"backwash":0.1,"brief-1":8,"brief-2":8,"brief-3":7.8,"brief0":8,"brief1":5.2,"brief10":8,"brief11":6.9,"brief12":6.9,"brief13":7.1,"brief14":6.5,"brief15":7.0,"brief16":7.4,"brief17":8,"brief18":8,"brief19":7.1,"brief2":7.1,"brief20":7.3,"brief21":8,"brief22":7.5,"brief23":8,"brief3":8,"brief4":8,"brief5":8,"brief6":7.7,"brief7":7.4,"brief8":8,"brief9":8,"burn":-1.9,"con":-0.6,"counterD":1.9,"cruise":-1.5,"diary0":5.0,"diary1":6.6,"diary2":5.8,"diary3":7.4,"diary4":7.3,"diary5":8,"diary6":7.0,"diary7":8,"diary8":8,"drop":-2.4,"elevator":-0.5,"episode0":3.6,"episode1":4.5,"episode10":8,"episode11":6.9,"episode12":4.7,"episode13":6.3,"episode14":5.5,"episode15":4.8,"episode16":5.3,"episode17":7.5,"episode18":6.6,"episode19":5.3,"episode2":4.2,"episode20":5.5,"episode21":5.1,"episode22":4.1,"episode23":5.0,"episode24":1.2,"episode3":5.8,"episode4":5.4,"episode5":5.6,"episode6":5.7,"episode7":6.1,"episode8":7.3,"episode9":7.7,"ex":-0.1,"expo":-0.9,"express":-2.3,"festival":-1.8,"fill":3,"finishD":6.3,"flatpack":-2.3,"freeze":8,"fury":-1.4,"geyser":-5,"glass":5,"grind":-0.3,"grudgeD":-0.5,"grunt":-2,"gym":-2.4,"hurt":-6,"inferno":-2.9,"island":-0.6,"jet":-3,"line0":-0.2,"line1":0.8,"line10":1.7,"line100":-1.0,"line101":-1.5,"line102":-1.9,"line103":0.0,"line104":0.1,"line105":-1.8,"line106":-2.6,"line107":-0.9,"line108":-0.4,"line109":1.3,"line11":3.0,"line110":1.3,"line111":-3.5,"line112":-1.8,"line113":-1.9,"line114":-2.0,"line115":1.1,"line116":-0.8,"line117":3.1,"line118":-2.5,"line119":0.4,"line12":0.0,"line120":-0.6,"line121":-0.1,"line122":-2.8,"line123":-2.4,"line124":-1.0,"line125":-2.1,"line126":-2.2,"line127":1.1,"line128":-2.9,"line129":-0.4,"line13":0.2,"line130":4.0,"line131":1.1,"line132":-1.1,"line133":-1.9,"line134":-2.1,"line135":-1.8,"line136":-2.9,"line137":-2.4,"line138":-2.5,"line139":-2.4,"line14":3.3,"line140":-1.9,"line141":-1.9,"line142":-2.2,"line143":-1.2,"line144":-2.4,"line145":-2.7,"line146":-0.9,"line147":-0.3,"line148":-1.5,"line149":0.5,"line15":-1.1,"line150":-5.2,"line151":-3.0,"line152":-0.8,"line153":0.2,"line154":0.6,"line155":-4.0,"line156":-2.3,"line157":-1.2,"line158":-1.9,"line159":-2.2,"line16":-0.4,"line160":-0.9,"line161":-1.6,"line162":-1.6,"line163":-2.4,"line164":-1.5,"line165":-1.9,"line166":-1.4,"line167":-1.9,"line168":-2.4,"line169":-1.5,"line17":-0.7,"line170":-2.0,"line171":-2.2,"line172":-2.1,"line173":-1.9,"line174":-2.1,"line175":-1.9,"line176":-2.6,"line177":0.4,"line178":-2.6,"line179":1.3,"line18":-2.0,"line180":-3.3,"line181":-2.4,"line182":-1.5,"line183":-1.2,"line184":-1.5,"line185":-2.1,"line186":-1.9,"line187":-2.0,"line188":-2.2,"line189":-2.2,"line19":-2.1,"line190":-1.0,"line191":-2.0,"line192":-1.0,"line193":-1.8,"line194":-2.1,"line195":-0.4,"line196":-1.9,"line197":-1.9,"line198":-0.4,"line199":-1.3,"line2":1.1,"line20":-1.7,"line200":2.6,"line201":0.7,"line202":-2.6,"line203":-2.0,"line204":-1.6,"line205":-1.7,"line206":-2.4,"line207":-1.0,"line208":-1.4,"line209":-1.6,"line21":-0.2,"line210":-1.6,"line211":-1.6,"line212":-1.6,"line213":-1.8,"line214":-2.0,"line215":-2.0,"line216":-1.7,"line217":-1.4,"line218":-1.0,"line219":-0.9,"line22":-2.2,"line220":-1.6,"line221":-1.5,"line222":-1.7,"line223":-1.7,"line224":-1.7,"line225":-1.2,"line226":-1.3,"line227":-0.4,"line228":-1.6,"line229":-1.8,"line23":-1.3,"line230":-2.5,"line231":-2.8,"line232":-2.0,"line233":-2.1,"line234":-1.1,"line235":0.2,"line236":-0.1,"line237":-1.3,"line238":-2.0,"line239":-1.4,"line24":-2.1,"line240":-0.6,"line241":-2.0,"line242":-2.2,"line243":-2.1,"line244":-2.2,"line245":-1.1,"line246":-2.2,"line247":-1.4,"line248":-1.9,"line249":-1.4,"line25":1.0,"line250":-2.5,"line251":-2.3,"line252":-0.8,"line253":-1.8,"line254":-2.3,"line255":-1.5,"line256":-1.8,"line257":-1.9,"line258":-2.1,"line259":-2.4,"line26":-2.2,"line260":-2.8,"line261":-2.6,"line262":-2.3,"line263":-2.0,"line264":-1.0,"line265":-1.5,"line266":-1.6,"line267":-2.7,"line268":-0.8,"line269":-1.3,"line27":-2.2,"line270":-2.4,"line271":-2.9,"line272":-2.5,"line273":-2.5,"line274":-2.4,"line275":-1.8,"line276":-1.8,"line277":-1.9,"line278":-1.4,"line279":-2.2,"line28":-2.1,"line280":-1.8,"line281":-2.1,"line282":-1.9,"line283":-1.5,"line284":-1.3,"line285":-2.0,"line286":-1.4,"line287":-1.5,"line288":-1.6,"line289":-2.2,"line29":-2.2,"line290":-1.6,"line291":-2.1,"line292":-1.2,"line293":-1.9,"line294":-1.1,"line295":-1.7,"line296":-2.0,"line297":-2.3,"line298":-2.0,"line299":-2.1,"line3":-2.1,"line30":0.3,"line300":-2.5,"line301":-2.8,"line302":-2.2,"line303":-2.2,"line304":-2.3,"line305":-2.1,"line306":-2.0,"line307":-2.3,"line308":-2.0,"line309":-2.5,"line31":0.0,"line310":-0.7,"line311":-1.6,"line312":-0.4,"line313":-1.3,"line314":-1.5,"line315":-2.2,"line316":-1.7,"line317":-1.0,"line318":-1.5,"line319":0.0,"line32":1.3,"line320":-2.3,"line321":-2.0,"line322":-1.7,"line323":-0.1,"line324":-2.0,"line325":-2.1,"line326":-2.6,"line327":-1.3,"line328":-2.7,"line329":-0.8,"line33":2.6,"line330":-2.3,"line331":-2.2,"line332":-2.3,"line333":-0.1,"line334":-2.1,"line335":-2.2,"line336":-2.0,"line337":-2.3,"line338":-2.2,"line339":-2.0,"line34":-1.4,"line340":-1.7,"line341":-1.9,"line342":-1.2,"line343":-1.9,"line344":-2.1,"line345":-2.4,"line346":-2.6,"line347":-2.1,"line348":-2.5,"line349":-2.2,"line35":0.9,"line350":-1.5,"line351":-2.2,"line352":-2.2,"line353":-2.1,"line354":-2.1,"line355":-2.5,"line356":-0.4,"line357":-2.3,"line358":-1.9,"line359":-1.5,"line36":-1.1,"line360":-2.2,"line361":-1.9,"line362":-2.3,"line363":-2.5,"line364":-2.0,"line365":-2.2,"line366":-2.3,"line367":-2.2,"line368":-2.1,"line369":-2.1,"line37":0.1,"line370":-2.5,"line371":-2.7,"line372":-2.3,"line373":-2.1,"line374":-1.9,"line375":-2.9,"line376":-2.1,"line377":-1.8,"line378":-2.1,"line379":-2.4,"line38":-0.4,"line380":-2.7,"line381":-2.6,"line382":-2.3,"line383":-1.2,"line384":-1.5,"line385":-2.0,"line386":-2.4,"line387":-1.6,"line388":-1.4,"line389":-2.5,"line39":-1.5,"line390":-2.0,"line391":-2.0,"line392":-1.5,"line393":-2.5,"line394":-1.7,"line395":-2.4,"line396":-2.1,"line397":-2.2,"line398":-2.4,"line399":-1.6,"line4":-1.9,"line40":1.2,"line400":-2.0,"line401":-2.3,"line402":-2.2,"line403":-2.6,"line404":-2.3,"line405":-0.6,"line406":-0.7,"line407":-3.4,"line408":-1.8,"line409":-2.4,"line41":-0.9,"line410":-1.9,"line411":-2.4,"line412":-1.8,"line413":-1.1,"line414":-1.4,"line415":-2.2,"line416":-1.5,"line417":-2.2,"line418":-1.6,"line419":-1.7,"line42":0.1,"line420":-1.9,"line421":-2.3,"line422":-3.1,"line423":-2.6,"line424":-3.2,"line425":-1.5,"line426":-1.5,"line427":-1.5,"line428":-1.8,"line429":-2.4,"line43":-0.2,"line430":-2.2,"line431":-1.4,"line432":-1.4,"line433":-0.5,"line434":-1.0,"line435":-2.6,"line436":-1.7,"line437":-1.5,"line438":-1.1,"line439":-1.0,"line44":1.6,"line440":-1.2,"line441":-1.7,"line442":-1.1,"line443":-1.8,"line444":-2.0,"line445":-1.3,"line446":-2.3,"line447":-2.2,"line448":-1.5,"line449":-2.2,"line45":2.0,"line450":-1.7,"line451":-1.2,"line452":-2.6,"line453":-2.2,"line454":-1.6,"line455":-2.2,"line456":-1.2,"line457":-1.5,"line458":-1.7,"line459":-0.7,"line46":-0.5,"line460":-2.0,"line461":0.0,"line462":-1.3,"line463":-0.1,"line464":-2.0,"line465":-3.1,"line466":-1.6,"line467":-3.0,"line468":-1.6,"line469":-2.0,"line47":-0.9,"line470":-1.3,"line471":-0.9,"line472":-1.7,"line473":3.2,"line474":-1.6,"line475":2.6,"line476":0.7,"line477":-3.1,"line478":-2.1,"line479":0.0,"line48":3.0,"line480":-2.6,"line481":-2.0,"line482":-2.2,"line483":-2.0,"line484":-2.4,"line485":-1.3,"line486":-2.2,"line487":-2.3,"line488":-1.7,"line489":-2.5,"line49":0.0,"line490":-2.7,"line491":-2.4,"line492":-2.4,"line493":-1.9,"line494":-2.1,"line495":-2.1,"line496":-1.8,"line497":-1.5,"line498":-1.9,"line499":-1.9,"line5":-0.3,"line50":0.5,"line500":-2.0,"line501":-1.7,"line502":-2.1,"line503":-2.0,"line504":-2.0,"line505":-0.4,"line506":-2.0,"line507":-1.5,"line508":-2.1,"line509":-1.4,"line51":1.9,"line511":-2.2,"line513":-2.3,"line515":-1.0,"line517":-2.5,"line519":-2.2,"line52":2.2,"line521":-0.7,"line523":-2.2,"line525":-0.2,"line527":-0.5,"line529":-1.6,"line53":0.8,"line531":-2.0,"line533":-1.3,"line535":-2.3,"line54":3.7,"line55":0.1,"line56":-1.8,"line57":-0.9,"line58":-5.2,"line59":-3.8,"line6":-1.5,"line60":-3.4,"line61":0.2,"line62":-1.3,"line63":-0.7,"line64":0.1,"line65":0.7,"line66":1.7,"line67":-5.1,"line68":-3.6,"line69":-4.0,"line7":-2.1,"line70":-4.2,"line71":0.8,"line72":1.9,"line73":1.5,"line74":-0.4,"line75":0.9,"line76":3.3,"line77":1.4,"line78":-1.9,"line79":-1.2,"line8":-1.3,"line80":2.0,"line81":-0.6,"line82":0.2,"line83":2.7,"line84":-0.3,"line85":0.2,"line86":3.3,"line87":0.1,"line88":1.1,"line89":2.4,"line9":2.6,"line90":1.8,"line91":-1.4,"line92":1.3,"line93":0.4,"line94":3.7,"line95":-1.7,"line96":-2.1,"line97":-1.1,"line98":1.4,"line99":-2.3,"love":-4.1,"metal":1,"mouthD":-0.2,"office":-0.7,"openingD":5.1,"pump":4,"review":-0.8,"ritual":-3.1,"rival10D":-2.9,"rival11D":0.7,"rival12D":-2.1,"rival13D":0.5,"rival4D":1.1,"rival5D":-1.7,"rival7D":0.0,"rival8D":-0.5,"rival9D":-2.7,"shatter":-3,"sideB":2.0,"slap":5,"splat":3,"squirt":5,"studio":-0.3,"sunset":-0.4,"surf":-1.4,"villa":-0.4,"wedding":-0.5,"wild":-0.6,"works":-0.5};
+  // Gains are measured offline, with no PCM scans on the game thread.
+  let master,score,foley,voiceFocus;
+  const centre=document.getElementById('centreAudio');
+  const db=name=>Math.pow(10,(trims[name]||0)/20);
+  function mediaLevel(name,bus,scale=1){
+    return Math.min(1,db(name)*scale*Number(document.getElementById(bus).value)/100);
+  }
+  function compressor(threshold,ratio,knee,attack,release){
+    const c=ctx.createDynamicsCompressor();
+    c.threshold.value=threshold;c.ratio.value=ratio;c.knee.value=knee;
+    c.attack.value=attack;c.release.value=release;
+    return c;
+  }
+  function mixer(){
+    master=compressor(-5,15,3,.002,.12);
+    const output=ctx.createGain();output.gain.value=.88;
+    master.connect(output).connect(ctx.destination);
+    score=ctx.createGain();foley=ctx.createGain();
+    music.connect(score).connect(duck).connect(master);
+    const presence=ctx.createBiquadFilter();
+    presence.type='peaking';presence.frequency.value=2600;presence.Q.value=.85;presence.gain.value=1.6;
+    voice.connect(presence).connect(compressor(-16,2.5,8,.008,.14)).connect(master);
+    effects.connect(foley).connect(compressor(-13,3,6,.003,.1)).connect(master);
+  }
+  function focusSpeech(amount){
+    if(!duck)return;
+    const now=ctx.currentTime,quiet=amount<1&&voice.gain.value>0;
+    duck.gain.setTargetAtTime(quiet?amount:1,now,quiet?.035:.16);
+    foley.gain.setTargetAtTime(quiet?.77:1,now,quiet?.025:.11);
+  }
+  let listener,obstructed;
+  function listen(player,blocked){listener=player;obstructed=blocked}
+  function position(at,dialogue=false,important=false){
+    const dx=at.x-listener.x,dy=at.y-listener.y,d=Math.hypot(dx,dy);
+    const sideways=dy*Math.cos(listener.dir)-dx*Math.sin(listener.dir);
+    const behind=dx*Math.cos(listener.dir)+dy*Math.sin(listener.dir)<0;
+    const pan=centre.checked?0:(dialogue?.54:.88)*sideways/Math.max(1,d);
+    const muffled=!important&&d>1&&d<24&&obstructed(at,listener);
+    const floor=dialogue?.78:important?.74:.19;
+    const gain=Math.max(floor,(muffled?.52:1)/(1+.115*Math.max(0,d-2)));
+    return {pan,gain,hz:muffled?1800:behind?6500:14500};
+  }
+  function spatial(bus,at,dialogue=false,important=false){
+    if(!at||!listener||!Number.isFinite(at.x+at.y))return bus;
+    const level=ctx.createGain(),filter=ctx.createBiquadFilter(),p=ctx.createStereoPanner();
+    filter.type='lowpass';filter.Q.value=-4;
+    level.connect(filter).connect(p).connect(bus);
+    function refresh(initial){
+      const {pan,gain,hz}=position(at,dialogue,important);
+      const set=(param,value)=>initial?param.value=value:param.setTargetAtTime(value,ctx.currentTime,.032);
+      set(p.pan,pan);set(level.gain,gain);set(filter.frequency,hz);
+    }
+    refresh(true);
+    if(dialogue)voiceFocus=refresh;
+    return level;
+  }
+  let nextFocus=0;
+  function speakTo(src,name,at){
+    voiceFocus=null;
+    const g=ctx.createGain();g.gain.value=db(name);
+    src.connect(g).connect(spatial(voice,at,true));
+  }
+  const recent=new Map();
+  // Bound repeated impacts per material and side while preserving warning cues.
+  function impactGate(name,at){
+    if(!at||!listener||!['splat','slap','glass','metal','burst','shatter','spray'].includes(name))return false;
+    const key=name+(((at.y-listener.y)*Math.cos(listener.dir)-(at.x-listener.x)*Math.sin(listener.dir))>0?'R':'L');
+    if(ctx.currentTime<recent.get(key))return true;
+    recent.set(key,ctx.currentTime+(name==='spray'?.14:.055));return false;
+  }
+  // Short descending transients give the warning and heavy water distinct attacks.
+  function thump(bus,from,to,amount,length,type='sine'){
+    const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+    o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+length);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amount,t+.004);
+    g.gain.exponentialRampToValueAtTime(.0001,t+length);
+    o.connect(g).connect(bus);o.start();o.stop(t+length+.004);
+  }
+  // Cinematics and replays also run while the game context is suspended.
+  // Use a separate shared graph and release each media node when its scene closes.
+  let cinema,cinemaOut;
+  function media(a,name,bus,scale=1){
+    const volume=Number(document.getElementById(bus).value)/100;
+    a.volume=Math.min(1,scale*volume);
+    try{
+      if(!cinema){
+        cinema=new AudioContext();
+        cinemaOut=cinema.createDynamicsCompressor();
+        cinemaOut.threshold.value=-9;cinemaOut.knee.value=7;
+        cinemaOut.ratio.value=6;cinemaOut.attack.value=.003;
+        cinemaOut.connect(cinema.destination);
+      }
+      if(cinema.state==='suspended')cinema.resume().catch(()=>{});
+      const g=cinema.createGain(),src=cinema.createMediaElementSource(a);
+      g.gain.value=db(name);src.connect(g).connect(cinemaOut);
+      a.addEventListener('emptied',()=>{if(!a.hasAttribute('src')){src.disconnect();g.disconnect()}});
+    }catch{a.volume=mediaLevel(name,bus,scale)}
+    return a;
+  }
+
   const messages=new Set([459,461,463,471,473,475,477,479]);
   const exName=i=>i<459?'ASH':i<465?'DEAN / VOICE NOTE':i<471?'MARCUS':'JULIAN / VOICE NOTE';
   const replies=new Set(Array.from({length:14},(_,j)=>510+2*j));
@@ -80,6 +181,9 @@
       }).finally(()=>waiting.delete(key)));
   }
   function tick(){
+    if(voiceFocus&&talking&&ctx.currentTime>=nextFocus){
+      nextFocus=ctx.currentTime+.05;voiceFocus(false);
+    }
     if(active&&pending.length&&!talking){
       const i=pending[0];
       requestLine(i);
@@ -120,8 +224,8 @@
       if(ticket!==serial)return;
       if(actor&&!single)actorBank={bank,buffer};
       const s=talking=ctx.createBufferSource();
-      s.buffer=buffer;s.connect(voice);
-      duck.gain.setTargetAtTime(.38,ctx.currentTime,.04);
+      s.buffer=buffer;speakTo(s,bank);
+      focusSpeech(.42);
       const offset=single?0:part*4;
       sampleAt=ctx.currentTime-offset;
       s.onended=()=>{
@@ -150,11 +254,11 @@
     if(exchangeActive){exchangeActive=false;turns.length=0;next=0}
     melting=false;serial++;document.getElementById('air').hidden=true;
     if(talking){talking.onended=null;talking.stop();talking=null}
-    if(duck)duck.gain.setTargetAtTime(1,ctx.currentTime,.11);
+    voiceFocus=null;focusSpeech(1);
     caption.textContent='';
   }
   function resetTalk(index){
-    actorBank=null;
+    actorBank=null;recent.clear();
     if(streamName||source){stopSong();streamName=null}
     if(ready&&index!==venue)ready=ready.then(()=>index===venue&&loadBank(index));
     pending.length=0;silence();returnSong=null;song=index===24?'villa':index===23?'con':index===22?'island':index===21?'ex':index===20?'love':index===19?'flatpack':index>=16?['express','ritual','inferno'][index-16]:index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;adLibAt=0;sequence=[0,0,0];next=0;used.clear();
@@ -167,10 +271,10 @@
     [131,114,'CAMERA CREW'],[152,133,'DELEGATE'],[131,114,'CAMERA CREW']
   ];
   let adLibAt=0;
-  function heckle(){
+  function heckle(at){
     const pair=visitors[venue-10];
     if(!pair||!active||talking||pending.length||returnSong||ctx.currentTime<adLibAt||used.has(pair[0]))return false;
-    return talk(0,false,0,pair);
+    return talk(0,false,0,pair,at);
   }
   function reaction(...options){
     if(!active||talking||pending.length||returnSong||ctx.currentTime<adLibAt)return;
@@ -178,9 +282,9 @@
     if(id===undefined)return;
     call(id);adLibAt=ctx.currentTime+9;
   }
-  function talk(kind,wet=false,solo=0,guest=null){
+  function talk(kind,wet=false,solo=0,guest=null,at=null){
     if(!active||talking||ctx.currentTime<next||(!solo&&pending.length))return false;
-    if(venue>=10&&!solo&&!guest)return !wet&&heckle();
+    if(venue>=10&&!solo&&!guest)return !wet&&heckle(at);
     if(venue>=4&&!solo&&!guest&&(wet||kind>(venue===8?3:venue===7?5:venue===6?3:2)))return false;
     const boss=solo>=105&&solo<=108;
     const first=kind*3;
@@ -198,14 +302,15 @@
     used.add(index);
     if(!wet&&!solo&&kind<3)sequence[kind]++;
     const ticket=++serial;
-    duck.gain.setTargetAtTime(.48,ctx.currentTime,.04);
     function speak(i){
       const s=talking=ctx.createBufferSource();
       if(messages.has(i))window.sfx.bell(1);
-      s.buffer=buffers['line'+i];s.connect(voice);
+      s.buffer=buffers['line'+i];
       if(index===300)melting=true;
       const roxy=guest?i===answer:i>=317?i%2===0:i>=276?i<294:i===answer;
       const mia=i>=317&&i%2===1&&(i<425||i>=449&&i<453)||i>=294&&i<=311||i>=257&&i<=275||i>=219&&i<=229||i>=193&&i<=198;
+      speakTo(s,'line'+i,roxy||mia?null:at);
+      focusSpeech(s.buffer===silentLine?1:.48);
       const live=derek&&i===index;
       document.getElementById('air').hidden=!live;
       caption.className=live?'live':mia?'mia':roxy?'roxy':'';
@@ -225,10 +330,13 @@
   async function prepare(){
     try{ctx=new AudioContext({sampleRate:32000})}catch{ctx=new AudioContext()}
     music=ctx.createGain(); effects=ctx.createGain();
-    voice=ctx.createGain();duck=ctx.createGain();voice.connect(ctx.destination);music.connect(duck).connect(ctx.destination); effects.connect(ctx.destination);
+    voice=ctx.createGain();duck=ctx.createGain();mixer();
     for(const [id,bus] of [['voices',voice],['music',music],['effects',effects]]){
       const slider=document.getElementById(id);
-      slider.oninput=()=>{bus.gain.value=Number(slider.value)/100};
+      slider.oninput=()=>{
+        bus.gain.value=Number(slider.value)/100;
+        if(id==='voices')focusSpeech(talking&&talking.buffer!==silentLine?.48:1);
+      };
       slider.oninput();
     }
     // Silent buffers time caption-only comebacks against the audio clock and pause
@@ -301,13 +409,31 @@
     return musicCache.get(name);
   }
   const sprayNoise=new Map();
-  function play(name){
-    if(name==='slide'){play('fill');play('splat');return}
+  function play(name,at=null){
+    if(!active||!ctx||impactGate(name,at))return;
+    const bus=spatial(effects,at,false,name==='warning');
+    if(name==='warning'){
+      thump(bus,1750,640,.21,.16,'triangle');
+      thump(bus,390,135,.27,.19);
+      name='metal';
+    }
+    if(name==='spray'){
+      thump(bus,650,220,.13,.12,'triangle');
+      name='squirt';
+    }
+    if(name==='pump')thump(bus,158,52,.34,.22);
+    if(name==='geyser')thump(bus,122,38,.44,.39);
+    if(name==='slap')thump(bus,260,105,.11,.1);
+    if(name==='glass'||name==='shatter'){
+      thump(bus,3700,2100,.07,.09,'triangle');
+      thump(bus,2950,1600,.05,.16,'triangle');
+    }
+    if(name==='slide'){play('fill',at);play('splat',at);return}
     if(name==='wade'){
       if(!active||!buffers.splat)return;
       const src=ctx.createBufferSource(),gain=ctx.createGain();
       src.buffer=buffers.splat;src.playbackRate.value=1.25+Math.random()*.35;gain.gain.value=.14;
-      src.connect(gain).connect(effects);src.start();return;
+      src.connect(gain).connect(bus);src.start();return;
     }
     if(name==='squeak'||name==='whistle'){
       if(!active)return;
@@ -315,27 +441,27 @@
       o.type='triangle';o.frequency.setValueAtTime(610*k,t);o.frequency.exponentialRampToValueAtTime(1120*k,t+.045);
       o.frequency.exponentialRampToValueAtTime(680*k,t+.12*k);
       g.gain.setValueAtTime(.17,t);g.gain.exponentialRampToValueAtTime(.001,t+.14*k);
-      o.connect(g).connect(effects);o.start();o.stop(t+.15*k);return;
+      o.connect(g).connect(bus);o.start();o.stop(t+.15*k);return;
     }
     if(name==='launch'||name==='burst'){
       const pop=name==='burst';
       if(!active||!ctx||!buffers[pop?'splat':'pump'])return;
       const s=ctx.createBufferSource();
       s.buffer=buffers[pop?'splat':'pump'];s.playbackRate.value=pop?.54:.62;
-      s.connect(effects);s.start();if(pop)play('splat');
+      s.connect(bus);s.start();if(pop)play('splat',at);
       const osc=ctx.createOscillator(),env=ctx.createGain(),now=ctx.currentTime;
       osc.frequency.setValueAtTime(pop?170:350,now);
       osc.frequency.exponentialRampToValueAtTime(43,now+.29);
       env.gain.setValueAtTime(.38,now);env.gain.exponentialRampToValueAtTime(.001,now+.32);
-      osc.connect(env).connect(effects);osc.start();osc.stop(now+.34);return;
+      osc.connect(env).connect(bus);osc.start();osc.stop(now+.34);return;
     }
-    if(name==='foam'){play('fill');play('splat');return}
+    if(name==='foam'){play('fill',at);play('splat',at);return}
     if(!active || !buffers[name])return;
     const src=ctx.createBufferSource(), level=ctx.createGain();
     src.buffer=buffers[name];
     src.playbackRate.value=({pump:.78,fill:.6,grunt:.85}[name]||1)*(.955+Math.random()*.09);
-    level.gain.value={splat:.6,hurt:.48,grunt:.38,pump:1.25}[name]||1;
-    src.connect(level).connect(effects);src.start();
+    level.gain.value=db(name)*({splat:.6,hurt:.48,grunt:.38,pump:1.25}[name]||1);
+    src.connect(level).connect(bus);src.start();
     // Add a short filtered spray tail behind the trigger.
     if(name==='squirt'||name==='pump'||name==='splat'){
       const dur=name==='pump'?.29:.115, t=ctx.currentTime;
@@ -351,7 +477,7 @@
       filter.frequency.exponentialRampToValueAtTime(580,t+dur);
       env.gain.setValueAtTime(name==='pump'?.55:.24,t);
       env.gain.exponentialRampToValueAtTime(.002,t+dur);
-      hiss.connect(filter).connect(env).connect(effects);hiss.start();
+      hiss.connect(filter).connect(env).connect(bus);hiss.start();
     }
   }
   let song='backwash',motor;
@@ -363,19 +489,23 @@
   }
   let jetGain;
   function jet(on,pressure=0){
-    if(!on&&motor){motor.stop();motor=null}
+    if(!on&&motor){
+      jetGain.gain.setTargetAtTime(0,ctx.currentTime,.012);
+      motor.stop(ctx.currentTime+.06);motor=null;
+    }
     if(!on||!active||!buffers.jet)return;
     if(motor){
       motor.playbackRate.setTargetAtTime(1+pressure*.21,ctx.currentTime,.055);
-      jetGain.gain.setTargetAtTime(.31+pressure*.24,ctx.currentTime,.045);
+      jetGain.gain.setTargetAtTime(db("jet")*(.31+pressure*.24),ctx.currentTime,.045);
       return;
     }
-    const gain=jetGain=ctx.createGain();gain.gain.value=.31;
+    const gain=jetGain=ctx.createGain();gain.gain.value=0;
+    gain.gain.setTargetAtTime(db("jet")*.31,ctx.currentTime,.012);
     motor=ctx.createBufferSource();motor.buffer=buffers.jet;
     motor.loop=true;motor.loopStart=.42;motor.loopEnd=3.55;
     motor.connect(gain).connect(effects);motor.start();
   }
-  window.sfx={call,cue,busy:()=>!!(exchangeActive||talking||pending.length||!active),
+  window.sfx={listen,media,call,cue,busy:()=>!!(exchangeActive||talking||pending.length||!active),
     bell(i){
       if(!ctx)return;
       for(const ratio of [1,2.03,3.91]){
@@ -389,7 +519,7 @@
     // about 30ms on the festival track and 10ms on the headliner track.
     beat(){
       if(!source||venue!==15)return null;
-      const t=offset+ctx.currentTime-since-(ctx.outputLatency||0);
+      const t=offset+ctx.currentTime-since-(ctx.outputLatency||0)-.006;
       return (t+(song==='drop'?.01:.03))*128/source.buffer.duration;
     },
     meltdown(){
@@ -423,10 +553,10 @@
         catch{if(ticket===serial)setTimeout(()=>{if(ticket===serial)silence()},3000);return}
       }
       if(ticket!==serial||!active)return;
-      const s=talking=ctx.createBufferSource();s.buffer=buffer;s.connect(voice);
+      const s=talking=ctx.createBufferSource();s.buffer=buffer;speakTo(s,key);
       const offset=n<0||bank!=='burn'?0:n*4;
       sampleAt=ctx.currentTime-offset;
-      duck.gain.setTargetAtTime(.48,ctx.currentTime,.04);
+      focusSpeech(.48);
       s.onended=()=>{
        if(ticket!==serial)return;
        talking=null;
@@ -451,14 +581,14 @@
         function exchange(j){
           if(ticket!==serial)return;
           onBeat?.(j);
-          if(j>=lines.length)return;
+          if(j>=lines.length){talking=null;focusSpeech(1);return}
           const n=lines[j],mia=i===291?j===1:j%2===0;
           const text=i===189?(j?'Mia, I’m keeping the pool.':'Roxy? Did you just buy a mansion?'):script[n];
           document.getElementById('lastLine').textContent=(i===535&&!j?'Apex':i===507&&!j?'Max Hype':i===479&&!j?'Julian / Voice note':mia?'Mia':'Roxy')+'  /  “'+text+'”';
           if(messages.has(n))window.sfx.bell(1);
           const buffer=buffers['line'+n];
           if(!buffer){setTimeout(()=>exchange(j+1),3200);return}
-          const line=talking=ctx.createBufferSource();line.buffer=buffer;line.connect(voice);
+          const line=talking=ctx.createBufferSource();line.buffer=buffer;speakTo(line,"line"+n);focusSpeech(.42);
           line.onended=()=>exchange(j+1);line.start();
         }
         exchange(0);return;
@@ -468,13 +598,14 @@
       if(i===156)stopSong();
       if(!buffers['line'+i])await ready;
       if(ticket!==serial||!buffers['line'+i])return;
-      talking=ctx.createBufferSource();talking.buffer=buffers['line'+i];talking.connect(voice);talking.start();
+      talking=ctx.createBufferSource();talking.buffer=buffers['line'+i];speakTo(talking,"line"+i);focusSpeech(.42);talking.onended=()=>{if(ticket===serial)silence()};talking.start();
     },
     reaction,heckle,snap,resumeFury,calm,jet,scene,track,tick,quip,mouth,talk,resetTalk,
     init(){ready??=prepare().catch(console.error);ctx?.resume()},
     async playMusic(){
       active=true;
       const name=song;
+      score.gain.value=db(name);
       if(name!=='festival'&&name!=='drop'){
         musicCache.clear();
         if(!stream){
