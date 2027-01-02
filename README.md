@@ -1,3 +1,9 @@
+# Drenched · R40C Everybody Moves
+
+Side steps now alternate contact and passing art according to distance travelled. Dodges and flanks use front-facing stances. The 18 campaign leads have new poses for bracing, taking a hit and landing in a puddle. The final two have alternate late-phase poses. Existing transformations, freezes and launched finishers retain priority. The agency team has new get-up and side-run poses, and festival fans play four poses to the music. Reduced motion skips the extra flourishes.
+
+Run `python tools/campaign.py --animation` in Playwright Chromium to exercise the actor renderer in isolation. This stages poses and checks for visible pixels. Inspect the resulting sheet with `--sheet poses.png`. Run the visibility and assisted campaign tests separately for geometry and routing.
+
 # Drenched · R40B Mind the Gap
 
 25 new venue-specific wall panels, recessed upper walls and cornices in tall interiors. The beach pass uses its gold badge. Four small transitions were adjusted at the Dive, resort, Water Works and Negative Space. Routing and movement now compare height at shared ramp edges. Loose pickups and broken scenery no longer snag movement. The Ex Factor checks shutter clearance and forklift movement keeps its wider footprint during forced movement.

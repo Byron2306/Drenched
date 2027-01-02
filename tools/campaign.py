@@ -29,7 +29,9 @@ with sync_playwright() as p:
     print(n,json.dumps(data),flush=True)
     assert not data['issues'],data
   else:
-   print(json.dumps(t.evaluate("cmd",Path('tools/visibility.js' if '--visibility' in sys.argv else 'tools/campaign.js').read_text())))
+   print(json.dumps(t.evaluate("cmd",Path('tools/animation.js' if '--animation' in sys.argv else 'tools/visibility.js' if '--visibility' in sys.argv else 'tools/campaign.js').read_text())))
+   if "--animation" in sys.argv and "--sheet" in sys.argv:
+    Path(sys.argv[sys.argv.index("--sheet")+1]).write_bytes(base64.b64decode(t.evaluate("demo")))
  except Exception:
   print(t.evaluate('cmd','[level,player.x,player.y,inventory,currentHint()]'))
   raise

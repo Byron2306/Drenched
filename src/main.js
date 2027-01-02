@@ -6025,7 +6025,7 @@ async function prepare(){
     if(i<8){
       rosters[i].forEach(([v,r],j)=>{
         const front=v===24?art.props[408+r]:art.people[v][r][0];
-        art.turns.set(front,{sheet,side:j,back:j+12});
+        art.turns.set(front,{sheet,side:j,back:j+12,passing:i*12+j});
       });
     }else{
       const cast=art.people[i===8?0:18];
@@ -6048,6 +6048,13 @@ async function prepare(){
    install();
   }
   const [crewSheet,studio,agencyStaff]=await Promise.all(['rescue.webp','studio39.webp','casting39.webp'].map(load));
+  const [castAtlas,walkAtlas]=await Promise.all(['motion40c.webp','steps40c.webp'].map(load));
+  art.motionC=Array.from({length:64},(_,r)=>[0,1,2,3].map(c=>{
+    const size=r<40?128:96;
+    const frame=cut(r<40?castAtlas:walkAtlas,size*c,size*(r<40?r:r-40),size,size);
+    frame.baseGap=0; // atlas cells are trimmed and bottom aligned
+    return frame;
+  }));
   art.insets=tileAtlas(await load('venues40b.webp'),5);
   art.venues=tileAtlas(await load('venues40.webp'),5);
   art.special=atlas(await load('crew40.webp'),[0,128,256,384,512]);
@@ -9678,6 +9685,70 @@ function world(){
 }
 // Render-only state stays out of saves and never changes an attack timer.
 const motion=new WeakMap();
+// Atlas rows are tied to the character, independent of the active venue.
+const leadRows=[4,6,7,9,10,11,12,13,14,15,16,19,20,21,22,23,17,18];
+function leadRow(a){
+ if(level===17||level===18)return (level===17?28:30)+(a.phase>=3?1:0);
+ return 12+leadRows.indexOf(level);
+}
+function performanceFrame(a,m,turn,angles){
+ const v=a.origin??level,lead=a===guru,crew=a.special!=null,staff=v===24;
+ if(!m||a.quit||frozen(a)||a.crash>0||a.launch||a.throwTo||a===stats.mia||
+    (lead&&level===12&&a.phase===3))return;
+ const r=crew?a.special:lead?leadRow(a):staff?36+a.type:v===0&&a.type<3?8+a.type:-1;
+ const set=art.motionC[r],wide=crew||staff;
+ if(a.hp<=0){
+   if(!set||a.dead<.045)return;
+   if(a.dead<.23)return set[wide?3:2];
+   if(!wide)return set[3];
+   return;
+ }
+ if(m.release>0||a.rush>0)return;
+ if(a.wind>0||a.castAt){
+   const left=a.castAt?a.castAt-clock:a.wind;
+   if(left>.085&&set)return set[wide?2:1];
+   return;
+ }
+ if(m.recoil>.055)return set?.[wide?3:2];
+ if(a.stun>0||m.recoil>0||a.coverUntil>clock||m.pace<.15)return;
+ const pass=m.step%1>=.46;
+ if(a.dodgeEnd>clock||a.order?.role==='FLANK'&&Math.abs(m.turn)>.42){
+   if(crew)return pass?art.special[a.special][0]:set[1];
+   if(level===22&&a.extra)return;
+   if(!pass&&set&&!staff)return set[0];
+   return art.people[v]?.[a.type]?.[pass?0:1];
+ }
+ if(crew&&Math.abs(m.turn)>.38)return pass?set[0]:art.special[a.special][1];
+ if(staff&&Math.abs(m.turn)>.38)return set[pass?1:0];
+ if(turn===1&&pass&&angles?.passing!=null)return art.motionC[40+(angles.passing>>2)][angles.passing%4];
+ if(!turn&&lead&&!pass)return set?.[0];
+}
+// Tiny prop comedy is inside the same sector mask as the actor.
+const epitaphs=['HAT WINS','WHEY TOO WET','REFUND DENIED','NO SIGNAL','ONE STAR','MIC DROP','LEFT ON READ','SKILL ISSUE'];
+const lastWords=['ALL SHOOK UP','BENCHED','OFF AIR','FIRED','DRAINED','NO REFUNDS','I OBJECT','GATE CLOSED','MAN OVERBOARD','ENCORE','DERAILED','FLAT PACKED','UNMATCHED','EXPIRED','ZERO VOTES','ALPHA VERSION','DECOMPOSED','HELL FROZE OVER'];
+function punchline(a,cx,foot,dh,k){
+ const t=a.dead-.22;
+ if(t<0||t>1.03||dh<39)return;
+ const big=a===guru;
+ const y=Math.round(foot-dh*(.59+.33*Math.min(t*3,1)));
+ for(let j=0;j<3;j++){
+  const p=t*8+j*2.094,px=Math.round(cx+Math.cos(p)*dh*.27),py=Math.round(y+Math.sin(p)*dh*.057);
+  if(k%3===0||big){
+    // Rubber ducks in a tiny holding pattern.
+    const s=Math.cos(p)>0?-1:1;
+    box(px-3,py,7,3,'#ffd331');box(px+s*2-2,py-3,4,4,'#ffec69');
+    box(px+s*2,py-2,1,1,'#19122b');box(px+s*4-1,py-1,3,1,'#fc7025');
+  }else{
+    const token=souvenirs[k===6?6:k%2?4:7];
+    ctx.drawImage(token,px-4,py-3,8,7);
+  }
+ }
+ if(t<.28||(!big&&a.z>4.6))return;
+ const line=(big&&lastWords[leadRows.indexOf(level)])||epitaphs[k];
+ const x=Math.round(cx-line.length*3);
+ box(x-3,y-19,line.length*6+5,11,'#130c20ed');
+ type(line,x,y-17,big?'#ffda48':'#96faff');
+}
 function animateCast(dt){
  for(const e of enemies){
   if(e.node||e.drone||e.hp<=0)continue;
@@ -9708,9 +9779,11 @@ function animateCast(dt){
   m.release=Math.max(0,m.release-dt);
   m.wet=Math.max(0,m.wet-dt*.07);
   if(e.hp<m.hp){
-   m.release=0;m.recoil=.19;m.wet=Math.min(1,m.wet+.22+.06*(m.hp-e.hp));
-  }else if(m.wind>0&&!(e.wind>0)&&!(e.stun>0))m.release=.16;
-  m.wind=e.wind;m.hp=e.hp;
+   m.release=0;
+   if(!m.recoil&&!(e.wind>0||e.rush>0))m.recoil=.19;
+   m.wet=Math.min(1,m.wet+.22+.06*(m.hp-e.hp));
+  }else if((m.wind>0&&!(e.wind>0)||m.cast&&clock>=m.cast&&!e.castAt)&&!(e.stun>0||e.foam>0||duel))m.release=.16;
+  m.wind=e.wind;m.cast=e.castAt;m.hp=e.hp;
  }
 }
 function actorPose(a,m){
@@ -9719,7 +9792,10 @@ function actorPose(a,m){
  if(level===6&&a===guru)return a.rush>0?2:a.wind>0?1:0;
  if(a.crash>0)return 3;
  if(m?.release>0||a.rush>0)return 2;
- if(a.wind>0)return m?.windMax&&a.wind>m.windMax*.7?1:2;
+ if(a.wind>0){
+   const left=a.wind/(m?.windMax||a.wind);
+   return left>.78?0:left>.26?1:2;
+ }
  if(m?.recoil>0||a.stun>0)return 1;
  return m?(m.pace>.15?Math.floor(m.step):0):(a.age*5|0)%2;
 }
@@ -9773,6 +9849,7 @@ function knockout(a,cx,foot,dh){
  ctx.drawImage(token,-token.width*size/2,-token.height*size/2,token.width*size,token.height*size);
  ctx.restore();
  // Three staggered fans of beads at the splashdown, without particle objects.
+ punchline(a,cx,foot,dh,k);
  const hit=t-.31;
  if(hit<0||hit>.56)return;
  for(let j=-3;j<=3;j++){
@@ -9798,9 +9875,21 @@ function sprite(a){
       sw=img.width;
       dh=scale*(walking?1.3:a.crew===2?.94:1.27);
       if(!$('motion').checked){
-        if(walking)flip=(Math.floor(a.stride)&1)!==0;
+        if(walking){
+          const lateral=a.runY*cos-a.runX*sin;
+          if(Math.abs(lateral)>.56){
+            img=art.motionC[4+a.crew][[0,2,1,2][Math.floor(a.stride*2)%4]];
+            sw=img.width;flip=lateral<0;
+          }else flip=(Math.floor(a.stride)&1)!==0;
+        }else if(a.sent&&a.readyAt-clock<.24){
+          img=art.motionC[4+a.crew][3];sw=img.width;dh=scale*1.26;
+        }
         else dh*=1+.008*Math.sin(clock*2.7+a.crew*1.9);
       }
+    }else if(level===15&&a.row!=null&&a.id>=235&&a.id<=238&&!$('motion').checked){
+      const beat=festBeat()-a.col*.04;
+      const step=(Math.floor(beat*2+.5)+a.row*2+8)&3;
+      img=art.motionC[32+a.id-235][step];sw=img.width;dh=scale*a.h;
     }else if(a.pane){
       const l=cx-scale*.51,t=foot-scale*1.4;
       const from=Math.max(0,Math.floor(l)),to=Math.min(w,Math.ceil(cx+scale*.51));
@@ -9840,12 +9929,19 @@ function sprite(a){
       flip=(turn===3||turn===2&&!angles.full)?stride:facing<0;
       img=angles.sheet;sx=(cell%4)*96;sy=(cell>>2)*96;sw=96;
     }
+    if((cast||extra)&&!$('motion').checked){
+      const next=performanceFrame(a,m,turn,angles);
+      if(next){
+        img=next;sx=sy=turn=0;sw=img.width;
+        flip=a.hp>0&&(a.dodgeEnd>clock||Math.abs(m.turn)>.38||facing)&&m.facing<0;
+      }
+    }
     dh=scale*(level===24?[1.16,1.18,1.42,1.11][a.type]:level===23&&a===guru?2.4:level===20&&a===guru?2.1:level===19&&a===guru?1.93:level===18?[1.45,1.28,1.05,2.65][a.type]:level>=13?[1.12,1.09,1.24,1.48][a.type]:level===12?[1.18,1.12,1.08,1.1,1.15,a.phase===3?1.75:1.32,1.3,1.09][a.type]:level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type]);
   }
   // A canvas can have transparent rows beneath the soles. Keep the
   // original scale for every animation frame and align its visible base.
   let lean=a.extra&&level===22&&a.wind>0?a.side*.11*Math.sin(a.wind*3.9):0;
-  if(m&&a.hp>0&&!frozen(a)){
+  if(m&&a.hp>0&&!frozen(a)&&!$('motion').checked){
     const stride=Math.sin(m.step*Math.PI)*m.pace,impact=m.recoil/.19;
     const push=m.release/.16,brace=a.wind>0?1-a.wind/Math.max(a.wind,m.windMax||0):0;
     const weight=a===guru?.45:a.type===2?.7:1;
@@ -9854,7 +9950,7 @@ function sprite(a){
     dh*=1+weight*(.012*Math.sin(clock*3+a.x)+.026*Math.abs(stride)-.065*brace+.055*push-.09*impact);
   }
   // Resolve the height before placing the soles, including the defeat frame.
-  const reduced=cast&&$('motion').checked;
+  const reduced=(cast||m)&&$('motion').checked;
   const gag=cast&&!a.quit&&a.hp<=0&&a.dead>0&&d<10&&!reduced;
   if(cast&&!reduced){
     const beat=Math.sin(clock*21+a.x),sign=a.side<0?-1:1;
@@ -9874,6 +9970,10 @@ function sprite(a){
     if(a.castAt)lean+=.055*Math.sin(clock*23);
   }
   if(reduced)lean=0;
+  else if(m&&a.hp>0&&!frozen(a)&&!a.wind&&!a.rush){
+    if(a.dodgeEnd>clock)lean+=.17*m.facing;
+    if(m.recoil>0)lean+=.11*(a.side||1)*Math.sin((.19-m.recoil)*33);
+  }
   const fall=gag?clamp((a.dead-.18)/.55,0,1):0;
   const sh=turn?96:img.height;
   const dw=dh*sw/sh,left=cx-dw/2;
