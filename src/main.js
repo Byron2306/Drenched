@@ -581,6 +581,7 @@ function supportStep(e,dt){
  if(frozen(e)){iceStep(e,dt);return}
  const dx=player.x-e.x,dy=player.y-e.y,d=Math.max(.01,Math.hypot(dx,dy));
  if(d>12||!clearLine(e,player)){e.wind=0;pursue(e,dt);return}
+ 
  engage(e);
  if(d<5&&clock>6&&!e.spoken)e.spoken=window.sfx.heckle();
  e.goal=cellOf(player);e.until=clock+1.8;e.wait-=dt*balance[difficulty].pace*(runMode==='plus'?1.25:1);
@@ -591,7 +592,12 @@ function supportStep(e,dt){
    e.wait=3+e.type*.52;
   }
  }else if(d>6+e.type)pursue(e,dt);
- else if(e.wait<=0){e.wind=.8;e.aim=readStrafe(e)}
+ else if(e.wait<=0){
+  // Space supporting volleys around the lead's tell, even after pathfinding delays.
+  if(enemies[k]?.wind>0||clock<stats.supportAfter)return;
+  stats.supportAfter=clock+[.95,.66,.43][difficulty];
+  e.wind=.8;e.aim=readStrafe(e);
+ }
  else{
   e.age+=dt;
   const advance=d<2?-1:0,strafe=e.side*Math.cos(e.age*1.4);
@@ -738,7 +744,7 @@ function tvTrial(){
  tell(tvChoices[r][stats.results[r]]+' / '+tvShows[r]);
 }
 function tvDuel(){
- stats.live='duel';stats.target=null;stats.broken+=stats.round===1?3:0;
+ stats.live='duel';stats.target=null;stats.supportAfter=clock+1.35;stats.broken+=stats.round===1?3:0;
  for(const a of props)if(a.mark==='HOLD')a.mark=null;
  if(!stats.cast&&stats.cleanTrial&&stats.round<3){
   const e=enemies[stats.round];tvHit(e,e.hp);
@@ -814,7 +820,7 @@ function tvStep(dt){
    }
   }
  }
- if(!here)return;
+ if(!here){stats.target=null;return}
  const mod=stats.results[r===3?e.phase-1:r];
  if(stats.target&&clock>=stats.target.until){
   const a=stats.target;stats.target=null;
@@ -867,7 +873,7 @@ function tvHUD(){
   type(label,l+7,h-30,paper);
   box(l+7,h-18,140*(stats.live==='trial'?stats.left/([36,42,32][r]+Math.min(15,5*stats.strikes)):enemies[r].hp/tvHP[r]),4,aqua);
  }
- if(stats.target)type('MOVE NOW',w/2-24,38,pink);
+
  if(stats.live==='walk'||stats.live==='off')return;
  const active=stats.live!=='poll',variant=stats.results[r===3?guru.phase-1:r];
  const comments=[
@@ -1035,6 +1041,8 @@ function exHit(e,amount){
  e.wind=0;stats.kos++;arena=false;cups.length=0;finisher(e);
  if(k<3){
   stats.order.push(k);window.sfx.call(457+6*k);
+  stats.supportAfter=clock+2;
+  if(runMode!=='glass'){player.hp=Math.min(100,player.hp+[18,12,6][difficulty]);supply()}
   if(stats.order.length===3)room(27,19,33,19);
  }else patience=100;
  for(const p of props)if(p.mark&&p.mark!=='RECEIPT'&&exZone(p.x,p.y)===k&&p.mark!=='BISCUIT')p.mark=null;
@@ -1055,11 +1063,14 @@ function exStep(dt){
  const trick=k===3?stats.order[e.phase-1]:k;
  if(e.wind>0){
   e.wind-=dt;if(e.wind>0)return;
-  if(k===3&&Math.hypot(player.x-e.tx,player.y-e.ty)<1.3){damage(16);scatter(e.tx,e.ty,.6,17,pink)}
+  if(k===3&&Math.hypot(player.x-e.tx,player.y-e.ty)<1.3&&clearLine(e,player)){damage(16);scatter(e.tx,e.ty,.6,17,pink)}
   const n=k===3?4-stats.muted:trick===0?2:1;
-  if(clearLine(e,player))for(let i=-n;i<=n;i++)shootCup(e,e.aim+i*.24,['vinylEx','pizza','letter'][trick]);
+  if(clearLine(e,player))for(let i=-n;i<=n;i++){
+   if(k===3&&i===0)continue;
+   shootCup(e,e.aim+i*.24,['vinylEx','pizza','letter'][trick]);
+  }
   window.sfx.play('launch');e.turn++;e.wait=k===3?1.32:2;
-  if(trick===0&&(stats.broken<2||k===3)){
+  if(trick===0&&(stats.broken<2||k===3)&&clearLine(e,player)){
    const d=Math.hypot(player.x-e.x,player.y-e.y)||1;
    for(let j=0;j<10;j++)move(player,.105*(player.x-e.x)/d,.105*(player.y-e.y)/d,.18);
    annoy(6);
@@ -1074,7 +1085,7 @@ function exStep(dt){
   }
  }else if(e.wait<=0&&clearLine(e,player)){
   e.tx=player.x;e.ty=player.y;e.aim=Math.atan2(player.y-e.y,player.x-e.x);e.wind=k===3?1:.76;
-  if(k===3)window.sfx.play('metal');
+  if(k===3)stats.supportAfter=clock+1.45;
  }else{
   const d=Math.sin(clock*1.5)*dt*2.7;
   if(k===1||k===2)move(e,0,d,.25);else move(e,d,0,.25);
@@ -2006,7 +2017,10 @@ function hellStep(dt){
  if((lava(player.x|0,player.y|0)||stats.hot[cellOf(player)])&&!stats.cold[cellOf(player)]&&clock>stats.spark){
   damage(6);stats.spark=clock+.65;tell('SPRAY THE LAVA');
  }
+ if(guru.phase===3&&(!arena||!clearLine(guru,player)))stats.rain=clock+1.1;
  if(arena&&guru.phase===3&&clock>stats.rain){
+  if(guru.wind>0||guru.returnAt){stats.rain=clock+1.05;return}
+  guru.wait=Math.max(guru.wait,.75);
   stats.rain=clock+3;
   const angle=Math.atan2(player.y-guru.y,player.x-guru.x)+guru.volley*.17;
   for(let i=0;i<16;i++)shootCup(guru,angle+(i+.5)*Math.PI/8,'ember');
@@ -2244,7 +2258,7 @@ function finaleAI(e,dt,dx,dy,d){
   }
   window.sfx.play('launch');e.wait=e===guru?1.55-e.phase*.28:2.1;return;
  }
- if(e.wait<=0){
+ if(e.wait<=0&&!(e===guru&&level===18&&e.phase===3&&stats.rain-clock<1)){
   e.wind=.66;e.aim=readStrafe(e);
   if(e===guru&&level===17){
    e.blink=e.volley%2?(e.x>23?21.5:25.5):0;
@@ -2265,7 +2279,7 @@ function finalBoss(dt){
  if(!arena)return;
  e.wait-=dt;
  if(level===18&&e.hp<=40&&e.phase===2){
-  e.phase=3;e.casting=true;e.wind=e.wait=0;stats.rain=clock+.7;wake(2,21.5,8.5);wake(2,32.5,8.5);tell('HELLFIRE / FIND THE GAPS');
+  e.phase=3;e.casting=true;e.wind=e.wait=0;stats.rain=clock+1.2;wake(2,21.5,8.5);wake(2,32.5,8.5);tell('HELLFIRE / FIND THE GAPS');
  }
  if(e.hp<=(level===18?80:35)&&e.phase===1){e.phase=2;e.side*=-1;
   if(level===18){e.casting=true;e.wind=e.wait=0}
@@ -2580,7 +2594,7 @@ function djStep(dt){
  if(e.wind>0){
   if(b<e.strike&&e.strike-b<6)return;
   e.wind=0;
-  if(e.slam&&Math.abs(player.x-e.lane)<1.6){damage(14);window.sfx.play("burst")}
+  if(e.slam&&Math.abs(player.x-e.lane)<1.6&&clearLine(e,player)){damage(14);window.sfx.play("burst")}
   for(let j=-2;j<=2;j++)shootCup(e,e.aim+j*.24,'vinyl');
   window.sfx.play('launch');e.wait=e.phase===1?1.55:.94;
  }else if((e.wait-=dt)<=0&&clearLine(e,player)){
@@ -2749,13 +2763,17 @@ function admiral(dt){
  arena=stats.pump&&e.hp>0&&player.y<16;
  if(!arena)return;
  window.sfx.call(347);e.age+=dt;e.wait-=dt;
- if(!clearLine(e,player))return;
+ if(!clearLine(e,player)){e.wind=0;e.wait=Math.max(e.wait,.44);return}
  if(e.wind>0){
   if((e.wind-=dt)>0)return;
   if(e.volley%2===0){
    stats.shoveUntil=clock+.63;stats.push=player.x<19.5?3:-3;window.sfx.play('burst');
   }
-  for(let j=-2;j<=2;j++)shootCup(e,e.aim+j*.19,'lobster');
+  // Bracing a surge leaves a channel directly in front of the Admiral.
+  for(let j=-2;j<=2;j++){
+   if(j===0&&e.volley%2===0&&(focus||keys.has('z')))continue;
+   shootCup(e,e.aim+j*.19,'lobster');
+  }
   e.wait=e.hp>32?2.3:1.45;window.sfx.play('launch');
  }else if(e.wait<=0){
   e.volley++;e.wind=1.1;e.aim=Math.atan2(player.y-e.y,player.x-e.x);
@@ -2941,7 +2959,7 @@ function captain(dt){
  const e=guru;
  if(!stats.changed||e.hp<=0||player.x<34||player.y>17){arena=false;return}
  arena=true;e.age+=dt;e.wait-=dt;
- if(!clearLine(e,player))return;
+ if(!clearLine(e,player)){e.wind=0;e.wait=Math.max(e.wait,.44);return}
  if(e.wind>0){
   if((e.wind-=dt)>0)return;
   for(const n of [-.42,-.21,0,.21,.42])shootCup(e,e.aim+n,'case');
@@ -3992,7 +4010,7 @@ function humanResources(dt){
   b.mark.time-=dt;
   if(b.mark.time<=0){
    const {x,y}=b.mark;
-   if(Math.hypot(player.x-x,player.y-y)<1.6)damage(23);
+   if(Math.hypot(player.x-x,player.y-y)<1.6&&clearLine(b,player))damage(23);
    scatter(x,y,.1,45,'#ff263d');window.sfx.play('burst');b.mark=null;
   }
  }
@@ -4433,8 +4451,17 @@ function finisher(e){
  stats.finishes=(stats.finishes||0)+1;
  scatter(e.x,e.y,.85,48,'#fff48a');window.sfx.play('burst');award('SPIN DRY');
 }
+// A fan is one attack. Share a contact token only among this emitter’s
+// simultaneous projectiles. It belongs to the transient projectiles, not saves.
+const bossFans=new WeakMap();
+function fanFor(e){
+ if(e!==guru&&!((level===21||level===22)&&!e.extra&&enemies[e.type]===e))return;
+ let fan=bossFans.get(e);
+ if(!fan||fan.at!==clock){fan={at:clock,spent:false};bossFans.set(e,fan)}
+ return fan;
+}
 function shootCup(e,a,kind){
- cups.push({x:e.x,y:e.y,vx:Math.cos(a),vy:Math.sin(a),height:.7,age:0,soda:true,kind});
+ cups.push({fan:fanFor(e),x:e.x,y:e.y,vx:Math.cos(a),vy:Math.sin(a),height:.7,age:0,soda:true,kind});
 }
 function cafeAI(e,dt,dx,dy,d){
  e.age+=dt;
@@ -4753,7 +4780,7 @@ function bossStep(dt){
      const count=activeTower?3:e.phase*2+1;
      for(let i=0;i<count;i++){
        const a=e.angle+(i-(count-1)/2)*.235;
-       cups.push({x:e.x,y:e.y,vx:Math.cos(a),vy:Math.sin(a),height:.72,age:0,soda:true,weight:true});
+       cups.push({fan:fanFor(e),x:e.x,y:e.y,vx:Math.cos(a),vy:Math.sin(a),height:.72,age:0,soda:true,weight:true});
      }
      window.sfx.play('launch');
    }
@@ -7366,7 +7393,7 @@ function bossJet(e,amount){
   const hit=Math.min(amount,limit-e.jetLoad);
   e.jetLoad+=hit;return hit;
  }
- if(!(clock<e.returnReady)&&!e.returnAt&&cups.length<20&&combatView(e,11)){
+ if(!(clock<e.returnReady)&&!e.returnAt&&!(e.wind>0||e.rush>0||e.mark||clock<e.punishUntil)&&cups.length<20&&combatView(e,11)){
   e.returnAt=clock+(hard?.78:1.04);
   e.returnAim=Math.atan2(player.y-e.y,player.x-e.x);
   e.returnReady=clock+(hard?3.6:5);
@@ -7386,7 +7413,7 @@ function breakBrace(e,duration){
 }
 function returnFire(e){
  if(!e.returnAt)return;
- if(!bossWindow(e)||e.hp<=0||e.stun>0){e.returnAt=0;return}
+ if(!bossWindow(e)||e.hp<=0||e.stun>0||e.wind>0||e.rush>0||e.mark){e.returnAt=0;return}
  if(clock<e.returnAt||duel?.e===e)return;
  e.returnAt=0;
  if(cups.length>20||!combatView(e,12))return;
@@ -7556,7 +7583,7 @@ function tacticalStep(){
  };
  assign(front,run?'PRESS':'FLANK',run?0:width*right,0);
  if(hard&&team.length>2)assign(team[1],'FLANK',-width*right,.28);
- if(distance(rear)>8&&cups.length<16){
+ if(distance(rear)>8&&cups.length<16&&!(leadActor()?.wind>0||clock<stats.supportAfter)){
   assign(rear,'COVER',0,0);
   rear.order.end=clock+(hard?.88:1.12);
   rear.order.aim=Math.atan2(rear.order.y-rear.y,rear.order.x-rear.x);
@@ -7598,7 +7625,107 @@ function followOrder(e,dt){
  if(u===e.x&&v===e.y){e.order=null;return false}
  return true;
 }
+// R41B. Sample the simulation's actual attack timers. Keep HUD work out of AI.
+function leadActor(){
+ if(level===21)return enemies[exZone(player.x,player.y)];
+ if(level===22)return tvZone(player.y)===stats.round&&['trial','duel'].includes(stats.live)?enemies[stats.round]:null;
+ return arena?guru:null;
+}
+function leadCue(e){
+ let cue;
+ function offer(label,left,span,source=e,safe=false){
+  if(left>0&&left<=span+.001&&(!cue||left<cue.left))cue={label,left,span,source,safe};
+ }
+ if((level===23||level===22)&&stats.target){
+  const a=stats.target,inside=Math.hypot(player.x-a.x,player.y-a.y)<(level===23?1.65:1.45);
+  offer(inside?'MARK / MOVE':'MARK / CLEAR',level===23?stats.delay:a.until-clock,level===23?1.4:1.25,a,!inside);
+ }
+ if(!e||e.hp<=0)return cue;
+ if(level===9&&e.mark){
+  const inside=Math.hypot(player.x-e.mark.x,player.y-e.mark.y)<1.6;
+  offer(inside?'RED TAPE / MOVE':'TAPE / CLEAR',e.mark.time,1.45,e.mark,!inside);
+ }
+ if(level===12&&e.phase===2)offer('SPEAKERS / GAP',e.wait,.95);
+ if(level===18&&e.phase===3)offer('EMBERS / GAP',stats.rain-clock,1);
+ if(e.returnAt)offer('RETURN / DODGE',e.returnAt-clock,difficulty===2?.78:1.04);
+ if(e.wind>0){
+  let label='VOLLEY / DODGE',left=e.wind,span=e.tellSpan||left;
+  if(e.attack==='RUSH'||e.attack==='SPIN'||level===19||level===12&&e.phase===3)label='RUSH / SIDESTEP';
+  if(level===7)label='BAN WAVE / DODGE';
+  if(level===10&&e.pulse||level===11&&e.phase>=2&&e.volley%2===0)label='RING / FIND GAP';
+  if(level===13)label='BAGS / SIDESTEP';
+  if(level===14)label=e.volley%2?'LOBSTER / DODGE':focus||keys.has('z')?'SURGE / BRACED':'SURGE / HOLD Z';
+  if(level===15){
+   left=e.strike-festBeat();span=e.beatSpan||3;
+   label=e.slam?(Math.abs(player.x-e.lane)<1.6?'DROP / MOVE':'DROP / HOLD'):'VINYL / DODGE';
+  }
+  if(level===16){
+   const offset=5.5+((e.volley+1)*3)%7-player.x;
+   label=Math.abs(offset)<1.15?'GAP / HOLD':offset>0?'GAP / EAST':'GAP / WEST';
+  }
+  if(level===17&&e.blink)label='BATS / BLINK';
+  if(level===18&&e.phase>=2)label=e.doused?'RUNE / DOUSED':'SPRAY RUNE / MOVE';
+  if(level===21)label=e.type===3?(Math.hypot(player.x-e.tx,player.y-e.ty)<1.3?'GUILT / MOVE':'GUILT / GAP'):e.type===0?'AMP / DODGE':'EX / SIDESTEP';
+  if(level===22)label='LIVE / DODGE';
+  if(level===23)label='MIC / SIDESTEP';
+  offer(label,left,span,e,level===18&&e.doused);
+ }
+ return cue;
+}
+function drawLeadCue(c){
+ const dx=c.source.x-player.x,dy=c.source.y-player.y;
+ const side=dy*cos-dx*sin,ahead=dx*cos+dy*sin;
+ const direction=Math.hypot(dx,dy)<.45?'HERE':Math.abs(side)>Math.abs(ahead)?(side>0?'RIGHT':'LEFT'):ahead<0?'BACK':'FRONT';
+ const tag=c.label+' / '+direction, width=tag.length*6+10,x=(w-width)>>1;
+ const tint=c.safe?aqua:c.left/c.span<.32?'#ff759e':orange;
+ box(x,7,width,17,ink);type(tag,x+5,10,paper);
+ box(x+3,20,width-6,2,'#60415a');
+ box(x+3,20,Math.ceil((width-6)*c.left/c.span),2,tint);
+}
+function paceLead(){
+ const e=leadActor();
+ if(tactics.lead&&tactics.lead!==e){
+  const old=tactics.lead;
+  old.wind=old.rush=old.returnAt=0;old.telling=old.wasAttacking=false;old.mark=null;
+  old.wait=Math.max(old.wait||0,.85);
+ }
+ tactics.lead=e;
+ if(!e||e.hp<=0)return;
+ if(e.wind>0){
+  if(!e.telling){
+   e.tellSpan=e.wind;e.telling=true;
+   if(level===15)e.beatSpan=Math.max(.01,e.strike-festBeat());
+   if(!e.hidden&&clearLine(e,player)&&!(level===17&&e.blink))window.sfx.play('metal');
+  }
+  // Keep the secondary stream counter out of an active primary attack.
+  e.returnAt=0;
+ }else e.telling=false;
+ // After a major cast, give the player a short, readable counter window.
+ if(e.wasAttacking&&!(e.wind>0||e.rush>0||e.mark)&&bossWindow(e)&&e.wait>.5){
+  e.punishUntil=clock+[.85,.68,.52][difficulty];
+ }
+ e.wasAttacking=e.wind>0||e.rush>0;
+ if(e.phase!==e.lastPhase){
+  if(e.lastPhase!=null&&e.phase>e.lastPhase){
+   e.returnAt=0;e.wait=Math.max(e.wait||0,[1.25,1,.8][difficulty]);
+   if(!e.rush&&!e.wind)e.cracked=Math.max(e.cracked||0,clock+.55);
+  }
+  e.lastPhase=e.phase;
+ }
+}
+
 function tacticalHUD(){
+ if(!duel&&!keys.has('tab')){
+  const cue=leadCue(leadActor());
+  if(cue)return drawLeadCue(cue);
+  const lead=leadActor();
+  if(lead?.hp>0&&lead.punishUntil>clock&&bossWindow(lead)&&!braced(lead)&&!(lead.exposed>clock||lead.cracked>clock)){
+   const x=(w-86)>>1;
+   box(x,7,86,14,ink);type('COUNTER / HIT',x+4,10,aqua);
+   box(x+3,19,80*(lead.punishUntil-clock)/[.85,.68,.52][difficulty],2,aqua);
+   return;
+  }
+ }
  const t=tactics,e=t.boss;
  if(!difficulty||!t||duel||keys.has('tab'))return;
  let label='',color=aqua;
@@ -7883,7 +8010,9 @@ let fillTime=1,guardUntil=0,openingVolley=0;
 function engage(e){
  if(e.engaged)return;
  e.engaged=true;
- const gap=[.52,.28,.13][difficulty];
+ // Let the first act introduce a group in waves. Later acts keep faster reads.
+ const early=level<=2&&clock<8;
+ const gap=early?[.64,.39,.16][difficulty]:[.52,.28,.13][difficulty];
  const ready=Math.max(clock,Math.min(clock+gap*3,openingVolley));
  e.wait=Math.max(e.wait||0,ready-clock);
  openingVolley=ready+gap;
@@ -8271,6 +8400,10 @@ function sodaStep(dt){
       }
       const contact=!blocked&&b.height<1.15&&Math.hypot(player.x-x,player.y-y)<.34;
       if(blocked||contact||b.age>3.4){
+        if(contact&&b.fan){
+          if(b.fan.spent){cups.splice(i,1);break}
+          b.fan.spent=true;
+        }
         if(b.kind==='can'){
           if(Math.hypot(player.x-x,player.y-y)<1.35&&clearLine(b,player))damage(12);
           scatter(x,y,.45,22,'#bbff38');
@@ -8496,7 +8629,7 @@ function update(dt){
       p.used=true;player.hp=Math.min(100,player.hp+35);tell('HEALTH UP');window.sfx?.play('fill');
     }
   }
-  animateCast(dt);
+  paceLead();animateCast(dt);
   if(player.hp===0){stop('WIPED OUT',true);return}
   findLoot();hud();
   if(jobs[level])jobStep(dt);else challengeStep(dt);
@@ -10828,11 +10961,24 @@ function weapon(cx,cy){
   box(-2,-2,4,4,orange);
   ctx.restore();
 }
+// Project the actual hit boundary onto the local floor, including ramps.
+// Each dot is depth tested so the warning cannot bleed through a wall.
+function dangerRing(p,r){
+ const inside=Math.hypot(player.x-p.x,player.y-p.y)<r;
+ for(let i=0;i<64;i++){
+  const t=i*Math.PI/32,x=p.x+r*Math.cos(t),y=p.y+r*Math.sin(t);
+  const dx=x-player.x,dy=y-player.y,d=dx*cos+dy*sin;
+  if(d<.1||tile(x,y)!=='.')continue;
+  const u=Math.floor(w/2+(dy*cos-dx*sin)*focal/d);
+  const v=Math.floor(horizon+(eye-zAt(x,y)-.025)*focal/d);
+  if(u>=0&&u<w&&v>=0&&v<h&&screenZ[v*w+u]>=d-.03)box(u,v,3,3,i%2?inside?pink:aqua:paper);
+ }
+}
 function floorPatch(p,color){
  const z=(p.x-player.x)*cos+(p.y-player.y)*sin;
  if(z<=.25)return;
  const x=w*.5+((p.y-player.y)*cos-(p.x-player.x)*sin)*focal/z;
- const y=horizon+(eye-feet(p))*focal/z,r=(level===23&&p===stats.target?1.65:.82)*focal/z;
+ const y=horizon+(eye-feet(p))*focal/z,r=.82*focal/z;
  const lo=Math.max(0,Math.floor(x-r)),hi=Math.min(w,Math.ceil(x+r));
  if(lo>=hi||y-r>h||y+r<0)return;
  ctx.save();clipSector(lo,hi,Math.max(.05,z-.35),y+r);
@@ -10843,9 +10989,9 @@ function render(){
   if(stats.slide){chute();return}
   world();runoff();
   if(level===5&&cards===3&&player.y<14)floorPatch({x:4.5,y:9.5},'#46fcdf88');
-  if(level===23&&stats.target)floorPatch(stats.target,'#ff284aaa');
+  if(level===23&&stats.target)dangerRing(stats.target,1.65);
   if(level===22){
-    if(stats.target)floorPatch(stats.target,'#ff2833ac');
+    if(stats.target)dangerRing(stats.target,1.45);
     if(stats.round===2&&stats.live==='trial')floorPatch({x:trophySpot()[0]+.5,y:trophySpot()[1]+.5},'#33ffd4aa');
   }
   objects.length=0;
@@ -10864,7 +11010,7 @@ function render(){
     if(drums)floorPatch(drums,'#ff550066');
   }
   if(level===21){
-    if(arena&&guru.wind>0)floorPatch({x:guru.tx,y:guru.ty},'#ff1941b0');
+    if(arena&&guru.wind>0)dangerRing({x:guru.tx,y:guru.ty},1.3);
     const m=enemies[2];
     if(m.hp&&m.hidden&&exZone(player.x,player.y)===2){
       for(const x of [46.5,54.5]){
@@ -10881,15 +11027,7 @@ function render(){
     const f=floorAt(player);
     for(const a of officeScenery(player))if(!a.used)objects.push(a);
     for(const a of enemies)if(floorAt(a)===f)objects.push(a);
-    if(guru.mark){
-      const p=guru.mark;
-      for(let i=0;i<64;i++){
-        const t=i*Math.PI/32,dx=p.x-player.x+1.6*Math.cos(t),dy=p.y-player.y+1.6*Math.sin(t);
-        const z=dx*cos+dy*sin,x=w/2+(dy*cos-dx*sin)*focal/z;
-        const y=horizon+(eye-zAt(player.x+dx,player.y+dy)-.02)*focal/z;
-        if(z>.1&&x>=0&&x<w&&y>=0&&y<h&&screenZ[(y|0)*w+(x|0)]>=z-.03)box(x,y,4,4,i%2?'#ff3151':paper);
-      }
-    }
+    if(guru.mark)dangerRing(guru.mark,1.6);
   }else{
     for(const a of props){
       if(a.used)continue;
@@ -11387,7 +11525,15 @@ function restoreRun(r){
   castByType.set(k,e);
  }
  // Resume with a fresh read, never an unseen queued shot.
- for(const e of enemies){e.order=null;e.returnAt=0;e.castAt=0}
+ for(const e of enemies){
+  e.order=null;e.returnAt=0;e.castAt=0;
+  if(e.wind>0||e.rush>0){e.wind=e.rush=0;e.baitRun=false;e.wait=Math.max(.8,e.wait||0)}
+  e.telling=e.wasAttacking=false;e.punishUntil=0;if(level===9)e.mark=null;
+ }
+ if(level===22||level===23)stats.target=null;
+ if(level===12&&stats.mia){const b=enemies.find(a=>a.type===5);if(b?.phase===2)b.wait=Math.max(1,b.wait)}
+ if(level===18&&stats.rain!=null)stats.rain=Math.max(stats.rain,clock+1.1);
+ guardUntil=clock+.6;
  if(level>=12||(inventory&2048)){stats.slicks??=[];stats.pressure??=0;stats.vx??=0;stats.vy??=0}
  patience=r.patience;rage=r.rage||0;meltdowns=r.meltdowns;chain=r.chain;chainUntil=r.chainUntil;
  boosted=r.boosted;cacheOpen=r.cacheOpen;secrets=r.secrets;addPassage();arena=r.arena;

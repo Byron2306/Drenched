@@ -1,3 +1,24 @@
+# Drenched · R41B No Cheap Shots
+
+The top warning strip shows the incoming attack, its source relative to Roxy and a shrinking timer. FRONT, BACK, LEFT and RIGHT tell you where it comes from. A short metallic cue accompanies visible wind-ups. Look for COUNTER / HIT after a recovery, or use the pump or a burn when the boss braces.
+
+- Hold Z or focus to brace against the Admiral's surge. That also opens a gap in the lobster volley. The Captain and Admiral have to restart their wind-up after losing sight of you.
+- The Conductor calls out the gap in the ticket wall. DJ Catfish's warning counts down on the music transport. Watch for the speaker cycle at the wedding and the ember ring in Hell.
+- Leave Julian's marked spot and move down the centre gap in the fan. The Ex Factor spaces the supporting volleys and grants 18 / 12 / 6 HP after each of the first three exes on the three difficulties, except in Glass mode. Eligible weapons also recover some water.
+- HR, The Ex Factor, Influencer Island and The Manosphere show rings at the actual radial damage boundary. Each boss projectile fan can only connect once. Separate attacks, contact and environmental damage still count.
+
+## Verification
+
+Run `python tools/campaign.py --telegraphs` for 84 staged checks covering all 18 leads, including warnings, a double-contact regression, the train gap, the Admiral's brace, Julian's channel and a checkpoint restore. The assisted route checks all 25 venues through DECAF. See the R40D notes for the combat method. The following numbers are aggregate HP lost in separate short aim-assisted simulations, not human clear rates.
+
+| Difficulty | 25 openings, R41A → R41B | 18 staged leads, R41A → R41B |
+| --- | ---: | ---: |
+| Just Browsing | 24 → 24 | 125 → 122 |
+| Bad Day | 95 → 69 | 511 → 438 |
+| Absolutely Fucking Not | 343 → 360 | 717 → 540 |
+
+Individual encounters still vary. The Bad Day Ex Factor opener went from 65 damage to 39 and its staged lead went from 58 to 45. The Admiral still did 80 damage in the Bad Day script, which does not brace. Hell rose from 33 to 68 on the hardest setting. Longer human runs and the earlier intermittent headless Chromium crashes remain open QA items.
+
 # Drenched · R41A Git Gud, Princess
 
 On Bad Day and Absolutely Fucking Not, reloading in sight of even one pursuer gives them a chance to close the gap. Squads can cover a flank. Their covering shot locks direction 380 ms before release, so reverse your strafe late in the INCOMING warning. On Bad Day, interrupt early with the pistol or use pump or foam in the last 260 ms. Just Browsing keeps its longer recovery and skips the coordinated orders and boss braces.

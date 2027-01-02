@@ -32,6 +32,8 @@ with sync_playwright() as p:
       (out/f'{n}-{boss}.png').write_bytes(base64.b64decode(image))
      print(json.dumps(r),flush=True)
      assert not r['leaks'] and r['shots'] and (not boss or r['loss']>0),r
+  elif '--telegraphs' in sys.argv:
+   print(t.evaluate('cmd',Path('tools/telegraphs.js').read_text()))
   elif '--balance' in sys.argv:
    print(t.evaluate('cmd',Path('tools/balance.js').read_text()))
   elif '--regress' in sys.argv:
