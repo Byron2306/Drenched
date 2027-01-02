@@ -83,7 +83,7 @@ function planExit(){
  for(let i=0;i<tail;i++){
   const c=queue[i];
   for(const n of [c+1,c-1,c+64,c-64]){
-   if(exitPath[n]!==-1||solid[n]||map[n>>6]?.[n&63]!=='.'||baseZ[c]-baseZ[n]>.255)continue;
+   if(exitPath[n]!==-1||solid[n]||map[n>>6]?.[n&63]!=='.'||edgeRise(n,c)>.255)continue;
    exitPath[n]=c;queue[tail++]=n;
   }
  }
@@ -978,7 +978,7 @@ function exUse(){
    // Julian shutters the studio. Use the flat's fire stair on the way back.
    room(17,41,19,41);
    for(const [l,r] of [[21,24],[37,40]])for(let x=l;x<=r;x++){
-    if(!enemies.some(e=>e.hp>0&&Math.abs(e.y-41.5)<.8&&Math.abs(e.x-x-.5)<.8))map[41][x]='X';
+    closeWhenClear(x,41,'X');
    }
    for(const [x,y] of [[23,22],[15,37],[23,48],[31,54]]){
     const n=enemies.length;wake(n%3,x+.5,y+.5);
@@ -4270,7 +4270,10 @@ function expoAI(e,dt,dx,dy,d){
 // A closing shutter must wait for the whole footprint, even when the
 // character's centre has already left its tile. Queue survives checkpoints.
 function closeWhenClear(x,y,wall){
- const crosses=a=>Math.abs(a.x-x-.5)<.74&&Math.abs(a.y-y-.5)<.74;
+ const crosses=a=>{
+  const extent=(a===player ? stats.driving : a===guru) ? .84 : .74;
+  return Math.abs(a.x-x-.5)<extent&&Math.abs(a.y-y-.5)<extent;
+ };
  if(!crosses(player)&&!enemies.some(e=>e.hp>0&&!e.used&&crosses(e))){
   map[y][x]=wall;return true;
  }
@@ -4800,7 +4803,7 @@ function layoutChallenge(){
    if(level===4){
     if(!n)Object.assign(a,{durability:5,r:.38,h:1.23});
     if(n===1)Object.assign(a,{id:72,x:40.5,y:18.5});
-    if(n===2)Object.assign(a,{id:83,h:.72});
+    if(n===2)Object.assign(a,{id:29,h:.76});
    }
    if(level===5&&n===1)Object.assign(a,{id:86,durability:3,r:.36,h:1.1,rack:true});
    if(level===7&&n===1)Object.assign(a,{x:24.5,y:26.5,id:121,h:.86});
@@ -5400,7 +5403,7 @@ function grant(n){
 }
 function findLoot(){
  for(const p of props){
-   if(p.used||Math.hypot(player.x-p.x,player.y-p.y)>.86)continue;
+   if(p.used||Math.hypot(player.x-p.x,player.y-p.y)>.86||!clearLine(player,p))continue;
    if(p.id===328){p.used=true;grant(12);if(level===19)window.sfx.call(415);tell('H / INDUSTRIAL FIRE HOSE')}
    if(p.id===185){p.used=true;grant(11);tell('CHAMPAGNE SUPERNOVA / C');if(level===12)window.sfx.call(301)}
    if(p.id===167){p.used=true;grant(10);tell('DUCK / RIGHT CLICK TO POP')}
@@ -5429,6 +5432,7 @@ function earlyGoal(){
     if(level===9){if(guru.hp>0)tell('FINISH YOUR REVIEW');else stop('RESIGNED',true);return}
     if(level===8){stop('OFFLINE',true);return}
     if((level===4||level>=6)&&guru.hp>0){tell(level===7?(guru.locked?'RED NODES':'BAN THE MOD'):level===6?'CUT THE FEED':'SOAK THE ALPHA');continue}stop(level===7?'MIA RESCUED':level===6?'CAFFEINATED':level===5?'NO REP':level===4?'HIGH TIDE':level===3?'SOLD OUT':level?'CLEAN GETAWAY':'BAR CLEARED',true);return}
+  if(p.task)continue; // The resort pass is awarded by challengeStep, after docking.
   const k=p.id===24?p.key:p.id-27;
   if(k<0||k>2)continue;
   cards|=1<<k;if(k===0)remark(1);if(level===8&&k===2)window.sfx.call(197);p.used=true;grin=1;
@@ -6044,6 +6048,7 @@ async function prepare(){
    install();
   }
   const [crewSheet,studio,agencyStaff]=await Promise.all(['rescue.webp','studio39.webp','casting39.webp'].map(load));
+  art.insets=tileAtlas(await load('venues40b.webp'),5);
   art.venues=tileAtlas(await load('venues40.webp'),5);
   art.special=atlas(await load('crew40.webp'),[0,128,256,384,512]);
   art.studio=tileAtlas(studio,4);
@@ -6060,7 +6065,7 @@ const parent=new Int16Array(4096),queue=new Int16Array(4096),solid=new Uint8Arra
 const cellOf=a=>(a.y|0)*64+(a.x|0);
 function refreshCover(){
   solid.fill(0);
-  for(const p of props)if(!p.used&&!p.aircast&&(p.id<66||p.id>67)&&p.r>.1)solid[cellOf(p)]=1;
+  for(const p of props)if(p.r>.1&&!p.aircast&&solidProp(p))solid[cellOf(p)]=1;
 }
 function route(e){
   const start=cellOf(e),goal=e.goal;
@@ -6070,7 +6075,7 @@ function route(e){
   while(head<tail){
     const c=queue[head++];
     for(const n of [c+1,c-1,c+64,c-64]){
-      if(parent[n]!==-1||sectors&&baseZ[n]+.5*slopeZ[n]-baseZ[c]-.5*slopeZ[c]>.255||map[n>>6]?.[n&63]!=='.'||(solid[n]&&n!==goal))continue;
+      if(parent[n]!==-1||sectors&&edgeRise(c,n)>.255||map[n>>6]?.[n&63]!=='.'||(solid[n]&&n!==goal))continue;
       parent[n]=c;
       if(n===goal){
         let step=n;
@@ -7795,8 +7800,9 @@ function officeScenery(a){
   }
   return officeProps[floorAt(a)];
 }
+const pickups=new Set([17,24,36,37,56,84,101,109,130,149,166,167,185,328]);
 function solidProp(p){
-  return !p.used&&!p.sent&&!p.parcel&&!p.spirit&&!p.luggage&&p.id!==17&&(p.id<66||p.id>67);
+  return !p.used&&!p.sent&&!p.parcel&&!p.spirit&&!p.luggage&&p.r>0&&!pickups.has(p.id)&&(p.id<66||p.id>67);
 }
 // Check the destination floor before changing floors or committing a checkpoint.
 function clearLanding(x,y){
@@ -7806,7 +7812,7 @@ function clearLanding(x,y){
     !enemies.some(e=>!e.used&&e.hp>0&&Math.hypot(e.x-x,e.y-y)<.5);
 }
 function move(a,dx,dy,r){
-  if(a===player&&r<.18)r=.18; // Currents must respect the walking footprint.
+  if(a===player)r=Math.max(r,stats.driving?.34:.18); // Currents must respect the walking footprint.
   const scenery=level===9?officeScenery(a):props;
   function clear(x,y){
     if(level===22&&a!==player&&a.type!==undefined&&tvZone(y,x)!==(a.section??a.type))return false;
@@ -8129,7 +8135,7 @@ function guard(e,dt,dx,dy,d){
       const step=6.8*dt/steps,x=e.x+step*e.vx,y=e.y+step*e.vy;
       const blocked=!stepOK(e,x,y)||tile(x+.19,y+.19)!=='.'||tile(x-.19,y+.19)!=='.'||
         tile(x+.19,y-.19)!=='.'||tile(x-.19,y-.19)!=='.'||
-        props.some(p=>!p.used&&(p.id<66||p.id>67)&&p.r>.1&&(x-p.x)**2+(y-p.y)**2<(p.r+.19)**2)||
+        props.some(p=>p.r>.1&&solidProp(p)&&(x-p.x)**2+(y-p.y)**2<(p.r+.19)**2)||
         enemies.some(o=>o!==e&&o.hp>0&&(x-o.x)**2+(y-o.y)**2<.13);
       if(blocked){
         for(const p of cover)if(p.durability&&Math.hypot(x-p.x,y-p.y)<p.r+.19)crumble(p,2);
@@ -8437,7 +8443,7 @@ function update(dt){
     }
   }
   for(const p of props){
-    if(p.id===17 && !p.used && player.hp<100 && Math.hypot(player.x-p.x,player.y-p.y)<.86){
+    if(p.id===17 && !p.used && player.hp<100 && Math.hypot(player.x-p.x,player.y-p.y)<.86 && clearLine(player,p)){
       p.used=true;player.hp=Math.min(100,player.hp+35);tell('HEALTH UP');window.sfx?.play('fill');
     }
   }
@@ -8796,7 +8802,11 @@ let sectors=false,eye=.64,screenZ=new Float32Array(0);
 function finishVenue(){
  const forms=['stage','grid','stage','tile','wood','mat','wood','tile','stage','tile',
  'grid','tile','wood','grid','wood','stage','wood','stone','stone','grid','stage','tile','wood','grid','stage'];
- const form=forms[level],panel=art.venues[level];
+ const form=forms[level],panel=art.venues[level],inset=art.insets[level];
+ // Bake shadowed upper panels from the venue's own architecture.
+ const upper=['wall','grid','rig','ash','boards','grid','oak','rig','ash','grid','grid','tubes','oak','grid','boards','rig','oak','wall','wall','grid','rig','boards','oak','rig','grid'][level];
+ const source=level===24?art.studio[12]:level===23?art.conTiles[3]:level===19?art.shop[11]:art[upper];
+ art.crown=source.map(v=>shade(v,170));
  const colors=['#ff758d','#5cebea','#ffd16d','#bd89ff'];
  const floorsByArea=new Map(),roofsByArea=new Map();
  function trim(source,key,high){
@@ -8862,7 +8872,12 @@ function finishVenue(){
   const c=y*64+x,name=zone(x+.5,y+.5);
   if(!zones.has(name))zones.set(name,zones.size%4);
   const k=zones.get(name),wall=[1,-1,64,-64].some(d=>'1234'.includes(map[(c+d)>>6]?.[(c+d)&63]));
-  if(wall&&(level===24?x>=19&&x<=28&&y<40:true)&&(x+2*y+k)%5===0&&!(level===13&&walls[c]===art.air[3]||level===14&&walls[c]===art.ship[8]))walls[c]=panel;
+  if(wall&&!(level===13&&walls[c]===art.air[3]||level===14&&walls[c]===art.ship[8])){
+   // Stagger inset bays down both axes without changing the texture with view angle.
+   const bay=(x+3*y+level*2+k)%7;
+   if(bay===0&&(level!==24||x>=19&&x<=28&&y<40))walls[c]=panel;
+   else if(bay===3||bay===5&&[3,7,19,22,23,24].includes(level))walls[c]=inset;
+  }
   if(roofZ[c]<40&&ceilings[c]!==art.tubes&&ceilings[c]!==art.bulbs&&ceilings[c]!==art.rig&&
      (level!==24||ceilings[c]!==art.studio[13])&&((form==='stone'||form==='wood'||level===22)?(x+y)%2===0:(x+k)%3===1))ceilings[c]=trim(ceilings[c],k,true);
   if(slopeZ[c]||belts[c]||baseZ[c]!==0||y>=outside&&level<2)continue;
@@ -8908,6 +8923,7 @@ function buildHeights(){
   deck(2,25,3,32,.72,art.boards);climb(2,3,33,4,.72);
   for(let i=1;i<=3;i++)deck(3+i,25,3+i,33,.72-.18*i);
   deck(4,26,6,29,.18);
+  deck(5,24,5,24,.18,art.boards);
   deck(10,8,10,8,.55);deck(9,8,9,8,.3);deck(8,8,8,8,.1);
   deck(11,1,22,8,.8,art.boards);climb(11,21,9,4,.8);
   deck(10,19,22,24,-.24);deck(10,18,22,18,-.12);deck(10,25,22,25,-.12);
@@ -8962,7 +8978,7 @@ function buildHeights(){
    deck(18-k,12,18-k,18,.9-k*.18);
    deck(24+k,12,24+k,18,.9-k*.18);
   }
-  deck(13,12,17,13,1,art.plant[2]);deck(25,12,29,13,.96,art.plant[2]);
+  deck(13,12,17,13,.96,art.plant[2]);deck(25,12,29,13,.96,art.plant[2]);
  }
  // Terraces stop at the walls bounding each approach.
  if(level===4){
@@ -8973,6 +8989,7 @@ function buildHeights(){
   deck(11,16,11,16,.6);deck(12,16,12,16,.4);deck(13,16,13,16,.2);
   deck(5,3,9,5,1.6,art.boards);climb(5,9,6,3,.6);
   for(let j=6;j<=8;j++)for(let i=5;i<=9;i++)baseZ[j*64+i]+=1;
+  deck(10,7,10,7,1.15,art.boards);
   deck(39,14,43,16,.72);deck(42,18,43,20,.72);
   for(let c=0;c<4096;c++)roofZ[c]=Math.max(roofZ[c],baseZ[c]+2.55);
  }
@@ -9236,6 +9253,7 @@ function buildHeights(){
    deck(39,33-i,47,33-i,-.18*i);
   }
   deck(39,27,47,28,-.72);
+  deck(12,25,12,25,.18,art.studio[11]);
   for(let y=11;y<48;y++)for(let x=2;x<48;x++){
    const c=y*64+x;
    roofZ[c]=y>=41?4.7:x>=20&&x<=27?4.25:x>38&&y>20&&y<33?2.1:x<17&&y>19&&y<27?1.98:3.35;
@@ -9400,7 +9418,17 @@ function zAt(x,y){
  return baseZ[i]+slopeZ[i]*(y-(y|0));
 }
 const feet=a=>zAt(a.x,a.y);
-function stepOK(a,x,y){return !sectors||zAt(x,y)-feet(a)<=.255}
+// Compare both planes at the shared edge, independent of frame time.
+function edgeRise(c,n,t=.5){
+ const delta=n-c;
+ return baseZ[n]-baseZ[c]+(delta===64?-slopeZ[c]:delta===-64?slopeZ[n]:t*(slopeZ[n]-slopeZ[c]));
+}
+function stepOK(a,x,y){
+ if(!sectors)return true;
+ const c=cellOf(a),n=(y|0)*64+(x|0);
+ if((a.x|0)!==(x|0)&&(a.y|0)!==(y|0))return zAt(x,y)-feet(a)<=.255;
+ return c===n||edgeRise(c,n,y-(y|0))<=.255;
+}
 function shotLimit(dx,dy,max,pitch){
  const origin=feet(player)+.64;
  for(let d=.04;d<max;d+=.065){
@@ -9437,7 +9465,7 @@ function plainSpan(start,end,x,dx,dy,row,litBase,tex,minGain,cap){
 function wallSpan(top,bottom,x,d,floor,frequency,col,tex,wallGain,light,skirting){
     for(let j=top,i=j*w+x;j<bottom;j++,i+=w){
      const above=eye+(horizon-j)*d/focal-floor;
-     const v=Math.floor(256-above*frequency)&255;
+     const v=clamp(Math.floor(256-above*frequency),0,255);
      const rgb=litShade(tex[col+(v<<8)],wallGain,light);
      pixels[i]=skirting&&above<.1?shade(rgb,above<.075?149:240):rgb;
      screenZ[i]=d;
@@ -9555,23 +9583,24 @@ function sectorView(){
    const light=radiance[(c>>6)*1024+(c&63)*4+514];
    const wallGain=Math.min(256,k+(light>>2)+6);
    const skirting=solid&&!wide&&'1234'.includes(m);
-   const badge=skirting&&reliefs[next]&&!underpass&&col>=24&&col<232;
+   const badge=skirting&&tex!==art.insets[level]&&tex!==art.venues[level]&&reliefs[next]&&!underpass&&col>=24&&col<232;
    const px=badge?Math.floor((col-24)*256/208):0;
    const wallHeight=skyline===Infinity?roof-floor:skyline-floor;
    const panel=wide||solid&&(!skirting||signs[iy*map[0].length+ix]||placard!==undefined);
-   // Studio displays have a physical top. Above it draw the truss and
-   // cornice once, even when the ceiling steps up beside the loading dock.
-   if(level===24&&solid&&!panel&&wallHeight>2.45){
+   // Draw one complete display below a recessed upper band. Keep the
+   // exterior skyline and door artwork out of this indoor span.
+   const crown=solid&&!panel&&skyline===Infinity&&wallHeight>2.62;
+   if(crown){
     const join=clamp(Math.ceil(horizon+(eye-floor-2.45)*focal/d),top,bottom);
     const beam=clamp(Math.ceil(horizon+(eye-floor-2.53)*focal/d),top,join);
-    if(beam>top)wallSpan(top,beam,x,d,floor+2.53,256/(wallHeight-2.53),col,art.studio[12],wallGain,light,false);
+    if(beam>top)wallSpan(top,beam,x,d,floor+2.53,256/(wallHeight-2.53),col,art.crown,wallGain,light,false);
     for(let j=beam,i=j*w+x;j<join;j++,i+=w){
-     pixels[i]=j===beam?0xff99633d:j===join-1?0xff392338:0xff160f19;
+     pixels[i]=j===beam?shade(accent,185):j===join-1?0xff392338:0xff160f19;
      screenZ[i]=d;
     }
     top=join;
    }
-   const frequency=256/Math.max(.25,panel?wallHeight:Math.min(2.45,wallHeight));
+   const frequency=256/Math.max(.25,crown?2.45:wallHeight);
    const plaqueY=Math.min(1.12,wallHeight*.52);
    // Most indoor walls have no openings or applied signage.
    if(solid&&skyline===Infinity&&!badge){
@@ -9585,7 +9614,7 @@ function sectorView(){
      j=lip;i=j*w+x;
     }
     const height=eye+(horizon-j)*d/focal;
-    const v=raised?Math.floor((z-height)*156)&255:solid?Math.floor(256-(height-floor)*frequency)&255:
+    const v=raised?Math.floor((z-height)*156)&255:solid?clamp(Math.floor(256-(height-floor)*frequency),0,255):
      Math.floor(((j<lintel?roofZ[next]:z)-height)*156)&255;
     if(height>skyline){
      if(az<0)az=Math.floor((Math.atan2(dy,dx)/(2*Math.PI)+1)*1536+drift)%1536;
@@ -9786,7 +9815,7 @@ function sprite(a){
       if(a.durability===1)for(let j=0;j<8;j++){ctx.moveTo(.5,.7);ctx.lineTo(.51+.22*Math.cos(j*.8),.72+.23*Math.sin(j*.8));ctx.lineTo(.5+.61*Math.cos(j*.8+.16),.7+.74*Math.sin(j*.8+.16))}
       ctx.stroke();ctx.restore();return;
     }
-    if(!img){img=a.drum?art.drums[(a.gold?3:0)+2-a.durability]:level===10&&a.station?art.valves[Number(!!(cards&a.bit))]:level>=9&&a.skin?art.props[a.id>=66?(level===12?189:161):a.skin]:a.skin?art.props[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.props[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.props[a.id]; sw=img.width; dh=scale*a.h;if(a.id===314||a.id===297)dh*=1+.05*Math.sin(clock*6);if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);}
+    if(!img){img=level===4&&a.task==='PASS'?art.props[29]:a.drum?art.drums[(a.gold?3:0)+2-a.durability]:level===10&&a.station?art.valves[Number(!!(cards&a.bit))]:level>=9&&a.skin?art.props[a.id>=66?(level===12?189:161):a.skin]:a.skin?art.props[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.props[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.props[a.id]; sw=img.width; dh=scale*a.h;if(a.id===314||a.id===297)dh*=1+.05*Math.sin(clock*6);if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);}
   }else{
     const pose=actorPose(a,m);
     const extra=a.extra&&level===22;

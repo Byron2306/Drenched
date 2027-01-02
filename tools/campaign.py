@@ -1,7 +1,7 @@
 """Run from repo root with Playwright Chromium installed. Local runtime only."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import json, os, sys
+import base64, json, os, sys
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
  t=b.new_page()
@@ -18,8 +18,21 @@ with sync_playwright() as p:
  t.goto('http://local/index.html')
  t.wait_for_function("!document.querySelector('#startBtn').disabled",timeout=120000)
  try:
-  print(json.dumps(t.evaluate("cmd",Path('tools/visibility.js' if '--visibility' in sys.argv else 'tools/campaign.js').read_text())))
+  if '--views' in sys.argv:
+   out=Path(sys.argv[sys.argv.index('--views')+1])
+   out.mkdir(parents=True,exist_ok=True)
+   t.evaluate('cmd',Path('tools/views.js').read_text())
+   for n in range(25):
+    data=t.evaluate('cmd',f'captureVenue({n})')
+    for i,image in enumerate(data.pop('shots')):
+     (out/f'{n:02}-{i}.png').write_bytes(base64.b64decode(image))
+    print(n,json.dumps(data),flush=True)
+    assert not data['issues'],data
+  else:
+   print(json.dumps(t.evaluate("cmd",Path('tools/visibility.js' if '--visibility' in sys.argv else 'tools/campaign.js').read_text())))
  except Exception:
   print(t.evaluate('cmd','[level,player.x,player.y,inventory,currentHint()]'))
   raise
+ t.unroute_all(behavior='wait')
+ b.close()
  assert not errors,errors

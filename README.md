@@ -1,3 +1,9 @@
+# Drenched · R40B Mind the Gap
+
+25 new venue-specific wall panels, recessed upper walls and cornices in tall interiors. The beach pass uses its gold badge. Four small transitions were adjusted at the Dive, resort, Water Works and Negative Space. Routing and movement now compare height at shared ramp edges. Loose pickups and broken scenery no longer snag movement. The Ex Factor checks shutter clearance and forklift movement keeps its wider footprint during forced movement.
+
+Run `python tools/campaign.py --views captures` for four 480×270 views per venue including a high and low approach. The first number in each PNG name is the internal level index. Captures use the live world renderer with a scripted camera and a fresh loadout. The visibility suite also sweeps the player into solid walls and compares step decisions to route heights. Run browser checks separately to limit memory pressure.
+
 # Drenched · R40A.2 Negative Space
 
 Studio walls now end in a cornice and truss above the displays. Nia, Jo, Tess and Rae have individual waiting poses, a short response before moving and separate rear views on the way to the van. The assisted campaign driver uses a fixed random seed for its villa route.

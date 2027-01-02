@@ -1,6 +1,6 @@
 window.sfx=new Proxy(window.sfx,{get:(a,k)=>k==='beat'?()=>null:()=>false});
 (()=>{
- let checks=0,blocked=0,missing=[];
+ let sweeps=0,edges=0,checks=0,blocked=0,missing=[];
  for(const n of campaign){
   $('venue').value=n;reset();playing=true;render();animateCast(.05);
   if(player.zap||currentHint()?.includes('NaN'))throw Error('bad reset '+n);
@@ -14,6 +14,27 @@ window.sfx=new Proxy(window.sfx,{get:(a,k)=>k==='beat'?()=>null:()=>false});
     props.pop();
    }
   }
+  // Sweep the camera into actual boundary walls from all four directions.
+  const home={...player};
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   let count=0;
+   for(let y=1;y<map.length-1&&count<12;y++)for(let x=1;x<map[0].length-1&&count<12;x++){
+    if(tile(x,y)!=='.')continue;
+    if(tile(x+dx,y+dy)==='.'){
+      const c=y*64+x,next=c+dy*64+dx;
+      const src={x:x+.5+dx*.49,y:y+.5+dy*.49};
+      if(stepOK(src,src.x+dx*.02,src.y+dy*.02)!==(edgeRise(c,next)<=.255))throw Error('ramp '+n);
+      edges++;continue;
+    }
+    if(!clearLanding(x+.5,y+.5))continue;
+    Object.assign(player,{x:x+.5,y:y+.5});
+    move(player,dx*2,dy*2,.18);
+    if((player.x-x-.5)*dx+(player.y-y-.5)*dy>.320001)throw Error('camera crossed wall '+n);
+    sweeps++;count++;
+   }
+   if(!count)throw Error('no wall probe '+n);
+  }
+  Object.assign(player,home);
   const ox=player.x,oy=player.y;
   props.push({id:17,r:.12,x:ox+.15,y:oy});
   move(player,.14,0,.18);
@@ -45,5 +66,5 @@ window.sfx=new Proxy(window.sfx,{get:(a,k)=>k==='beat'?()=>null:()=>false});
   }
  }
  if(missing.length||!checks||!blocked)throw Error(JSON.stringify({checks,blocked,missing}));
- return {checks,blocked,missing};
+ return {checks,blocked,missing,sweeps,edges};
 })()
