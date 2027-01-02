@@ -1,3 +1,43 @@
+# Drenched · R44 Break the Bloody Thing
+
+Intro, briefing, Book of Burn and ending clips now disconnect their audio nodes on exit, even if skipped before loading. The last clip closes the cinematic AudioContext. The gameplay mixer stays independent. The save format and embedded assets are unchanged.
+
+### Reproduce the checks
+
+Run the full suite in sequence with `python tools/release.py Drenched-R44.html` after building the offline file. The runner stops on the first failed check.
+
+
+Run from the repository root with Python Playwright and the corresponding browsers installed. For this build, use one live game instance at a time.
+
+- `python tools/endurance.py chromium 3` runs three assisted campaigns in the same tab. Each uses the real results screen, level start, inventory handoff, briefings and credits shortcut. The runner skips scenes, advances the simulation in steps, replenishes health and deals scripted damage. It never imports a checkpoint or reloads the page. Island voting can put either the villa or the lagoon first. The runner follows the actual vote and alternates its own ballot.
+- `python tools/standalone.py Drenched-R44.html` builds the offline game. Use `python tools/live.py Drenched-R44.html 2` to exercise each opening with standard keyboard inputs on Absolutely Fucking Not. These fights end on pause or player death.
+- `python tools/presentation.py` and `python tools/transfer.py Drenched-R44.html` check menus, scripts, HUD, offline export, web import, reload, re-export and undo. Set `WEBKIT=1` or `FIREFOX=1` for the other engines.
+- `python tools/audio.py` checks playback, mixing, direction, beat timing and immediate release of 50 aborted clips. The tests use isolated browser profiles.
+
+### Release evidence · 2 January 2027
+
+The initial R43B stress run crashed three headless Chromium targets while several instances ran concurrently. Those openings were Corporate Culture, Splash Damage and Influencer Island. The shared host was under load. The cause remains unresolved. The listener fix addresses a separately reproduced leak. Parallel offline stability, hardware-accelerated rendering, physical devices and a human campaign clear remain open.
+
+The final R44 endurance run reached DECAF three times in one Chromium page with 75 stage clears, 72 verified handoffs and both island orders. The 66,567 simulation steps are accelerated. Timers, cutscenes and audio do not run for a full campaign in real time. Results are sampled after garbage collection at each ending.
+
+| Metric | Lap 1 | Lap 2 | Lap 3 |
+| --- | ---: | ---: | ---: |
+| R43B listeners | 153 | 184 | 215 |
+| R44 listeners | 105 | 105 | 105 |
+| R43B DOM nodes | 1,376 | 1,439 | 1,502 |
+| R44 DOM nodes | 1,296 | 1,297 | 1,297 |
+| R44 used JS heap in bytes | 7,010,980 | 7,367,520 | 7,295,404 |
+
+Heap figures exclude native allocations, decoded media and GPU memory. In an isolated 128-clip skip probe, disconnecting nodes alone still left detached audio elements. Closing the idle graph eliminated those retained elements.
+
+A single offline Chromium session ran input-only fights at all 25 openings on the hardest setting, with 23 pauses, two player deaths (Splash Damage and Spin Cycle), and no reported page errors or crashes. This run used the intermediate R44 build before the final audio-context cleanup. These are short encounters, not unassisted level clears.
+
+The final build repeated those three affected openings in a single offline session without a crash. Chromium 133, Firefox 153 and Playwright WebKit 26.5 passed the presentation and save-transfer checks. Playwright WebKit is a stand-in for browser-engine testing. Safari and mobile hardware remain unverified.
+
+The final regression pass covered 157 save checks, 84 attack telegraph checks, 27 targeted combat checks, 2,020 animation samples, 1,023 enemy visibility checks and 1,200 wall sweeps. No sampled visible enemy disappeared. The occlusion test had just one qualifying fully blocked sightline. Two concurrent final-build Chromium jobs (balance and hardest staged combat) crashed during the parallel run.
+
+Both jobs passed when rerun serially. Across three difficulties the staged combat tests covered 129 encounters, including 54 boss scenarios, with no sampled actors in solid tiles. These tests exercise short fights and do not establish that players can beat every boss.
+
 # Drenched · R43B Final Cut
 
 Choose **Campaign** to browse 25 venues by act. Use the arrow keys to move between cards and Enter to select one. The strip tracks clears at the selected difficulty. **Credits** shows the team without spoiling the finale.

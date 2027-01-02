@@ -3,7 +3,7 @@ import os,sys,json,tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
-    b=pw.firefox.launch() if os.getenv('FIREFOX') else pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--disable-gpu','--disable-dev-shm-usage'])
+    b=pw.webkit.launch() if os.getenv('WEBKIT') else pw.firefox.launch() if os.getenv('FIREFOX') else pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--disable-gpu','--disable-dev-shm-usage'])
     errors=[]
     def open_game(url):
         p=b.new_page(viewport={'width':1120,'height':720})

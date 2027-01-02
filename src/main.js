@@ -5609,9 +5609,6 @@ function resize(){
 }
 resize();
 window.addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&playing)stop();
-});
 
 // Story panels are CSS backgrounds. Decode only when their scene is shown.
 // Panorama sheets and summer17 (the slide) are canvas sources.
@@ -7228,7 +7225,7 @@ function playPage(button,key,from,length,after=null){
  const stop=()=>{
   if(!button.dataset.live)return;
   sound.pause();sound.onended=sound.ontimeupdate=sound.onerror=null;
-  sound.removeAttribute('src');sound.load();
+  window.sfx.releaseMedia(sound);
   delete button.dataset.live;button.textContent=label;stopPage=()=>{};
  };
  stopPage=stop;
@@ -11602,7 +11599,7 @@ function playCoda(run,replay=false){
  $('endPrev').onclick=()=>jump(i-1);$('endNext').onclick=()=>jump(i+1);
  stopCoda=()=>{
   live=false;cancelAnimationFrame(raf);mic.close();
-  for(const a of [tape,...coffee,theme]){a.pause();a.removeAttribute('src');a.load()}
+  for(const a of [tape,...coffee,theme])window.sfx.releaseMedia(a);
   for(const b of [...controls,cut]){b.hidden=true;b.onclick=null}
   frame.style.transform='';end.classList.remove('sideB');back.textContent='VIEW RESULTS';
   document.removeEventListener('visibilitychange',visibility);document.removeEventListener('keydown',key);
@@ -12013,7 +12010,7 @@ function showFilm(campaignStart){
  }
  function finish(){
   mic.close();cancelAnimationFrame(raf);
-  for(const a of [theme,spill,...sounds])if(a){a.pause();a.removeAttribute('src');a.load()}
+  for(const a of [theme,spill,...sounds])if(a)window.sfx.releaseMedia(a);
   document.removeEventListener('visibilitychange',visibility);
   film.close();
   for(const id of ['hold','forward','rewind','skip','filmScript'])$(id).onclick=null;
@@ -12310,7 +12307,7 @@ function briefing(n){
  };
  $('briefSkip').onclick=finish;
  stopBriefing=()=>{
-  active=false;pause();voice.removeAttribute('src');voice.load();
+  active=false;pause();window.sfx.releaseMedia(voice);
   document.removeEventListener('visibilitychange',visibility);
   view.hidden=true;view.removeAttribute('style');$('comic').style.transform='';
   $('briefScript').onclick=$('briefPrev').onclick=$('briefNext').onclick=$('chapter').onkeydown=null;

@@ -84,6 +84,22 @@
   // Cinematics and replays also run while the game context is suspended.
   // Use a separate shared graph and release each media node when its scene closes.
   let cinema,cinemaOut;
+  let liveMedia=0;
+  // Skipping a shot can unload an element before it ever fires 'emptied'.
+  // Disconnect both nodes synchronously, including for failed or aborted media.
+  const cinemaNodes=new WeakMap();
+  function releaseMedia(a){
+    a.pause();
+    const nodes=cinemaNodes.get(a);
+    if(nodes){
+      for(const node of nodes)node.disconnect();
+      cinemaNodes.delete(a);
+      liveMedia--;
+      // Chromium can retain detached audio elements until the graph closes.
+      if(liveMedia===0){cinema.close().catch(()=>{});cinema=cinemaOut=null}
+    }
+    a.removeAttribute('src');a.load();
+  }
   function media(a,name,bus,scale=1){
     const volume=Number(document.getElementById(bus).value)/100;
     a.volume=Math.min(1,scale*volume);
@@ -98,7 +114,7 @@
       if(cinema.state==='suspended')cinema.resume().catch(()=>{});
       const g=cinema.createGain(),src=cinema.createMediaElementSource(a);
       g.gain.value=db(name);src.connect(g).connect(cinemaOut);
-      a.addEventListener('emptied',()=>{if(!a.hasAttribute('src')){src.disconnect();g.disconnect()}});
+      cinemaNodes.set(a,[src,g]);liveMedia++;
     }catch{a.volume=mediaLevel(name,bus,scale)}
     return a;
   }
@@ -514,7 +530,7 @@
     motor.loop=true;motor.loopStart=.42;motor.loopEnd=3.55;
     motor.connect(gain).connect(effects);motor.start();
   }
-  window.sfx={listen,media,call,cue,busy:()=>!!(exchangeActive||talking||pending.length||!active),
+  window.sfx={listen,media,releaseMedia,call,cue,busy:()=>!!(exchangeActive||talking||pending.length||!active),
     bell(i){
       if(!ctx)return;
       for(const ratio of [1,2.03,3.91]){

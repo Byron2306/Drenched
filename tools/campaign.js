@@ -86,9 +86,24 @@ act(props.find(a=>a.profile===0&&!a.side));go([40,38],1.5);act(props.find(a=>a.p
 for(let i of [1,2])for(let a of props.filter(a=>a.profile===i)){go([28,32],2);act(a)}act('DELETE');next()
 for(let a of props.filter(p=>p.rig)){go(a,2);ampShot()}exHit(enemies[0],500);go([15,37],2);act('WASH');exHit(enemies[1],500);act('RECEIPT');go([28,27],3);act('PROOF');go([31,27],3);act('MUTE');act('MUTE');act('BISCUIT');go([29,27],2);go([14,36],2);go([30.5,56.5],2);next()
 if(currentHint().includes('NaN'))throw Error('bad hint')
-act('A');tick(255);act('BUZZ 1');act('BUZZ 2');act('BUZZ 3');tvHit(enemies[0],500);go([27.5,45.5],2);act(props.find(p=>p.poll===1&&!p.side));tick(250);for(let p of props.filter(p=>p.cam)){go(p,3);tvShot()}tvHit(enemies[1],500);go([28,35],3);go([17,26],2);tick(250)
-for(let i=0;i<9&&stats.live==='trial';i++){go(trophySpot().map(k=>k+.5),1.5);tick(82)}
-tvHit(enemies[2],500);go([28,20],3);go('CUT',1.4);battle();act('CUT');next()
+// The vote is stochastic even after using the bot farm. Follow the winning pier.
+act('A');tick(255);act('BUZZ 1');act('BUZZ 2');act('BUZZ 3');tvHit(enemies[0],500)
+for(let k=0;k<2;k++){
+ const r=stats.round
+ if(r===1){
+  if(!stats.reverseShow)go([27.5,45.5],2)
+  act(props.find(p=>p.poll===1&&!p.side));tick(250)
+  for(let p of props.filter(p=>p.cam)){go(p,3);tvShot()}
+ }else if(r===2){
+  if(stats.reverseShow){go([54.5,49.5],1);go([54.5,25.5],1);go([44,25],2)}
+  else{go([28,35],3);go([17,26],2)}
+  tick(250)
+  for(let i=0;i<9&&stats.live==='trial';i++){go(trophySpot().map(k=>k+.5),1.5);tick(82)}
+ }else throw Error('wrong island round '+inspect())
+ tvHit(enemies[r],500)
+ if(stats.round===r)throw Error('trial unfinished '+inspect())
+}
+go([28,20],3);go('CUT',1.4);battle();act('CUT');next()
 go([24,16],3);act('UPLINK');act('NIA');act('JO');saveRun();{let snap=readSlot(24);reset();restoreRun(snap)}go([26,33],3);act('TESS');act('RAE');go([26,33],3);go('VAN',1.25);tick(400);use();next()
 act('RIG');conShot();for(let i=0;i<120&&stats.run===1;i++){kill();tick(25)}go([30,32],3);act('TAPE');act('UPLINK');tick(250);next()
 act('RITUAL');act('ROSE');go([23,31],3);act('BAT');act('MOON');go('PORTAL',1.6);battle();act('PORTAL');next()

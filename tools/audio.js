@@ -10,7 +10,15 @@ for(let i=0;i<60&&peak<.0001;i++){
  await wait(50);meter.getFloatTimeDomainData(data);peak=Math.max(...data.map(Math.abs));
 }
 check(peak>.0001,'silent cinematic '+peak);
-movie.pause();movie.removeAttribute('src');movie.load();await cinema.close();
+check(cinemaNodes.has(movie),'cinema graph missing');
+releaseMedia(movie);
+check(!cinemaNodes.has(movie)&&movie.paused&&!movie.hasAttribute('src'),'cinema still connected');
+for(let i=0;i<50;i++){
+ const a=media(new Audio('assets/audio/episode0.ogg'),'episode0','voices');
+ releaseMedia(a);
+ check(!cinemaNodes.has(a)&&!a.hasAttribute('src'),'aborted cinematic '+i);
+}
+check(!cinema&&!liveMedia,'cinema graph retained');
 listen(pl,()=>false);
 window.sfx.init();await ready;await window.sfx.playMusic();
 check(stream&&!stream.paused,'stream failed');

@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys, os, json
 with sync_playwright() as pw:
- b=pw.firefox.launch() if os.getenv('FIREFOX') else pw.chromium.launch(args=['--disable-gpu','--disable-dev-shm-usage'],executable_path=os.getenv('CHROMIUM'))
+ b=pw.webkit.launch() if os.getenv('WEBKIT') else pw.firefox.launch() if os.getenv('FIREFOX') else pw.chromium.launch(args=['--disable-gpu','--disable-dev-shm-usage'],executable_path=os.getenv('CHROMIUM'))
  p=b.new_page(viewport={'width':1024,'height':640})
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
