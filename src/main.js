@@ -681,6 +681,7 @@ function tvHint(){
   if(stats.reverseShow&&r===1)return stats.gate[0]>28?'VILLA / SE':'VILLA / SW';
   return (r===1?'VILLA ':'LAGOON ')+(stats.gate?.[0]>28?'NE':'NW');
  }
+ if(stats.live==='walk')return ['BEACH / VOTE','VILLA / VOTE','LAGOON / VOTE'][r];
  if(stats.live==='poll')return stats.cast?'VOTE RIGGED':a?.poll===r?'E / '+tvLabel(a):'NO VOTE / 1 TRY';
  if(stats.live==='duel')return 'SOAK '+tvNames[r];
  if(r===0)return 'E / BUZZ '+(stats.progress+1);
@@ -2112,7 +2113,7 @@ function endUse(){
  }
  if(n==='CLIMB'||n==='HATCH'){
   const x=n==='CLIMB'?26.5:8.5,y=a.y+1.25;
-  if(enemies.some(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<.5))return tell('LANDING BLOCKED');
+  if(!clearLanding(x,y))return tell('LANDING BLOCKED');
   if(n==='HATCH'&&y<28&&!stats.crossed){stats.crossed=true;stats.steam=12;tell('EMERGENCY VENT / WEST')}
   Object.assign(player,{x,y,dir:-Math.PI/2});window.sfx.play('metal');saveRun();return;
  }
@@ -3322,7 +3323,7 @@ function parkHint(){
  if(stats.slide)return 'HOLD ON';
  if(nearSlide())return 'E / SLIDE';
  if(arena)return !guru.hp?'NORTH EXIT':guru.phase===3&&clock>=guru.open?'SLIDE TO ATTACK':'SOAK THE BOSS';
- return !(inventory&1024)?'DUCK AHEAD':!(cards&1)?'SLIDE / SOUTH':!(cards&2)?'SLIDE / NW':!(cards&4)?'BREAK TANK E':'NORTH VIP';
+ return !cards&&!(inventory&1024)?'DUCK AHEAD':!(cards&1)?'SLIDE / SOUTH':!(cards&2)?'SLIDE / NW':!(cards&4)?'BREAK TANK E':'NORTH VIP';
 }
 function nearSlide(){return props.find(a=>a.slide&&Math.hypot(a.x-player.x,a.y-player.y)<1.65&&clearLine(player,a))}
 function startSlide(p){
@@ -3909,7 +3910,14 @@ function travel(dt){
  }
  if(t<2.3)return;
  if(!ride.arrived){
-  const [x,y]=landing[to];ride.arrived=true;
+  const [cx,cy]=landing[to];
+  const spot=[[0,0],[-.6,0],[.6,0],[0,.6],[0,-.6],[-.6,.6],[.6,.6]]
+    .find(([dx,dy])=>clearLanding(cx+.5+dx,cy+.5+dy)&&tile(cx+.5+dx/2,cy+.5+dy/2)==='.');
+  if(!spot){
+    ride=null;$('lift').hidden=true;keys.clear();window.sfx.track('office');
+    return tell('LANDING BLOCKED / RETRY');
+  }
+  const x=cx+spot[0],y=cy+spot[1];ride.arrived=true;
   Object.assign(player,{x:x+.5,y:y+.5,dir:-Math.PI/2,pitch:0});
   cups.length=bursts.length=balloons.length=drops.length=clouds.length=0;
   wash.clear();wetMarks.length=0;dryFloor();drainLine();
@@ -7692,12 +7700,14 @@ function soak(e,amount,weapon,stream=null){
 }
 function remark(event){if(level>=10)return;if(level===9){if(event===2)window.sfx.call(217);return}if(level===8){window.sfx.call([192,195,191,188,190][event]);return}window.sfx.quip(level===7?[128,128,127,128,128][event]:level===6?[102,101,101,102,102][event]:level===5?[75,77,76,78,79][event]:level===4?[56,50,57,56,58][event]:29+5*level+event)}
 function reset(){
+  player.zap=0;
   resetBurn();resetTactics();
   ride=null;$('lift').hidden=true;
   openingVolley=guardUntil=slow=finishTime=0;difficulty=Number($('difficulty').value);
   patience=rage=meltdowns=0;lastCheck='';$('snap').hidden=true;
   Object.assign(player,{x:10.5,y:8.15,dir:-Math.PI/2,pitch:0,hp:100,ammo:12});
   setupLevel(Number($('venue').value));
+  cos=Math.cos(player.dir);sin=Math.sin(player.dir);
   $('phone').firstElementChild.textContent=level===12?'MIA':'MIA / CALL';
   $('radio').style.backgroundImage='url('+(level===12?art.wedding:level===11?art.summer:level===10?art.works:level===9?art.karen:art.episode)+')';
   if(level===11){$('radio').style.backgroundPosition='0 100%';$('radio').firstElementChild.textContent='THE MOIST FATHER'}
@@ -7779,7 +7789,18 @@ function officeScenery(a){
   }
   return officeProps[floorAt(a)];
 }
+function solidProp(p){
+  return !p.used&&!p.sent&&!p.parcel&&!p.spirit&&!p.luggage&&p.id!==17&&(p.id<66||p.id>67);
+}
+// Check the destination floor before changing floors or committing a checkpoint.
+function clearLanding(x,y){
+  for(const dx of [0,-.18,.18])for(const dy of [0,-.18,.18])
+    if(tile(x+dx,y+dy)!=='.')return false;
+  return !props.some(p=>solidProp(p)&&Math.hypot(p.x-x,p.y-y)<p.r+.18)&&
+    !enemies.some(e=>!e.used&&e.hp>0&&Math.hypot(e.x-x,e.y-y)<.5);
+}
 function move(a,dx,dy,r){
+  if(a===player&&r<.18)r=.18; // Currents must respect the walking footprint.
   const scenery=level===9?officeScenery(a):props;
   function clear(x,y){
     if(level===22&&a!==player&&a.type!==undefined&&tvZone(y,x)!==(a.section??a.type))return false;
@@ -7792,7 +7813,11 @@ function move(a,dx,dy,r){
     }
     return stepOK(a,x,y)&&tile(x-r,y-r)==='.' && tile(x+r,y-r)==='.' &&
       tile(x-r,y+r)==='.' && tile(x+r,y+r)==='.' &&
-      !scenery.some(p=>!p.used&&!p.sent&&!p.parcel&&!p.spirit&&!p.luggage&&(p.id<66||p.id>67)&&(p.x-x)**2+(p.y-y)**2<(r+p.r)**2) &&
+      !scenery.some(p=>{
+        if(!solidProp(p))return false;
+        const d=(p.x-x)**2+(p.y-y)**2;
+        return d<(r+p.r)**2&&d<=(p.x-a.x)**2+(p.y-a.y)**2;
+      }) &&
       !enemies.some(e=>{
         if(e===a||e.hp<=0||e.used)return false;
         const dist=(e.x-x)**2+(e.y-y)**2;
@@ -11137,6 +11162,7 @@ function restoreRun(r){
   tell('STUDIO REFIT / '+stats.safe+' SAFE');hud();return;
  }
  Object.assign(player,r.player);slot=r.slot;tanks=r.tanks;tanks[7]??=1;tanks[8]??=8;tanks[9]??=1;tanks[10]??=3;tanks[11]??=48;tanks[12]??=96;cards=r.cards;map=r.map;props=r.props;
+ cos=Math.cos(player.dir);sin=Math.sin(player.dir);
  enemies.splice(0,enemies.length,...r.enemies);stats=r.stats;stats.band=-1;clock=r.clock;
  // Reconnect saved rivals to the live journal after JSON breaks object identity.
  castByType.clear();

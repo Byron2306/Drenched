@@ -1,3 +1,13 @@
+# Drenched · R40A.1 Solid Ground
+
+Full-health medkits no longer block movement. Currents respect walking clearance. Roxy can step out of overlapping scenery, and train hatches and office lifts check their destination. Camera direction is ready for animation on reset and restore. Fixed the Island vote prompt, late water park guidance and electrical cooldown on restart.
+
+## Campaign checks
+
+Run `python tools/campaign.py` and `python tools/campaign.py --visibility` from the repo root with Playwright and Chromium installed. Optionally set CHROMIUM to the executable path.
+
+The first test drives one assisted route in campaign order, including a save and restore in Negative Space. It uses accelerated movement, restores health, calls combat and some objective functions directly, and checks the next save and venue before resetting each level. A failed path search can mean the test driver needs a waypoint. The second test compares canvas pixels before and after drawing an isolated enemy from multiple angles, checks wall occlusion where available and probes landing and pickup collision. Both use a local page with muted audio and stubbed CSS. They do not establish difficulty, complete visual coverage, or performance on player hardware.
+
 # Drenched · R40A Solid Ground
 
 25 venue panels, revised floors and ceilings, ten return routes, safer shutters and reinforcements. New runs include Blockers, Skaters, Twin Sprayers and Rally Leaders. Interrupt their calls before they finish. Saved encounters retain their existing roster.
