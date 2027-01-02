@@ -1,4 +1,39 @@
-# Drenched · R40D Combat Check
+# Drenched · R41A Git Gud, Princess
+
+On Bad Day and Absolutely Fucking Not, reloading in sight of even one pursuer gives them a chance to close the gap. Squads can cover a flank. Their covering shot locks direction 380 ms before release, so reverse your strafe late in the INCOMING warning. On Bad Day, interrupt early with the pistol or use pump or foam in the last 260 ms. Just Browsing keeps its longer recovery and skips the coordinated orders and boss braces.
+
+Washer, Super Soaker and regular Champagne jets now build the same boss brace as the Hydrant and Fire Hose. Break it with the pump or expose the boss with a burn. The Super Soaker refills in 0.98 s at base speed. Hold Q to charge Champagne without wasting the first round. The charged blast costs eight rounds and reaches 4.4 units, leaving the BFG its 6.6-unit reach. Sprinkler deployment counts as one shot with at most one accuracy credit.
+
+### Combat checks
+
+- Run `python tools/live.py Drenched-R41A.html 1 0 24` with Playwright and Chromium (or set `FIREFOX=1` for Firefox) for real-time opening fights in The Dive and Negative Space. A local server URL also works. The script walks, strafes, fires and reloads through the keyboard, then reads the pause screen. No game state access, gear grants, aim tracking or health overrides. These are fixed inputs, not human playthroughs. Use difficulty 0, 1 or 2 and optional `--photos`.
+- `python tools/campaign.py --balance` isolates all 13 weapons with granted gear. Over two simulated seconds the five automatic weapons varied by at most one shot each across 20, 30, 60, 120 and 144 Hz, including rage. Twenty simultaneous one-point washer impacts on an open HR boss removed 20, 12 and 8 HP respectively. The pump broke both active braces.
+- The assisted 12-second comparison below uses the scripted targeting and arena setup described under R40D. Values are total HP lost across independent samples. A higher total can come from a handful of dangerous starts. These are regression measurements, not player difficulty ratings.
+
+| Difficulty | 25 starts, R40D → R41A | 18 staged leads, R40D → R41A |
+| --- | ---: | ---: |
+| Just Browsing | 24 → 24 | 203 → 125 |
+| Bad Day | 56 → 95 | 401 → 511 |
+| Absolutely Fucking Not | 366 → 343 | 578 → 717 |
+
+The Ex Factor accounted for 65 of the 95 Bad Day opening damage points. Twenty of the 25 Bad Day openings dealt zero damage to the aim-assisted script. Hard-mode boss pressure increased while total opening damage fell slightly. Check these outliers in longer human sessions before treating the curve as final.
+
+### Real-time Firefox samples
+
+Ten short keyboard runs with game audio enabled and no page errors. Cells show remaining HP / soaks on pause. A dash indicates an untested pairing. The wedding and airport runs reached the Supernova and pump respectively. Timing and enemy behaviour vary between runs.
+
+| Venue | Just Browsing | Bad Day | Absolutely Fucking Not |
+| --- | --- | --- | --- |
+| The Dive | 100 / 0 | 64 / 0 | 84 / 0 |
+| Negative Space | 92 / 0 | 65 / 1 | 45 / 0 |
+| The Ex Factor | — | 74 / 1 | — |
+| Weebcon | — | 56 / 0 | — |
+| Wedding | — | 87 / 2 | — |
+| Airport | — | 88 / 1 | — |
+
+Headless Chromium crashed intermittently in live runs on this shared host, including on R40D. The cause remains open. The shorter instrumented Chromium checks passed. This pass does not establish full campaign completion or browser stability.
+
+## R40D Combat Check
 
 Bad Day squads can cover reloads and split up under sustained fire. Light shots stop a wind-up early, but a rush or its last 180 ms needs a heavier interrupt. The pump still opens a braced boss. Normal weapon accuracy now excludes blocked boss hits. High hits and jet interceptions use local height on slopes.
 
@@ -6,7 +41,7 @@ Guard crash recovery now runs on all AI paths. Cancelled long wind-ups and thawi
 
 ### Repeating the checks
 
-Run from the repository root with Python Playwright and Chromium. Run one browser at a time.
+Run from the repository root with Python Playwright and Chromium (or set `FIREFOX=1` for Firefox). Run one browser at a time.
 
 - `python tools/campaign.py --combat 1 --snapshots captures` runs 25 opening encounters and 18 staged lead encounters. Repeat with 0 and 2 for the other difficulties. Each fight samples up to 12 seconds of simulation with normal damage and reloads. The scripted player knows enemy positions, uses generated keyboard and mouse events and has near-perfect aim. Lead tests place the player in an arena with pump and hydrant, setting encounter flags. These samples test contact and response, not completion or human difficulty.
 - `python tools/campaign.py --regress` checks height, crash recovery, cancellation, immunity, jet limits, pump breaks and finisher frames.
@@ -37,7 +72,7 @@ Full-health medkits no longer block movement. Currents respect walking clearance
 
 ## Campaign checks
 
-Run `python tools/campaign.py` and `python tools/campaign.py --visibility` from the repo root with Playwright and Chromium installed. Optionally set CHROMIUM to the executable path.
+Run `python tools/campaign.py` and `python tools/campaign.py --visibility` from the repo root with Playwright and Chromium (or set `FIREFOX=1` for Firefox) installed. Optionally set CHROMIUM to the executable path.
 
 The first test drives one assisted route in campaign order, including a save and restore in Negative Space. It uses accelerated movement, restores health, calls combat and some objective functions directly, and checks the next save and venue before resetting each level. A failed path search can mean the test driver needs a waypoint. The second test compares canvas pixels before and after drawing an isolated enemy from multiple angles, checks wall occlusion where available and probes landing and pickup collision. Both use a local page with muted audio and stubbed CSS. They do not establish difficulty, complete visual coverage, or performance on player hardware.
 
@@ -135,7 +170,7 @@ Roxy's last shift at the Dive opens a new 72-second cut. Each of the 24 illustra
 
 **J → Boss files** tracks 24 opponents. Aim at a boss and press **G** once per round. Choose an opening, answer the rebuttal, then use their own receipt to deliver the last word. You get 10 seconds per exchange and 12 on the final choice. A miss brings their next attack forward. Winning two exchanges reveals their receipt, or you can investigate the venue early. Boss shields, phase changes and arena objectives still apply. At full Patience **F** spends your snap to win the current exchange.
 
-Roxy has 72 spoken choices across the three rounds, including five returning lines. All 24 opponents speak their boasts. The nine newly voiced bosses also panic at the receipt, heckle a miss and protest their defeat in their own voices. Run `python tools/test_debates.py` with Playwright and Chromium for the encounter checks.
+Roxy has 72 spoken choices across the three rounds, including five returning lines. All 24 opponents speak their boasts. The nine newly voiced bosses also panic at the receipt, heckle a miss and protest their defeat in their own voices. Run `python tools/test_debates.py` with Playwright and Chromium (or set `FIREFOX=1` for Firefox) for the encounter checks.
 
 **G** on a visible enemy opens a seven-second choice. **G** on a heckle opens a five-second reply. Combat runs at 15% speed during a choice. Challenge clocks keep ticking. Use the wheel and left click or number keys. Right click or G backs out.
 
@@ -152,7 +187,7 @@ Run `python tools/test_burn.py` with Playwright Chromium for combat and notebook
 
 All six opening beats are voiced. Each of the 24 chapter cards plays an eight-second Roxy briefing with comic art, the entrance and a local enemy. The objective text stays visible. Pause, skip or replay the briefing, or enter immediately with Let’s Go. Continue bypasses chapter cards. The Voices and Reduce Motion settings apply.
 
-Build with `python tools/standalone.py Drenched-R38E.html`. Run `python tools/test_intro.py Drenched-R38E.html` and `python tools/test_briefings.py Drenched-R38E.html` with Playwright and Chromium.
+Build with `python tools/standalone.py Drenched-R38E.html`. Run `python tools/test_intro.py Drenched-R38E.html` and `python tools/test_briefings.py Drenched-R38E.html` with Playwright and Chromium (or set `FIREFOX=1` for Firefox).
 
 ## R32.1 First Warning
 
@@ -393,7 +428,7 @@ Standalone downloads may have separate browser storage.
 
 ## Running and testing
 
-Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R32.html`. Run `python tools/test_combat.py` with Playwright and Chromium installed. Set CHROMIUM to a browser executable if necessary.
+Run `python -m http.server 8000` from the repository and open http://localhost:8000. For a single offline file, run `python tools/standalone.py Drenched-R32.html`. Run `python tools/test_combat.py` with Playwright and Chromium (or set `FIREFOX=1` for Firefox) installed. Set CHROMIUM to a browser executable if necessary.
 
 All venues use floor and ceiling heights per cell, sloped floors and depth clipping. Each cell supports one walkable surface. The office lift connects four separate floor plans.
 

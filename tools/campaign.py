@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import base64, json, os, sys
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+ b=p.chromium.launch(args=['--disable-gpu','--disable-dev-shm-usage'],executable_path=os.getenv('CHROMIUM'))
  t=b.new_page()
  t.add_init_script("let randomSeed=41;Math.random=()=>((randomSeed=(Math.imul(1664525,randomSeed)+1013904223)>>>0)/4294967296)")
  errors=[]
@@ -32,6 +32,8 @@ with sync_playwright() as p:
       (out/f'{n}-{boss}.png').write_bytes(base64.b64decode(image))
      print(json.dumps(r),flush=True)
      assert not r['leaks'] and r['shots'] and (not boss or r['loss']>0),r
+  elif '--balance' in sys.argv:
+   print(t.evaluate('cmd',Path('tools/balance.js').read_text()))
   elif '--regress' in sys.argv:
    print(t.evaluate('cmd',Path('tools/regress.js').read_text()))
   elif '--views' in sys.argv:

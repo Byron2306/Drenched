@@ -3681,11 +3681,11 @@ function surge(b){
  if(b.gold)for(let j=0;j<8;j++)fizz(b.x+1.7*Math.cos(j*.785),b.y+1.7*Math.sin(j*.785));
  if(waterCell(b.x,b.y))stats.swell={x:b.x,y:b.y,at:clock};
  window.sfx.play('burst');bursts.push({...b,life:.8});
- const near=o=>Math.hypot(o.x-b.x,o.y-b.y)<6.6&&clearLine(b,o);
+ const near=o=>Math.hypot(o.x-b.x,o.y-b.y)<(b.gold?4.4:6.6)&&clearLine(b,o);
  for(const p of cover)if(p.durability&&near(p))crumble(p,6);
  let hits=0;
  for(const e of enemies)if(e.hp>0&&near(e)){
-  if(impact(e,e===guru?34:18,9))hits++;
+  if(impact(e,b.gold?(principal(e)?14:12):principal(e)?34:18,9))hits++;
   if(e!==guru&&e.hp<=0)e.launch=1;
  }
  for(let i=cups.length-1;i>=0;i--)if(near(cups[i]))cups.splice(i,1);
@@ -4336,7 +4336,7 @@ function adminHit(amount){
 function sprinkler(){
  const x=player.x+cos*.64,y=player.y+sin*.64;
  if(tile(x,y)!=='.'||!clearLine(player,{x,y})){tell('AIM AT OPEN FLOOR');cooldown=.25;return}
- stats.turret={x,y,id:131,h:.56,r:0,angle:player.dir,until:clock+11,next:0};
+ stats.shots++;stats.turret={x,y,id:131,h:.56,r:0,angle:player.dir,until:clock+11,next:0};
  player.ammo=0;cooldown=.6;window.sfx.play('fill');tell('HOLY SPRINKLER / 11S');
  const n=[6,5,4,3,2,1,0].find(i=>inventory&(1<<i));select(n,true);
 }
@@ -4350,7 +4350,7 @@ function waterGarden(dt){
  for(const e of enemies){
   const dx=e.x-t.x,dy=e.y-t.y,d=Math.hypot(dx,dy);
   if(e.hp<=0||d>6||Math.abs(dx*Math.sin(t.angle)-dy*Math.cos(t.angle))>.47+d*.18||!clearLine(t,e))continue;
-  soak(e,2,7);
+  if(impact(e,2,7)&&!t.connected){t.connected=true;stats.hits++}
  }
  for(const sign of [-1,1])for(let i=1;i<=12;i++){
   const d=sign*i*.46,x=t.x+Math.cos(t.angle)*d,y=t.y+Math.sin(t.angle)*d;
@@ -5538,7 +5538,7 @@ const weapons=[
   {name:'FOAM',size:4,delay:.88,fill:1.45},
   {name:'BAZOOKA',size:2,delay:.95,fill:1.85},
   {name:'WASHER',size:60,delay:.075,fill:1.65},
-  {name:'SUPER SOAKER',size:40,delay:.085,fill:1.3},
+  {name:'SUPER SOAKER',size:40,delay:.085,fill:.98},
   {name:'HYDRANT',size:72,delay:.09,fill:2.1},
   {name:'SPRINKLER',size:1,delay:.5,fill:11},
   {name:'ICE QUEEN',size:8,delay:.54,fill:1.6},
@@ -7372,7 +7372,7 @@ function bossJet(e,amount){
   e.returnReady=clock+(hard?3.6:5);
   window.sfx.play('metal');
  }
- // Chip is time limited even during rage, and shared by both high-flow weapons.
+ // Chip is time limited even during rage, and shared across continuous streams.
  if(clock<e.jetChip)return 0;
  e.jetChip=clock+(hard?.46:.29);
  return 1;
@@ -7528,10 +7528,19 @@ function tacticalStep(){
  t.strafe=clamp(t.strafe*.73+(seen&&Math.abs(side)>1?Math.sign(side):0),-3,3);
  t.back=clamp(t.back+(seen&&lateralX*cos+lateralY*sin<-.9?1:-2),0,6);
  t.still=clamp(t.still+(seen&&moving<.45?1:-2),0,8);
- t.jet=clamp(t.jet+(seen&&held&&!refill&&[4,6,12].includes(slot)?1:-2),0,6);
+ t.jet=clamp(t.jet+(seen&&held&&!refill&&[4,5,6,11,12].includes(slot)?1:-2),0,6);
  t.read=!seen?'':refill>0?'RELOAD':t.jet>=3?'SPLIT':t.back>=3?'CHASE':
   Math.abs(t.strafe)>1.9?'CUT OFF':t.still>=5?'PIN':'';
- if(clock<t.next||team.length<2||!t.read&&difficulty===1||duel||stats.driving||stats.bird||stats.parade)return;
+ if(clock<t.next||!seen||!t.read&&difficulty===1||duel||stats.driving||stats.bird||stats.parade)return;
+ // A lone pursuer can close a gap on a reload, but cannot lay down cover alone.
+ if(team.length===1){
+  const e=team[0];
+  if(t.read==='RELOAD'&&Math.hypot(player.x-e.x,player.y-e.y)>2.4){
+   e.order={role:'PRESS',start:clock,end:clock+.62,x:player.x,y:player.y};
+   t.next=clock+2.6;
+  }
+  return;
+ }
  const hard=difficulty===2;
  const plan=t.read||'FLANK';
  const distance=e=>(player.x-e.x)**2+(player.y-e.y)**2;
@@ -7547,12 +7556,12 @@ function tacticalStep(){
  };
  assign(front,run?'PRESS':'FLANK',run?0:width*right,0);
  if(hard&&team.length>2)assign(team[1],'FLANK',-width*right,.28);
- if((hard||plan==='PIN'||plan==='SPLIT'||plan==='RELOAD')&&distance(rear)>8&&cups.length<16){
+ if(distance(rear)>8&&cups.length<16){
   assign(rear,'COVER',0,0);
   rear.order.end=clock+(hard?.88:1.12);
   rear.order.aim=Math.atan2(rear.order.y-rear.y,rear.order.x-rear.x);
  }else assign(rear,'FLANK',-width*right,.32);
- t.next=clock+(hard?3.25:5.2);
+ t.next=clock+(hard?3.25:4.4);
  t.call=plan;t.until=clock+1.05;
 }
 function followOrder(e,dt){
@@ -7571,12 +7580,16 @@ function followOrder(e,dt){
  if(clock>=o.end||d<1.1){
   e.order=null;
   if(o.role==='COVER'&&d>=1.1&&cups.length<20&&combatView(e,9)){
+   // Lock the final line before release so a late reversal still dodges it.
    shootCup(e,o.aim,'water');window.sfx.play('squirt');e.wait=1.35;return true;
   }
   return false;
  }
  e.age+=dt;e.wait=Math.max(0,e.wait-dt);
- if(o.role==='COVER')return true;
+ if(o.role==='COVER'){
+  if(o.end-clock>.38)o.aim=readStrafe(e);
+  return true;
+ }
  const x=o.x-e.x,y=o.y-e.y,len=Math.hypot(x,y);
  if(len<.24){e.order=null;return false}
  const step=dt*(o.role==='PRESS'?3.35:2.72)*balance[difficulty].pace/len;
@@ -7607,7 +7620,7 @@ function soak(e,amount,weapon,stream=null){
    if(!rage&&weapon!==1&&weapon!==3&&weapon!==2){scatter(e.x,e.y,.72,9,orange);window.sfx.play('metal');return}
   }
   if(difficulty&&principal(e)&&e.hp>0){
-   if(weapon===6||stream==='hose'){
+   if(weapon===6||stream==='hose'||stream==='lightJet'){
     amount=bossJet(e,amount);if(!amount)return;
    }else if(weapon===1&&stream==='pump'&&braced(e)&&bossWindow(e)){
     breakBrace(e,difficulty===2?1.15:1.48);
@@ -7691,7 +7704,7 @@ function soak(e,amount,weapon,stream=null){
   if(brace)amount=Math.max(1,Math.ceil(amount*.55));
   // On Bad Day light fire can interrupt the tell, but not an already
   // committed last fraction of a second. Pump and foam still interrupt.
-  const committed=difficulty===2||difficulty===1&&(e.rush>0||e.wind>0&&e.wind<=.18);
+  const committed=difficulty===2||difficulty===1&&(e.rush>0||e.wind>0&&e.wind<=.26);
   const commit=committed&&!rage&&!(e.exposed>clock)&&(e.rush>0||e.wind>0)&&[0,4,5,6].includes(weapon);
   const wind=e.wind,rush=e.rush;
   if(rage){shove(e);amount*=2;if(amount>=e.hp&&!(level===12&&weddingFinish(e)))finisher(e)}
@@ -7862,7 +7875,7 @@ function move(a,dx,dy,r){
 // No hard ammo gates. Pressure is paid in time and position.
 const balance=[
  {damage:.55,fill:.72,pace:.83,grace:.55,delay:2.3,hint:'Gentle pursuit • Fast refills • Longer recovery after a hit'},
- {damage:1,fill:1,pace:1,grace:.21,delay:1.7,hint:'Packs punish habits • Pump breaks a boss brace • G opens a damage window'},
+ {damage:1,fill:1,pace:1.06,grace:.21,delay:1.7,hint:'Packs punish habits • Pump breaks a boss brace • G opens a damage window'},
  {damage:1.28,fill:1.09,pace:1.19,grace:.16,delay:1.15,hint:'Crossfire • Predictive rushes • Dodge return fire or break the brace with your pump'}
 ];
 let fillTime=1,guardUntil=0,openingVolley=0;
@@ -8023,7 +8036,22 @@ function impact(e,amount,weapon,stream){
   soak(e,amount,weapon,stream);
   return !principal(e)||e.hp<hp;
 }
+// Carry only the fraction of this frame spent waiting for the next jet.
+// A fresh trigger, swap or refill never banks shots. Bound catch-up in rage.
+function heldFire(dt){
+  const stream=slot===4||slot===5||slot===6||slot===11||slot===12;
+  let credit=stream&&flash+dt>0&&cooldown>=-dt?Math.max(0,-cooldown):0;
+  for(let i=0;i<2;i++){
+    const before=stats.shots;
+    fire();
+    if(!credit||stats.shots===before||cooldown>.12)return;
+    cooldown-=credit;
+    if(cooldown>0)return;
+    credit=-cooldown;
+  }
+}
 function fire(){
+  if(slot===11&&keys.has('q')&&stats.pressure<1&&player.ammo>=8)return;
   if(ride||stats.slide||stats.dive||stats.driving)return;
   if(stats.charge||cooldown>0 || refill)return;
   if(level===23&&slot!==7&&(rage||player.ammo))conShot();
@@ -8141,9 +8169,9 @@ function fire(){
     if(!level && e.y>=outside)window.sfx.quip(1);
     if(level===1 && e.type===0)window.sfx.quip(7);
     if(level===2 && e.type===1)window.sfx.quip(8);
-    if(slot===11){e.bubbles=clock+.5;if(impact(e,damage*2,4))connected=true;continue}
+    if(slot===11){e.bubbles=clock+.5;if(impact(e,damage*2,4,"lightJet"))connected=true;continue}
     if(slot===2)e.foam=2.7;
-    if(impact(e,slot===6?damage*3:slot===2?2*boost:damage,slot,slot===1?'pump':null))connected=true;
+    if(impact(e,slot===6?damage*3:slot===2?2*boost:damage,slot,slot===1?'pump':slot===4||slot===5?'lightJet':null))connected=true;
   }
   if(connected){stats.hits++;hit=.13;if(slot!==4&&slot!==6)window.sfx?.play('splat')}
 }
@@ -8334,7 +8362,7 @@ function update(dt){
   grin-=dt;routeTime-=dt;bannerTime-=dt;swap=Math.max(0,swap-dt);cooldown-=dt;flash-=dt;hit-=dt;hurt-=dt;
   if(refill>0 && (refill-=dt)<=0){player.ammo=spec().size;refill=0}
   if($('autorefill').checked&&!player.ammo&&slot!==7&&cooldown<=0&&!stats.driving)reload();
-  if(held&&!stats.driving&&!(slot===11&&keys.has('q')&&stats.pressure<1&&player.ammo>=8))fire();
+  if(held&&!stats.driving)heldFire(dt);
   geyserStep(dt);
   const pumping=slot===12&&held&&!refill&&!stats.driving&&flash>0;
   linePressure=clamp(linePressure+dt*(pumping?(focus?2.5:1.8):-3),0,1);
