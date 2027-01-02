@@ -1,3 +1,20 @@
+# Drenched · R40D Combat Check
+
+Bad Day squads can cover reloads and split up under sustained fire. Light shots stop a wind-up early, but a rush or its last 180 ms needs a heavier interrupt. The pump still opens a braced boss. Normal weapon accuracy now excludes blocked boss hits. High hits and jet interceptions use local height on slopes.
+
+Guard crash recovery now runs on all AI paths. Cancelled long wind-ups and thawing no longer play a phantom release. Boss launches spin into their landing frames and reduced motion skips the spin. Close-range projectile art is bounded and oversized foreground decor fades.
+
+### Repeating the checks
+
+Run from the repository root with Python Playwright and Chromium. Run one browser at a time.
+
+- `python tools/campaign.py --combat 1 --snapshots captures` runs 25 opening encounters and 18 staged lead encounters. Repeat with 0 and 2 for the other difficulties. Each fight samples up to 12 seconds of simulation with normal damage and reloads. The scripted player knows enemy positions, uses generated keyboard and mouse events and has near-perfect aim. Lead tests place the player in an arena with pump and hydrant, setting encounter flags. These samples test contact and response, not completion or human difficulty.
+- `python tools/campaign.py --regress` checks height, crash recovery, cancellation, immunity, jet limits, pump breaks and finisher frames.
+- `python tools/campaign.py --animation` and `python tools/campaign.py --visibility` check isolated poses, angles and collision.
+- `python tools/campaign.py` runs assisted progression, replenishing health and using direct attacks and scripted objectives. Sound is stubbed in these checks.
+
+A manual start-to-credits combat run with natural inventory, audio and input timing remains outstanding.
+
 # Drenched · R40C Everybody Moves
 
 Side steps now alternate contact and passing art according to distance travelled. Dodges and flanks use front-facing stances. The 18 campaign leads have new poses for bracing, taking a hit and landing in a puddle. The final two have alternate late-phase poses. Existing transformations, freezes and launched finishers retain priority. The agency team has new get-up and side-run poses, and festival fans play four poses to the music. Reduced motion skips the extra flourishes.

@@ -18,7 +18,23 @@ with sync_playwright() as p:
  t.goto('http://local/index.html')
  t.wait_for_function("!document.querySelector('#startBtn').disabled",timeout=120000)
  try:
-  if '--views' in sys.argv:
+  if '--combat' in sys.argv:
+   d=int(sys.argv[sys.argv.index('--combat')+1])
+   assert d in (0,1,2)
+   t.evaluate('cmd',Path('tools/combat.js').read_text())
+   for n in range(25):
+    for boss in (0,1):
+     r=t.evaluate('cmd',f'fightD({n},{d},{boss})')
+     if not r:continue
+     image=r.pop('view')
+     if image and '--snapshots' in sys.argv:
+      out=Path(sys.argv[sys.argv.index('--snapshots')+1]);out.mkdir(parents=True,exist_ok=True)
+      (out/f'{n}-{boss}.png').write_bytes(base64.b64decode(image))
+     print(json.dumps(r),flush=True)
+     assert not r['leaks'] and r['shots'] and (not boss or r['loss']>0),r
+  elif '--regress' in sys.argv:
+   print(t.evaluate('cmd',Path('tools/regress.js').read_text()))
+  elif '--views' in sys.argv:
    out=Path(sys.argv[sys.argv.index('--views')+1])
    out.mkdir(parents=True,exist_ok=True)
    t.evaluate('cmd',Path('tools/views.js').read_text())

@@ -1505,7 +1505,7 @@ function manager(dt){
  arena=stats.docked&&player.y<15&&e.hp>0;
  if(!arena)return;
  if(!stats.review){stats.review=true;window.sfx.call(419)}
- e.age+=dt;e.wait-=dt;e.stun-=dt;e.crash-=dt;
+ e.age+=dt;e.wait-=dt;e.stun-=dt;
  if(e.hp<=65&&e.phase===1){e.phase=2;tell('CLEARANCE SALE / DODGE');wake(0,9.5,6.5);wake(2,30.5,5.5)}
  if(e.stun>0)return;
  const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy)||.01;
@@ -1563,7 +1563,7 @@ function hose(){
   }
  }
  for(const a of strikes){
-  connected=true;
+  if(a===activeTower||a.hpRack>0||cover.includes(a))connected=true;
   if(a===activeTower){hitTower(1);continue}
   if(a.hpRack>0){
    scatter(a.x,a.y,1,5,'#ffbb62');
@@ -1579,7 +1579,7 @@ function hose(){
   }
   else{
    const before=a.hp;
-   soak(a,focus?3:2,4,'hose');
+   if(impact(a,focus?3:2,4,'hose'))connected=true;
    if(a===guru||a.hp>=before||((level===21||level===22)&&!a.extra))continue;
    if(a.hp<=0){if(full&&!a.throwTo)a.launch=true;continue}
    const theta=Math.atan2(a.y-player.y,a.x-player.x);
@@ -3685,7 +3685,7 @@ function surge(b){
  for(const p of cover)if(p.durability&&near(p))crumble(p,6);
  let hits=0;
  for(const e of enemies)if(e.hp>0&&near(e)){
-  hits++;soak(e,e===guru?34:18,9);
+  if(impact(e,e===guru?34:18,9))hits++;
   if(e!==guru&&e.hp<=0)e.launch=1;
  }
  for(let i=cups.length-1;i>=0;i--)if(near(cups[i]))cups.splice(i,1);
@@ -7547,7 +7547,7 @@ function tacticalStep(){
  };
  assign(front,run?'PRESS':'FLANK',run?0:width*right,0);
  if(hard&&team.length>2)assign(team[1],'FLANK',-width*right,.28);
- if((hard||plan==='PIN')&&distance(rear)>8&&cups.length<16){
+ if((hard||plan==='PIN'||plan==='SPLIT'||plan==='RELOAD')&&distance(rear)>8&&cups.length<16){
   assign(rear,'COVER',0,0);
   rear.order.end=clock+(hard?.88:1.12);
   rear.order.aim=Math.atan2(rear.order.y-rear.y,rear.order.x-rear.x);
@@ -7689,13 +7689,17 @@ function soak(e,amount,weapon,stream=null){
   const brace=difficulty&&weapon===6&&!rage&&!(e.exposed>clock)&&clock<e.steady;
   if(weapon===6&&!brace){shove(e);e.steady=clock+1.3}
   if(brace)amount=Math.max(1,Math.ceil(amount*.55));
-  const commit=difficulty===2&&!rage&&!(e.exposed>clock)&&(e.rush>0||e.wind>0)&&[0,4,5,6].includes(weapon);
+  // On Bad Day light fire can interrupt the tell, but not an already
+  // committed last fraction of a second. Pump and foam still interrupt.
+  const committed=difficulty===2||difficulty===1&&(e.rush>0||e.wind>0&&e.wind<=.18);
+  const commit=committed&&!rage&&!(e.exposed>clock)&&(e.rush>0||e.wind>0)&&[0,4,5,6].includes(weapon);
   const wind=e.wind,rush=e.rush;
   if(rage){shove(e);amount*=2;if(amount>=e.hp&&!(level===12&&weddingFinish(e)))finisher(e)}
   if(amount>=e.hp)annoy(15);
   e.hp-=amount;e.stun=[.12,.42,.42,.62,.09,.09,.12,.04,.22,.85,.5,.16,.12][weapon]??.12;e.wind=e.rush=0;
   if(e.hp>0){
    if(commit){e.wind=wind;e.rush=rush;e.stun=0}
+   else if(e.crash>0)e.stun=Math.max(e.crash,e.stun);
    else if(brace)e.stun=0;
    if(difficulty&&!commit&&!(e.exposed>clock)&&!(clock<e.dodgeAgain)&&[0,4,5,6].includes(weapon)){
     sidestep(e,false);e.dodgeEnd+=e.stun;
@@ -7912,8 +7916,7 @@ function burst(b){
     const dx=e.x-b.x,dy=e.y-b.y,d=Math.hypot(dx,dy);
     if(e.hp<=0||d>2.85)continue;
     if(!clearLine(b,e))continue;
-    connected=true;hit=.18;
-    soak(e,b.small?3:d<1?11:d<2?7:4,3);
+    if(impact(e,b.small?3:d<1?11:d<2?7:4,3)){connected=true;hit=.18}
   }
   if(connected&&(!b.duck||!b.group.hit)){stats.hits++;if(b.duck)b.group.hit=true}
 }
@@ -7937,8 +7940,9 @@ function projectiles(dt){
   }
 }
 function drawBalloon(b){
-  const scale=focal/b.z,x=w/2+((b.y-player.y)*cos-(b.x-player.x)*sin)*scale;
-  const y=horizon+(eye-feet(b)-b.height)*scale;
+  const projection=focal/b.z,x=w/2+((b.y-player.y)*cos-(b.x-player.x)*sin)*projection;
+  const y=horizon+(eye-feet(b)-b.height)*projection;
+  const scale=b.life||b.geyser?projection:Math.min(projection,h*.57);
   if(sectors&&x>=0&&x<w&&y>=0&&y<h&&screenZ[(y|0)*w+(x|0)]<b.z-.03)return;
   function dot(px,py,r,color){
     if(px<0||px>=w||depth[px|0]<b.z)return;
@@ -8010,6 +8014,15 @@ function drawBalloon(b){
   }
   if(b.kind==='ban'||b.kind==='can')ctx.restore();
 }
+function jetDamage(origin,pitch,distance,target){
+  return origin+pitch*distance-feet(target)>.83?2:1;
+}
+// Shielded bosses still get their contextual hint. Only damage earns accuracy.
+function impact(e,amount,weapon,stream){
+  const hp=e.hp;
+  soak(e,amount,weapon,stream);
+  return !principal(e)||e.hp<hp;
+}
 function fire(){
   if(ride||stats.slide||stats.dive||stats.driving)return;
   if(stats.charge||cooldown>0 || refill)return;
@@ -8054,7 +8067,7 @@ function fire(){
     if(slot===4||slot===6){
       for(let i=cups.length-1;i>=0;i--){
         const b=cups[i],x=b.x-player.x,y=b.y-player.y,d=x*dx+y*dy;
-        if(!b.rebound&&d>.1&&d<Math.min(nearest,maxRange)&&Math.abs(x*dy-y*dx)<.26&&Math.abs(player.pitch*d)<.32){
+        if(!b.rebound&&d>.1&&d<Math.min(nearest,maxRange)&&Math.abs(x*dy-y*dx)<.26&&Math.abs(eyeZ+player.pitch*d-feet(b)-b.height)<.32){
           scatter(b.x,b.y,b.height,16,'#ffe253');cups.splice(i,1);
         }
       }
@@ -8111,7 +8124,7 @@ function fire(){
       props.push({id:30,x:11.5,y:26.5,h:1,r:.28,secret:true},{id:31,x:12.5,y:25.5,h:.62,r:.26});
       tell('SECRET / PUMP ROOM');window.sfx.play('fill');
     }
-    if(target)struck.set(target,(struck.get(target)||0)+(player.pitch*nearest>.19?2:1));
+    if(target)struck.set(target,(struck.get(target)||0)+jetDamage(eyeZ,player.pitch,nearest,target));
   }
   if(slot===6)move(player,-cos*(focus?.015:.084),-sin*(focus?.015:.084),.18);
   else if(slot!==4)splash();
@@ -8121,17 +8134,18 @@ function fire(){
     hitTower(struck.get(tower));struck.delete(tower);
   }
   for(const p of damaged)crumble(p,slot===1||slot===6?2:1);
-  if(struck.size||speakerHit){stats.hits++;hit=.13;if(slot!==4&&slot!==6)window.sfx?.play('splat')}
+  let connected=!!speakerHit;
   const boost=level===15&&struck.size&&(!struck.has(guru)||arena||struck.size>1)?onBeatShot():1;
   for(const [e,base] of struck){
     const damage=base*boost;
     if(!level && e.y>=outside)window.sfx.quip(1);
     if(level===1 && e.type===0)window.sfx.quip(7);
     if(level===2 && e.type===1)window.sfx.quip(8);
-    if(slot===11){e.bubbles=clock+.5;soak(e,damage*2,4);continue}
+    if(slot===11){e.bubbles=clock+.5;if(impact(e,damage*2,4))connected=true;continue}
     if(slot===2)e.foam=2.7;
-    soak(e,slot===6?damage*3:slot===2?2*boost:damage,slot,slot===1?'pump':null);
+    if(impact(e,slot===6?damage*3:slot===2?2*boost:damage,slot,slot===1?'pump':null))connected=true;
   }
+  if(connected){stats.hits++;hit=.13;if(slot!==4&&slot!==6)window.sfx?.play('splat')}
 }
 // Heavy guards commit to one heading. A miss gives Roxy time to counter.
 function guard(e,dt,dx,dy,d){
@@ -8341,6 +8355,7 @@ function update(dt){
       if(level===4&&e===guru&&e.dead>6.5)window.sfx.quip(62);
       continue;
     }
+    if(e.crash>0)e.crash=Math.max(0,e.crash-dt);
     if(specialist(e,dt)||followOrder(e,dt)||footwork(e,dt))continue;
     if(level===24){agencyAI(e,dt);continue}
     if(level===23){conAI(e,dt);continue}
@@ -8362,7 +8377,6 @@ function update(dt){
     gymFloor(e,dt);e.foam-=dt;
     e.stun-=dt;e.wait-=dt*balance[difficulty].pace*(runMode==='plus'?1.25:1);
     const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy)||.001;
-    e.crash-=dt;
     const security=level>=2&&level<5&&e.type===2;
     if(e.stun>0||e.foam>0){e.rush=0;e.wind=0}
     if(level>=6&&e.rush>0){guard(e,dt,dx,dy,d);continue}
@@ -9693,22 +9707,23 @@ function leadRow(a){
 }
 function performanceFrame(a,m,turn,angles){
  const v=a.origin??level,lead=a===guru,crew=a.special!=null,staff=v===24;
- if(!m||a.quit||frozen(a)||a.crash>0||a.launch||a.throwTo||a===stats.mia||
+ if(!m||a.quit||frozen(a)||(a.hp>0&&a.crash>0)||a.throwTo||a===stats.mia||
     (lead&&level===12&&a.phase===3))return;
  const r=crew?a.special:lead?leadRow(a):staff?36+a.type:v===0&&a.type<3?8+a.type:-1;
  const set=art.motionC[r],wide=crew||staff;
  if(a.hp<=0){
    if(!set||a.dead<.045)return;
-   if(a.dead<.23)return set[wide?3:2];
+   if(a.dead<(a.launch?.44:.23))return set[wide?3:2];
    if(!wide)return set[3];
    return;
  }
- if(m.release>0||a.rush>0)return;
- if(a.wind>0||a.castAt){
-   const left=a.castAt?a.castAt-clock:a.wind;
+ if(a.rush>0)return;
+ if(a.wind>0||a.castAt||a.order?.role==='COVER'){
+   const left=a.castAt?a.castAt-clock:a.order?.role==='COVER'?a.order.end-clock:a.wind;
    if(left>.085&&set)return set[wide?2:1];
    return;
  }
+ if(m.release>0)return;
  if(m.recoil>.055)return set?.[wide?3:2];
  if(a.stun>0||m.recoil>0||a.coverUntil>clock||m.pace<.15)return;
  const pass=m.step%1>=.46;
@@ -9743,7 +9758,7 @@ function punchline(a,cx,foot,dh,k){
     ctx.drawImage(token,px-4,py-3,8,7);
   }
  }
- if(t<.28||(!big&&a.z>4.6))return;
+ if(t<(a.launch?.4:.28)||(!big&&a.z>4.6))return;
  const line=(big&&lastWords[leadRows.indexOf(level)])||epitaphs[k];
  const x=Math.round(cx-line.length*3);
  box(x-3,y-19,line.length*6+5,11,'#130c20ed');
@@ -9760,9 +9775,10 @@ function animateCast(dt){
   }
   const dx=e.x-m.x,dy=e.y-m.y,dist=Math.hypot(dx,dy);
   m.x=e.x;m.y=e.y;
-  if(frozen(e)){m.hp=e.hp;continue}
+  if(frozen(e)){m.hp=e.hp;m.wind=m.cast=m.release=m.recoil=m.hold=m.pace=0;continue}
   // Keep a world-space heading through brief pathfinding pauses. A wind-up
   // faces its target. Knockback must never turn the attacker backwards.
+  if(e.wind>0||e.castAt)m.release=0;
   if(e.wind>0&&e.wind>m.wind)m.windMax=e.wind;
   m.hold-=dt;
   if(e.wind>0||e.hp<m.hp||e.stun>0)m.hold=0;
@@ -9782,7 +9798,7 @@ function animateCast(dt){
    m.release=0;
    if(!m.recoil&&!(e.wind>0||e.rush>0))m.recoil=.19;
    m.wet=Math.min(1,m.wet+.22+.06*(m.hp-e.hp));
-  }else if((m.wind>0&&!(e.wind>0)||m.cast&&clock>=m.cast&&!e.castAt)&&!(e.stun>0||e.foam>0||duel))m.release=.16;
+  }else if((m.wind>0&&!(e.wind>0)&&(m.wind<=dt+.0001||e.rush>0||level===15&&e.strike!=null)||m.cast&&clock>=m.cast&&!e.castAt)&&!(e.stun>0||e.foam>0||duel))m.release=.16;
   m.wind=e.wind;m.cast=e.castAt;m.hp=e.hp;
  }
 }
@@ -9791,7 +9807,7 @@ function actorPose(a,m){
  if(a.hp<=0)return 3;
  if(level===6&&a===guru)return a.rush>0?2:a.wind>0?1:0;
  if(a.crash>0)return 3;
- if(m?.release>0||a.rush>0)return 2;
+ if(m?.release>0||a.rush>0||a.order?.role==="COVER")return 2;
  if(a.wind>0){
    const left=a.wind/(m?.windMax||a.wind);
    return left>.78?0:left>.26?1:2;
@@ -9801,7 +9817,7 @@ function actorPose(a,m){
 }
 function bearing(a,m){
  if(a.quit&&m)return 3;
- if(!m||m.hold<=0||a.hp<=0||a.wind>0||m.release>0||m.recoil>0||a.stun>0||a.crash>0)return 0;
+ if(!m||m.hold<=0||a.hp<=0||a.wind>0||a.order?.role==='COVER'||m.release>0||m.recoil>0||a.stun>0||a.crash>0)return 0;
  const x=a.x-player.x,y=a.y-player.y,len=Math.hypot(x,y);
  const along=(m.dx*x+m.dy*y)/(len||1);
  if(along<-.64)return 0;
@@ -9863,6 +9879,15 @@ function sprite(a){
   const d=a.z;
   const scale=focal/d;
   const cx=w/2+((a.y-player.y)*cos-(a.x-player.x)*sin)*scale;
+  // Fade pass-through scenery before its billboard crosses the camera.
+  const scenery=a.id!==undefined&&!a.pane&&a.crew==null&&a.row==null;
+  const soft=scenery&&!solidProp(a);
+  // Tall decorative cutouts have much wider art than their footprints.
+  // Fade them near the camera without fading shootable cover.
+  const decor=scenery&&!soft&&!a.durability&&!a.mark&&!a.station&&!a.task&&a.h>1.1;
+  const nearFade=soft?clamp((Math.hypot(a.x-player.x,a.y-player.y)-.27)/.48,0,1):
+    decor?clamp((d-.2)/(.34*a.h),.14,1):1;
+  if(!nearFade)return;
   const wet=waterCell(a.x,a.y),immersion=level===14?seaDepth(a.x,a.y)*.4:wet===3?(stats.leak?.16:0):wet?(stats.depth||0)*.22:0;
   const foot=horizon+(eye-.64-feet(a)-(a.bob||0))*scale+(a.drone&&a.hp>0?.31+.05*Math.sin(clock*6):.64)*scale;
   const m=a.id===undefined?motion.get(a):null;
@@ -9914,7 +9939,7 @@ function sprite(a){
     const specialPose=a.hp<=0?3:a.castAt||a.coverUntil>clock||a.wind>0||a.rush>0||m?.release>0?2:profile?1:0;
     img=a.special!=null?frames[specialPose]:extra?art.props[408+a.type]:a.drone?art.props[134]:a.node?art.props[129]:
       frames[a===stats.mia?(clock<a.fury?3:clock<a.throwAt?2:(a.age*6|0)%2):pose];
-    cast=!!frames&&a!==stats.mia&&!a.launch&&!a.throwTo;
+    cast=!!frames&&a!==stats.mia&&!a.throwTo;
     if(cast)mood=expression(a,m);
     const alt=mood>=0&&art.reactions.get(frames)?.[mood];
     if(alt)img=alt;
@@ -9933,7 +9958,7 @@ function sprite(a){
       const next=performanceFrame(a,m,turn,angles);
       if(next){
         img=next;sx=sy=turn=0;sw=img.width;
-        flip=a.hp>0&&(a.dodgeEnd>clock||Math.abs(m.turn)>.38||facing)&&m.facing<0;
+        flip=a.hp>0&&(facing?facing<0:(a.dodgeEnd>clock||Math.abs(m.turn)>.38)&&m.facing<0);
       }
     }
     dh=scale*(level===24?[1.16,1.18,1.42,1.11][a.type]:level===23&&a===guru?2.4:level===20&&a===guru?2.1:level===19&&a===guru?1.93:level===18?[1.45,1.28,1.05,2.65][a.type]:level>=13?[1.12,1.09,1.24,1.48][a.type]:level===12?[1.18,1.12,1.08,1.1,1.15,a.phase===3?1.75:1.32,1.3,1.09][a.type]:level===11?[1.1,1.1,1.18,1.14,1.19,1.6][a.type]:level>=9?[1,1.15,1.1,1.56][a.type]:level===8?[1.22,1.09,1.13,1.09,.52][a.type]:level===7?[1.12,1.2,1.08,1.15,1.06,1.15,1.86][a.type]:[1.06,1.09,1.19,1.07,1.76][a.type]);
@@ -9951,6 +9976,7 @@ function sprite(a){
   }
   // Resolve the height before placing the soles, including the defeat frame.
   const reduced=(cast||m)&&$('motion').checked;
+  const spinning=!reduced&&a.hp<=0&&(a.launch||a.throwTo);
   const gag=cast&&!a.quit&&a.hp<=0&&a.dead>0&&d<10&&!reduced;
   if(cast&&!reduced){
     const beat=Math.sin(clock*21+a.x),sign=a.side<0?-1:1;
@@ -9984,7 +10010,9 @@ function sprite(a){
     const k=persona(a),q=clamp((a.dead-.15)/.32,0,1);
     lean+=(a.side<0?-1:1)*Math.sin(q*Math.PI)*[.22,-.18,.31,-.25,.16,-.13,.26,-.2][k];
   }
-  const margin=Math.ceil((Math.abs(lean)+(gag?.52:0))*dh);
+  // The arc of a rotating rectangle extends past both original sides.
+  const swing=spinning?Math.max(0,(Math.hypot(dw,dh)-dw)*.5):0;
+  const margin=Math.ceil(swing+(Math.abs(lean)+(gag?.52:0))*dh);
   const end=Math.min(w,Math.ceil(left+dw)+margin);
   const x=Math.max(0,Math.floor(left)-margin);
   // Test the actual bounds after sole alignment, recoil and rotation.
@@ -10000,6 +10028,7 @@ function sprite(a){
   // One clip and one draw per sprite, even when several pillars divide it.
   {
     ctx.save();
+    ctx.globalAlpha*=nearFade;
     const base=a.hp>0&&!a.drone?foot-immersion*scale:foot;
     clipSector(x,end,d,base,Math.min(drawY-margin,foot-dh*(a.launch||a.throwTo?2:1.25)-30));
     ctx.fillStyle='#0c04179c';ctx.beginPath();
@@ -10019,14 +10048,14 @@ function sprite(a){
     if(a===guru&&level===12&&a.phase===3&&a.wind>0&&Math.floor(clock*8)%2){
       box(cx+dw*.3,foot-dh*.32,dh*.12,dh*.08,'#ffbc19');
     }
-    if(a.throwTo){
+    if(spinning&&a.throwTo){
       ctx.translate(cx,foot-dh*.5);ctx.rotate(a.side*Math.PI*2*a.dead/.52);ctx.translate(-cx,-foot+dh*.5);
     }
-    if(a.launch){
-      const t=Math.min(1,a.dead/.85);
-      ctx.translate(cx,foot-dh*.5-1.9*dh*t*(1-t));ctx.rotate(a.side*t*6.28);ctx.translate(-cx,-foot+dh*.5);
+    if(spinning&&a.launch&&!a.throwTo){
+      const t=Math.min(1,a.dead/.62);
+      ctx.translate(cx,foot-dh*.5-1.9*dh*t*(1-t));ctx.rotate((a.side||1)*t*Math.PI*2);ctx.translate(-cx,-foot+dh*.5);
     }
-    if(a.dead>0)ctx.globalAlpha=Math.max(0,1-Math.max(0,a.dead-.72)*1.5);
+    if(a.dead>0)ctx.globalAlpha=Math.max(0,1-Math.max(0,a.dead-(a===guru?.99:.72))*(a===guru?2:1.5));
     if(a.fall){
       const t=clamp(1-(a.fall-clock)/.48,0,1);
       ctx.translate(cx,foot);ctx.rotate(a.sign*1.37*t*t);ctx.translate(-cx,-foot);
