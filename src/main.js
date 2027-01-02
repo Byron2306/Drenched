@@ -12743,9 +12743,15 @@ function browse(page){
   strip.append(segment);
   if(!acts[page].includes(n))continue;
   const button=document.createElement('button'),image=document.createElement('span');
-  image.style.backgroundImage='url("'+mediaUrl('assets/pixel/cut'+n+'.webp')+'")';
-  image.style.backgroundSize='100% auto';image.style.backgroundPosition='center top';
+  // Use the comic artwork here. The cut sheets belong to the narrated reel.
+  comicPanel(image,n);
   image.style.aspectRatio='16/9';
+  // Six venues share a 2x3 sheet. Other comics are 2x2 or standalone covers.
+  if(n<=12||n>=14&&n<=18){
+   image.style.backgroundSize='200% auto';
+   if(n>=14)image.style.backgroundPosition='0% 19%';
+  }
+  else image.style.backgroundPosition='center 26%';
   button.dataset.cleared=!!best;
   const label=document.createElement('small'),name=document.createElement('strong');
   const state=readSlot(n);

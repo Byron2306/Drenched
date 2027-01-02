@@ -49,6 +49,24 @@ with sync_playwright() as q:
  for btn in ['tour','options','bookBtn','creditBtn','replay','filmBtn']:
   p.evaluate("id=>document.getElementById(id).click()",btn)
   if btn=="options":p.evaluate("document.querySelector('#prefs details').open=true")
+  if btn=='tour':
+   cards=set()
+   for act in p.locator('#acts button').all():
+    act.click()
+    panels=p.locator('#cards span')
+    art=panels.evaluate_all('''async elements=>Promise.all(elements.map(async el=>{
+     const css=getComputedStyle(el),img=new Image()
+     img.src=css.backgroundImage.slice(5,-2)
+     await img.decode()
+     return img.src+' '+css.backgroundPosition
+    }))''')
+    assert all('/cut' not in url for url in art),art
+    cards.update(art)
+    if os.getenv('SHOTS'):
+     for panel in panels.all():
+      panel.screenshot(path=os.environ['SHOTS']+'/card'+panel.locator('..').locator('small').inner_text()[:2]+'.jpg')
+   assert len(cards)==25,len(cards)
+   p.locator('#acts button').first.click()
   audit(btn)
   if btn=='options':
    p.evaluate("openSaves.click()");audit('saves');p.keyboard.press('Escape')

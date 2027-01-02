@@ -1,4 +1,6 @@
-# Drenched · R44C Last Call for Coffee
+# Drenched · R44D Last Call for Coffee
+
+Campaign selection uses the original comic illustrations for all 25 venues. Mission briefings retain their cinematic frames.
 
 The title and selectors adapt to installed fonts and available space. Run `python tools/layout.py` with Playwright to check menu layouts.
 
