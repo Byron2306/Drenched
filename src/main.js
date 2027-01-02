@@ -12211,7 +12211,7 @@ const voiceovers=[
  "Pick a route at the switch. Start the broadcast, keep the rig moving. Grab the tape and find the southeast lift.","Kill the feed upstairs. Find the crew and lead them to the van. If the alarm trips, get behind cover."];
 const replyTimes=[2.2,4.43,5.8,5.25,5.1,6.23,5.12,2.32,2.54,4.43,3.15,5.75,5.71,6.45,3.05,5.45,5.82,5,3.93,6,5.51,5.39,5.64,4.28,4.94];
 const cueTimes=[3.25,3.95,5.25,4.95,4.65,5.72,4.33,3.85,4.04,3.89,3.42,5.7,3.65,5.02,3.26,4.79,5.11,3.95,3.45,4.9,4.95,4.98,4.43,4.5,4.94];
-const mediaUrl=path=>typeof embedded==='undefined'?path:embedded[path];
+const mediaUrl=path=>typeof embedded==='undefined'?(path==='assets/audio/episode24.ogg'?path+'?v=44b':path):embedded[path];
 let stopBriefing=()=>{};
 function briefing(n){
  stopBriefing();
@@ -12909,6 +12909,63 @@ function titleSpray(){
  $('motion').addEventListener('input',refresh);$('defaults').addEventListener('click',refresh);frame();
 }
 titleSpray();
+// Keep one looping stream outside the combat mixer. On restrictive browsers,
+// unlock it during a real menu gesture without delaying a new game.
+function titleMusic(){
+ const track=new Audio(),button=$('themeButton'),volume=$('music');
+ track.preload='none';track.loop=true;
+ track.src=mediaUrl('assets/audio/title.ogg');
+ let enabled=true,blocked=false,frame=0,pending=false;
+ const visible=()=>!document.hidden&&!$('menu').hidden&&!$('menu').className&&
+  !$('film').open&&!$('book').open&&$('chapter').hidden&&$('ending').hidden;
+ function label(){
+  const live=enabled&&!track.paused&&volume.valueAsNumber>0;
+  button.textContent=live?'PAUSE THEME':'PLAY THEME';
+  button.setAttribute('aria-pressed',String(live));
+ }
+ function sync(){
+  const here=visible();
+  const goal=here&&enabled?volume.valueAsNumber*.0065:0;
+  cancelAnimationFrame(frame);
+  if(!goal&&(document.hidden||!volume.valueAsNumber||track.paused)){
+   track.pause();track.volume=0;label();return;
+  }
+  if(goal&&track.paused&&!pending&&!blocked){
+   track.volume=0;pending=true;
+   track.play().then(()=>{pending=false;label()},e=>{
+    pending=false;blocked=e.name!=='AbortError';label();
+    if(e.name==='NotSupportedError')button.textContent='NO AUDIO';
+   });
+  }
+  const start=performance.now(),from=track.volume;
+  function fade(now){
+   const t=clamp((now-start)/(goal?380:145),0,1);
+   track.volume=from+(goal-from)*t;
+   if(t<1)frame=requestAnimationFrame(fade);
+   else if(!goal){track.pause();label()}
+  }
+  frame=requestAnimationFrame(fade);label();
+ }
+ button.onclick=()=>{
+  if(!volume.valueAsNumber){$('options').click();volume.focus();return}
+  enabled=track.paused||!enabled;blocked=false;sync();
+ };
+ function unlock(e){
+  if(!visible()||!enabled||!track.paused||e.target===button||e.target.closest?.('#filmBtn,#startBtn,#continue,#bookBtn'))return;
+  blocked=false;sync();
+ }
+ for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,unlock,true);
+ const watch=new MutationObserver(sync);
+ for(const id of ['menu','film','book','chapter','ending'])
+  watch.observe($(id),{attributes:true,attributeFilter:['hidden','class','open']});
+ volume.addEventListener('input',sync);
+ $('defaults').addEventListener('click',sync);
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);track.pause()});
+ window.addEventListener('pageshow',sync);
+ sync();
+}
+titleMusic();
 prepare().then(()=>{
   $('startBtn').disabled=$('replay').disabled=false;$('tour').disabled=runMode==='daily';slotMenu();
   $('startBtn').textContent='START GAME';

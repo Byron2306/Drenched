@@ -1,3 +1,11 @@
+# Drenched · R44B Last Call for Coffee
+
+The title has a new instrumental theme. If the browser blocks autoplay, select **Play Theme** or interact with the menu. **Settings → Music** controls the volume. The track pauses for the Book of Burn, the opening, mission briefings, gameplay and endings. Returning to the title resumes it unless you paused it yourself.
+
+Negative Space now uses a continuation of Roxy’s opening voice session. The existing script and four timed cues are unchanged.
+
+To check the loop, music slider, cutscene transitions, agency audio and return to title, run `python tools/title.py chromium` from the project root. Substitute `firefox` or `webkit` for the other engines. Append the path to the standalone HTML to exercise its embedded audio.
+
 # Drenched · R44 Break the Bloody Thing
 
 Intro, briefing, Book of Burn and ending clips now disconnect their audio nodes on exit, even if skipped before loading. The last clip closes the cinematic AudioContext. The gameplay mixer stays independent. The save format and embedded assets are unchanged.
