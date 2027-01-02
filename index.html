@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Drenched R43A • Save Yourself</title>
-<link rel="stylesheet" href="src/style.css?v=43a">
+<title>Drenched R43B • Final Cut</title>
+<link rel="stylesheet" href="src/style.css?v=43b">
 <style>
 #prefs{overflow-y:auto}
 #openSaves,#exportSave{background:#64f6ff;color:#110c21}
@@ -20,12 +20,13 @@
 #applySave{background:#ff467d;color:#110c21}
 #saves button:disabled{opacity:.47;cursor:default}
 </style>
+<link rel="stylesheet" href="src/final.css?v=43b">
 </head><body>
 <canvas id="game"></canvas>
 <div id="lift" hidden><div id="liftDoors"></div><b id="liftStop"></b></div>
 <div id="hud" role="group" aria-label="Player status" hidden>
  <aside id="phone" hidden><b>MIA / CALL</b></aside><aside id="roxy"><div id="face" role="img" aria-label="Roxy"></div><span>ROXY</span></aside><div id="caption" aria-live="polite"></div><div id="goal"></div><div id="fps" hidden></div>
- <div id="health"></div><div id="tank"></div><div id="notice"></div>
+ <span id="soundCue" role="status"></span><div id="health"></div><div id="tank"></div><div id="notice"></div>
 </div>
 <aside id="exchange" hidden>
  <strong id="burnTitle"></strong><ol id="burnRows"></ol>
@@ -60,10 +61,10 @@
 <main id="menu">
  <div id="coverArt" aria-hidden="true"></div><canvas id="spritz" aria-hidden="true"></canvas>
  <section>
- <div class="edition"><i>★</i> ROXY &nbsp; / &nbsp; BOOK OF BURN</div>
+ <div class="edition"><i></i> FINAL CUT <b>R43B</b></div>
  <h1 id="heading">DRENCHED</h1>
- <div id="report" hidden></div>
- <p id="brief">R43A • Save Yourself / E Operate • Tab Objectives • Mouse Aim</p>
+ <div id="pauseTask"></div><div id="report" hidden></div>
+ <p id="brief">R43B • Final Cut / E Operate • Tab Objectives • Mouse Aim</p>
  <div id="choice"><select autocomplete="off" aria-label="Choose venue" id="venue"><option value="0">01　THE DIVE</option><option value="1">02　SPIN CYCLE</option><option value="2">03　BACKSTAGE PASS</option><option value="3">04　RETAIL THERAPY</option><option value="4">05　SPLASH DAMAGE</option><option value="5">06　NO REP</option><option value="6">07　THE DAILY GRIND</option><option value="7">08　WEEBCON 2026</option><option value="8">09　UNSUBSCRIBED</option><option value="9">10　CORPORATE CULTURE</option><option value="10">11　WATER WORKS</option><option value="11">12　WET &amp; WILD</option><option value="12">13　TILL DEATH DO US PART</option><option value="13">14　AIRPORT / FINAL CALL</option><option value="14">15　CRUISE / SHIP HAPPENS</option><option value="15">16　FESTIVAL / FEEDBACK</option><option value="16">17　OFF THE RAILS</option><option value="19">18　FÜKKEA / SOME ASSEMBLY REQUIRED</option><option value="20">19　TERMS AND CONDITIONS</option><option value="21">20　THE EX FACTOR</option><option value="22">21　INFLUENCER ISLAND</option><option value="24">22　NEGATIVE SPACE</option><option value="23">23　THE MANOSPHERE</option><option value="17">24　ONE LAST ENCORE</option><option value="18">25　HELL HATH NO FURY</option></select>
  <select autocomplete="off" id="difficulty" aria-label="Difficulty"><option value="0">Just Browsing</option><option value="1" selected>Bad Day</option><option value="2">Absolutely Fucking Not</option></select></div>
  <div id="rules"></div>
@@ -71,9 +72,23 @@
  <button autocomplete="off" id="startBtn" disabled>LOADING…</button>
  <button id="continue" hidden>CONTINUE</button>
  <div id="saveNote"></div>
- <nav id="tools"><button id="tour" disabled>Campaign</button><button id="replay" disabled>Replay ★</button><button id="options">Settings</button><button id="filmBtn">▶ Intro</button><button id="bookBtn">Book of Burn</button><button id="home" hidden>Title</button></nav>
+ <nav id="tools"><button id="tour" disabled>Campaign</button><button id="replay" disabled>Replay ★</button><button id="options">Settings</button><button id="filmBtn">▶ Intro</button><button id="bookBtn">Book of Burn</button><button id="creditBtn">Credits</button><button id="home" hidden>Title</button></nav>
  </section>
 </main>
+<dialog id="transcript" aria-labelledby="scriptTitle">
+ <header><h2 id="scriptTitle"></h2><button data-close>Back</button></header>
+ <p>Choose a line to cue it. Press Play to resume.</p>
+ <div id="scriptList"></div>
+</dialog>
+<dialog id="staff" aria-labelledby="staffName">
+ <header><h2 id="staffName">Drenched</h2><button data-close>Back</button></header>
+ <div id="staffArt" aria-hidden="true"></div>
+ <dl><dt>Concept &amp; direction</dt><dd>Byron</dd>
+ <dt>Development</dt><dd>OpenAI Codex</dd>
+ <dt>Illustration &amp; voices</dt><dd>OpenAI</dd></dl>
+ <p>For everyone who’s ever had to say it twice.</p>
+ <small>FINAL CUT　 /　 R43B　 •　 25 VENUES</small>
+</dialog>
 <dialog id="film" aria-label="On the Record • Opening cinematic">
  <div id="frame">
   <div id="shot"></div>
@@ -81,10 +96,10 @@
   <div id="subtitle" aria-live="polite"><strong id="speaker"></strong><span id="words"></span></div>
  </div>
  <nav aria-label="Movie controls">
-  <button id="rewind" aria-label="Previous shot">◀</button>
+  <button id="rewind" aria-label="Previous shot">Prev</button>
   <button id="hold">Pause</button>
-  <button id="forward" aria-label="Next shot">▶</button>
-  <progress id="meter" aria-label="Elapsed time"></progress>
+  <button id="forward" aria-label="Next shot">Next</button>
+  <button id="filmScript">Script</button><span id="filmClock"></span><progress id="meter" aria-label="Elapsed time"></progress>
   <button id="skip">Skip</button>
  </nav>
 </dialog>
@@ -97,7 +112,7 @@
 <dialog id="picker" aria-labelledby="pickerTitle">
  <header><h2 id="pickerTitle">Campaign</h2><button data-close>Back</button></header>
  <nav id="acts"></nav>
- <div id="cards"></div>
+ <div id="tourProgress" aria-hidden="true"></div><div id="cards"></div>
  <p id="progress"></p>
 </dialog>
 <dialog id="saves" aria-labelledby="savesHeading">
@@ -121,32 +136,40 @@
  <details><summary>Controls &amp; arsenal</summary><p class="keys"><b>G</b> Insult or reply　<b>J</b> Book of Burn<br><b>WASD</b> Move　<b>Shift</b> Sprint　<b>Mouse</b> Aim<br>
  <b>Left</b> Spray　<b>Right</b> Focus　<b>R</b> Refill　<b>Esc</b> Pause<br><b>1</b> Squirter　<b>2</b> Pump　<b>3</b> Foam　<b>4</b> Bazooka　<b>5</b> Washer　<b>6</b> Super Soaker　<b>7</b> Hydrant　<b>8</b> Sprinkler　<b>9</b> Ice Queen　<b>0</b> BFG<br><b>Wheel</b> Switch　<b>Tab</b> Map　<b>F</b> Berserker when full<br><b>B</b> Duck　<b>C</b> Champagne　<b>H</b> Hose　<b>F3</b> FPS</p></details>
  <label>Mouse sensitivity <input autocomplete="off" type="range" id="sense" min="2" max="25" value="10"><output id="value">1.0×</output></label>
- <div class="mix"><label>Voices <input autocomplete="off" type="range" id="voices" value="98"></label><label>Music <input autocomplete="off" type="range" id="music" value="65"></label><label>Effects <input autocomplete="off" type="range" id="effects" value="82"></label></div>
+ <fieldset><legend>Sound mix</legend><div class="mix"><label>Voices <input autocomplete="off" type="range" id="voices" value="98"><output id="voicesLevel" for="voices"></output></label><label>Music <input autocomplete="off" type="range" id="music" value="65"><output id="musicLevel" for="music"></output></label><label>Effects <input autocomplete="off" type="range" id="effects" value="82"><output id="effectsLevel" for="effects"></output></label></div>
  <label><input autocomplete="off" type="checkbox" id="centreAudio"> Centre directional sounds</label>
+ </fieldset><fieldset><legend>Accessibility</legend><div class="checks">
+ <label><input autocomplete="off" type="checkbox" id="soundText"> Directional sound captions</label>
+ <label><input autocomplete="off" type="checkbox" id="opaque"> Solid caption backgrounds</label>
+ <label><input autocomplete="off" type="checkbox" id="bigSight"> Larger crosshair</label>
+ <label><input autocomplete="off" type="checkbox" id="steady"> Steady weapon view</label>
  <label><input autocomplete="off" type="checkbox" id="invert"> Invert vertical aim</label>
  <label><input autocomplete="off" type="checkbox" id="motion"> Reduce motion and flashes</label>
  <label><input autocomplete="off" type="checkbox" id="largeText"> Large captions</label>
  <label><input autocomplete="off" type="checkbox" id="contrast"> High-contrast sight</label>
+ </div></fieldset><fieldset><legend>Gameplay</legend><div class="checks">
+ <label><input autocomplete="off" type="checkbox" id="toggleMap"> Tap Tab to toggle map</label>
+ <label><input autocomplete="off" type="checkbox" id="cleanHud"> Hide control hints</label>
  <label><input autocomplete="off" type="checkbox" id="periodic" checked> Extra checkpoint every minute</label>
  <label><input autocomplete="off" type="checkbox" id="autorefill"> Auto-refill on empty</label>
- <button id="openSaves">Saves &amp; backups</button> <button id="defaults">Reset settings</button><div id="prefState" role="status"></div>
+ </div></fieldset><button id="openSaves">Saves &amp; backups</button> <button id="defaults">Reset settings</button><div id="prefState" role="status"></div>
 </dialog>
 <div id="radio" hidden><b>MIA</b></div>
 <div id="cab" hidden><article><b>★ STAR PANIC ★</b><p>Click six stars in ten turns to open VIP.</p><div id="board"></div><p id="points"></p><button id="leaveCab">BACK TO EXPO</button></article></div>
 <div id="air" hidden><b>● LIVE</b></div>
-<div id="ending" hidden><div id="sip"></div><strong id="credits"></strong><p id="lastLine"></p><nav id="endControls"><button id="cutFeed" hidden>E · CUT FEED</button><button id="endPrev" hidden aria-label="Previous scene">Prev</button><button id="endPause" hidden>Pause</button><button id="endNext" hidden aria-label="Next scene">Next</button><button id="roll" hidden>CREDITS</button> <button id="closeEnd">VIEW RESULTS</button></nav></div>
-<div id="chapter" hidden><article>
+<div id="ending" role="region" aria-label="Ending" hidden><span id="endCount"></span><div id="sip"></div><strong id="credits"></strong><p id="lastLine"></p><progress id="endProgress" max="1" aria-label="Ending progress"></progress><nav id="endControls"><button id="cutFeed" hidden>E · CUT FEED</button><button id="endPrev" hidden aria-label="Previous scene">Prev</button><button id="endPause" hidden>Pause</button><button id="endNext" hidden aria-label="Next scene">Next</button><button id="roll" hidden>CREDITS</button> <button id="closeEnd">VIEW RESULTS</button></nav></div>
+<div id="chapter" role="region" aria-labelledby="storyTitle" hidden><article>
  <div id="briefScreen">
   <div id="reel"><div id="comic"></div><div id="venueShot" hidden></div>
    <div hidden id="briefClue"></div><div id="strip"><span id="briefNumber"></span><span id="briefScene"></span></div>
   </div>
   <div id="briefCaption"><b>ROXY</b> <span id="briefLine" aria-live="polite"></span></div>
-  <div id="briefControls"><button id="briefPlay">Pause</button><progress id="briefBar" max="1" aria-label="Briefing progress"></progress><button id="briefSkip">Skip</button></div>
+  <div id="briefControls"><button id="briefPrev" aria-label="Previous briefing shot">Prev</button><button id="briefPlay">Pause</button><button id="briefNext" aria-label="Next briefing shot">Next</button><button id="briefScript">Script</button><span id="briefClock"></span><progress id="briefBar" max="1" aria-label="Briefing progress"></progress><button id="briefSkip">Skip</button></div>
  </div>
  <div id="storyBody"><strong id="time"></strong><h1 id="storyTitle"></h1>
  <aside id="postcard"><b id="dispatch"></b><p id="message"></p></aside><p id="storyText"></p>
  <button id="enter">LET’S GO</button><button id="back">BACK</button></div>
 </article></div>
 <div id="snap" hidden><div></div><strong>I’M FUCKING DONE!</strong></div>
-<script src="src/sfx.js?v=43a"></script><script src="src/main.js?v=43a"></script>
+<script src="src/sfx.js?v=43b"></script><script src="src/main.js?v=43b"></script>
 </body></html>

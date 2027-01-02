@@ -411,6 +411,15 @@
   const sprayNoise=new Map();
   function play(name,at=null){
     if(!active||!ctx||impactGate(name,at))return;
+    if(at&&listener&&document.getElementById('soundText')?.checked){
+      const cue={warning:'WIND-UP',spray:'SPRAY',launch:'LAUNCH',glass:'GLASS',shatter:'SHATTER',burst:'BURST',pump:'BLAST'}[name];
+      const dx=at.x-listener.x,dy=at.y-listener.y;
+      if(cue&&(name==='warning'||dx*dx+dy*dy<144)){
+        const bearing=Math.round((Math.atan2(dy,dx)-listener.dir)*4/Math.PI);
+        const side=['FRONT','FRONT RIGHT','RIGHT','BACK RIGHT','BEHIND','BACK LEFT','LEFT','FRONT LEFT'][(bearing%8+8)%8];
+        window.combatCaption?.(cue,side);
+      }
+    }
     const bus=spatial(effects,at,false,name==='warning');
     if(name==='warning'){
       thump(bus,1750,640,.21,.16,'triangle');

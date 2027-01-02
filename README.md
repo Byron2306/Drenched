@@ -1,4 +1,14 @@
-# Drenched · R43A Save Yourself
+# Drenched · R43B Final Cut
+
+Choose **Campaign** to browse 25 venues by act. Use the arrow keys to move between cards and Enter to select one. The strip tracks clears at the selected difficulty. **Credits** shows the team without spoiling the finale.
+
+**Intro and briefings** have timecodes, previous and next shots, and a **Script** view. Select any line to cue it, then press Play. Left and right step between shots. Escape skips the opening or backs out of a briefing. The finale has a progress bar and a shortcut to the credits.
+
+Under **Settings**, turn on directional sound captions for positional effects and attack warnings, solid caption backgrounds, a larger sight or a steadier weapon. You can hide control hints and switch Tab from hold to toggle. The pause screen shows your location and objective. All six switches travel with an exported profile.
+
+Run `python tools/presentation.py` from the project root with Playwright Chromium installed. Set `FIREFOX=1` for Firefox, or `CHROMIUM` for a custom Chrome executable. Set `SHOTS` to an existing directory for screenshots.
+
+## R43A Save Yourself
 
 Open **Settings → Saves & backups** on the title or pause menu. Select a venue and replay mode first to inspect its current checkpoint and restore the previous one. Pause saves immediately. Extra checkpoints run every minute by default, outside duels, rides, slides and dives. Turn them off in Settings to keep only event and pause saves.
 
