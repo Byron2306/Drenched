@@ -142,7 +142,7 @@ function agencyUse(){
  }else if(!stats.cut)tell('CONTROL ROOM / UP THE RUNWAY');
  else if(p?.mark==='VAN'&&stats.safe===4)stop('ALL ABOARD',true);
  else if(p?.crew!=null&&!p.sent){
-  p.sent=true;p.mark='';p.target=exitPath[cellOf(p)];
+  p.readyAt=clock+(p.crew===2?.52:.32);p.sent=true;p.mark='';p.target=exitPath[cellOf(p)];
   tell(['NIA / I HAVE THE PAYROLL FILES','JO / WATCH THE WEST HALL','TESS / I CAN DRIVE','RAE / I GOT THE VAN KEYS'][p.crew]);
   window.sfx.play('fill');saveRun();
  }else tell(agencyHint());
@@ -160,10 +160,14 @@ function agencyStep(dt){
  }
  if(!stats.cut)return;
  for(const p of props){
-  if(!p.sent||p.used)continue;
+  if(!p.sent||p.used||clock<p.readyAt)continue;
   const c=p.target;
   if(c<0){if(clock>(p.retry||0)){planExit();p.target=exitPath[cellOf(p)];p.retry=clock+1}continue}
   const x=(c&63)+.5-p.x,y=(c>>6)+.5-p.y,d=Math.hypot(x,y);
+  if(d>.001){
+   p.runX=x/d;p.runY=y/d;
+   p.stride=(p.stride||0)+dt*5;
+  }
   const pace=dt*(Math.hypot(player.x-p.x,player.y-p.y)<6?4.7:3.15);
   if(d>pace){p.x+=x*pace/d;p.y+=y*pace/d;p.bob=$('motion').checked?0:.043*Math.abs(Math.sin(clock*11));continue}
   p.x+=x;p.y+=y;p.target=exitPath[c];
@@ -6043,6 +6047,8 @@ async function prepare(){
   art.venues=tileAtlas(await load('venues40.webp'),5);
   art.special=atlas(await load('crew40.webp'),[0,128,256,384,512]);
   art.studio=tileAtlas(studio,4);
+  const rescuePoses=await load('crewIdle.webp');
+  art.rescue=Array.from({length:8},(_,i)=>cut(rescuePoses,(i%4)*160,i<4?0:192,160,192));
   art.people[24]=atlas(agencyStaff,[0,128,256,384,512]);
   for(let i=0;i<8;i++)art.props[431+i]=cut(crewSheet,(i%4)*224,i<4?0:231,224,i<4?231:217);
   const smash=await load('smash.png'),rows9=[0,105,215,343,448];
@@ -8856,7 +8862,7 @@ function finishVenue(){
   const c=y*64+x,name=zone(x+.5,y+.5);
   if(!zones.has(name))zones.set(name,zones.size%4);
   const k=zones.get(name),wall=[1,-1,64,-64].some(d=>'1234'.includes(map[(c+d)>>6]?.[(c+d)&63]));
-  if(wall&&(x+2*y+k)%5===0&&!(level===13&&walls[c]===art.air[3]||level===14&&walls[c]===art.ship[8]))walls[c]=panel;
+  if(wall&&(level===24?x>=19&&x<=28&&y<40:true)&&(x+2*y+k)%5===0&&!(level===13&&walls[c]===art.air[3]||level===14&&walls[c]===art.ship[8]))walls[c]=panel;
   if(roofZ[c]<40&&ceilings[c]!==art.tubes&&ceilings[c]!==art.bulbs&&ceilings[c]!==art.rig&&
      (level!==24||ceilings[c]!==art.studio[13])&&((form==='stone'||form==='wood'||level===22)?(x+y)%2===0:(x+k)%3===1))ceilings[c]=trim(ceilings[c],k,true);
   if(slopeZ[c]||belts[c]||baseZ[c]!==0||y>=outside&&level<2)continue;
@@ -9306,6 +9312,7 @@ function bakeLighting(){
   const street=y===outside-1;
   if(!street&&(x*41+y*17+level*13)%11!==2||street&&x%6!==0)continue;
   if(map[y-1][x]!=='.'&&map[y+1][x]!=='.'&&map[y][x-1]!=='.'&&map[y][x+1]!=='.')continue;
+  if(level===24&&!(x>=18&&x<=29&&y<40))continue;
   reliefs[c]=1;glow(x+.5,y+.5,3.8,238);
  }
  for(const a of props){
@@ -9552,6 +9559,18 @@ function sectorView(){
    const px=badge?Math.floor((col-24)*256/208):0;
    const wallHeight=skyline===Infinity?roof-floor:skyline-floor;
    const panel=wide||solid&&(!skirting||signs[iy*map[0].length+ix]||placard!==undefined);
+   // Studio displays have a physical top. Above it draw the truss and
+   // cornice once, even when the ceiling steps up beside the loading dock.
+   if(level===24&&solid&&!panel&&wallHeight>2.45){
+    const join=clamp(Math.ceil(horizon+(eye-floor-2.45)*focal/d),top,bottom);
+    const beam=clamp(Math.ceil(horizon+(eye-floor-2.53)*focal/d),top,join);
+    if(beam>top)wallSpan(top,beam,x,d,floor+2.53,256/(wallHeight-2.53),col,art.studio[12],wallGain,light,false);
+    for(let j=beam,i=j*w+x;j<join;j++,i+=w){
+     pixels[i]=j===beam?0xff99633d:j===join-1?0xff392338:0xff160f19;
+     screenZ[i]=d;
+    }
+    top=join;
+   }
    const frequency=256/Math.max(.25,panel?wallHeight:Math.min(2.45,wallHeight));
    const plaqueY=Math.min(1.12,wallHeight*.52);
    // Most indoor walls have no openings or applied signage.
@@ -9743,7 +9762,17 @@ function sprite(a){
   const m=a.id===undefined?motion.get(a):null;
   let img,sx=0,sy=0,sw,dh,turn=0,flip=false,mood=-1,cast=false;
   if(a.id!==undefined){
-    if(a.pane){
+    if(level===24&&a.crew!=null){
+      const walking=a.sent&&a.stride>0;
+      const away=walking&&a.runX*(a.x-player.x)+a.runY*(a.y-player.y)>0;
+      img=walking?(away?art.rescue[4+a.crew]:art.props[a.id]):art.rescue[a.crew];
+      sw=img.width;
+      dh=scale*(walking?1.3:a.crew===2?.94:1.27);
+      if(!$('motion').checked){
+        if(walking)flip=(Math.floor(a.stride)&1)!==0;
+        else dh*=1+.008*Math.sin(clock*2.7+a.crew*1.9);
+      }
+    }else if(a.pane){
       const l=cx-scale*.51,t=foot-scale*1.4;
       const from=Math.max(0,Math.floor(l)),to=Math.min(w,Math.ceil(cx+scale*.51));
       if(from>=to||t>=h||foot<=0)return;
@@ -9757,7 +9786,7 @@ function sprite(a){
       if(a.durability===1)for(let j=0;j<8;j++){ctx.moveTo(.5,.7);ctx.lineTo(.51+.22*Math.cos(j*.8),.72+.23*Math.sin(j*.8));ctx.lineTo(.5+.61*Math.cos(j*.8+.16),.7+.74*Math.sin(j*.8+.16))}
       ctx.stroke();ctx.restore();return;
     }
-    img=a.drum?art.drums[(a.gold?3:0)+2-a.durability]:level===10&&a.station?art.valves[Number(!!(cards&a.bit))]:level>=9&&a.skin?art.props[a.id>=66?(level===12?189:161):a.skin]:a.skin?art.props[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.props[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.props[a.id]; sw=img.width; dh=scale*a.h;if(a.id===314||a.id===297)dh*=1+.05*Math.sin(clock*6);if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);
+    if(!img){img=a.drum?art.drums[(a.gold?3:0)+2-a.durability]:level===10&&a.station?art.valves[Number(!!(cards&a.bit))]:level>=9&&a.skin?art.props[a.id>=66?(level===12?189:161):a.skin]:a.skin?art.props[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.props[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.props[a.id]; sw=img.width; dh=scale*a.h;if(a.id===314||a.id===297)dh*=1+.05*Math.sin(clock*6);if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);}
   }else{
     const pose=actorPose(a,m);
     const extra=a.extra&&level===22;

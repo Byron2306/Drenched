@@ -5,6 +5,7 @@ import json, os, sys
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
  t=b.new_page()
+ t.add_init_script("let randomSeed=41;Math.random=()=>((randomSeed=(Math.imul(1664525,randomSeed)+1013904223)>>>0)/4294967296)")
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)))
  def serve(r):

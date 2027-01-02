@@ -1,3 +1,7 @@
+# Drenched · R40A.2 Negative Space
+
+Studio walls now end in a cornice and truss above the displays. Nia, Jo, Tess and Rae have individual waiting poses, a short response before moving and separate rear views on the way to the van. The assisted campaign driver uses a fixed random seed for its villa route.
+
 # Drenched · R40A.1 Solid Ground
 
 Full-health medkits no longer block movement. Currents respect walking clearance. Roxy can step out of overlapping scenery, and train hatches and office lifts check their destination. Camera direction is ready for animation on reset and restore. Fixed the Island vote prompt, late water park guidance and electrical cooldown on restart.
