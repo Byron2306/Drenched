@@ -318,8 +318,9 @@
       o.connect(g).connect(effects);o.start();o.stop(t+.15*k);return;
     }
     if(name==='launch'||name==='burst'){
-      const pop=name==='burst',s=ctx.createBufferSource();
-      if(!active||!buffers.splat)return;
+      const pop=name==='burst';
+      if(!active||!ctx||!buffers[pop?'splat':'pump'])return;
+      const s=ctx.createBufferSource();
       s.buffer=buffers[pop?'splat':'pump'];s.playbackRate.value=pop?.54:.62;
       s.connect(effects);s.start();if(pop)play('splat');
       const osc=ctx.createOscillator(),env=ctx.createGain(),now=ctx.currentTime;

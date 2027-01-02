@@ -1,3 +1,7 @@
+# Drenched · R40A Solid Ground
+
+25 venue panels, revised floors and ceilings, ten return routes, safer shutters and reinforcements. New runs include Blockers, Skaters, Twin Sprayers and Rally Leaders. Interrupt their calls before they finish. Saved encounters retain their existing roster.
+
 # Drenched · R39B Line of Sight
 
 Negative Space now has a freight entrance, breakable darkroom shortcut, offset runway, elevated casting rooms, sunken rehearsal pit and lighting gantry. Look away from the photographer, sidestep the director’s spray and bait the bouncer into a wall. Technicians can raise the alarm until you cut the feed. The four studio roles have dedicated artwork. Press **Tab** to locate the crew and **E** to guide each woman to safety.
