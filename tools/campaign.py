@@ -18,7 +18,12 @@ with sync_playwright() as p:
  t.goto('http://local/index.html')
  t.wait_for_function("!document.querySelector('#startBtn').disabled",timeout=120000)
  try:
-  if '--saves' in sys.argv:
+  if '--casting' in sys.argv:
+   result=t.evaluate('cmd',Path('tools/casting.js').read_text())
+   clips=result.pop('lines')
+   for key in clips:assert Path('assets/audio',key+'.ogg').is_file(),key
+   print(result,'clips',len(clips))
+  elif '--saves' in sys.argv:
    print(t.evaluate('cmd',Path('tools/saves.js').read_text()))
   elif '--pacing' in sys.argv:
    print(t.evaluate('cmd',Path('tools/pacing.js').read_text()))

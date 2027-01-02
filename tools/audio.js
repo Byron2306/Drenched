@@ -28,6 +28,18 @@ await wait(250);
 check(duck.gain.value<.75,'speech duck');
 pl.dir=Math.PI;tick();check(position(at).pan<0,'turn');
 silence();await wait(500);check(duck.gain.value>.9,'release');
+// Verify actual decoded speakers, not just the text lookup table.
+for(const [stage,type,origin,id,name] of [
+ [0,1,null,3,'GAMER'],[0,2,2,28,'BOUNCER'],[0,2,null,6,'BIKER'],
+ [7,3,null,178,'LORE MASTER'],[12,2,null,177,'PHOTOGRAPHER'],
+ [18,0,null,132,'BRUTE'],[24,2,null,28,'SECURITY']
+]){
+ resetTalk(stage);await ready;
+ const e={...at,type,origin,special:3};
+ check(talk(type,false,0,null,e)&&talking.buffer===buffers['line'+id]&&caption.textContent.startsWith(name+'  /'),name);
+ check(!role(stage,{...e,drone:true}),'speaking drone');
+ silence();
+}
 resetTalk(15);await ready;await window.sfx.playMusic();
 check(Number.isFinite(window.sfx.beat()),'beat');
 window.sfx.stopMusic(true);await ctx.close();

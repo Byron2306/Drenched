@@ -5004,7 +5004,7 @@ function layoutJob(){
   furnish(3,.72,[[22,27],[27,7],[29,4]]);
   room(11,28,13,29);stash(11,28,-1,0,17);
   stash(6,3,0,-1,37);
-  reinforcements([[4,36,0],[28,32,1],[2,28,0],[23,26,2],[9,24,1],[12,15,0],[29,8,0],[4,5,1]]);
+  reinforcements([[4,36,0],[28,32,1],[2,28,0],[23,26,2],[9,24,0],[12,15,0],[29,8,0],[4,5,1]]);
   map[3][16]='X';
   room(9,8,11,8);
   for(let x=9;x<=11;x++)sign(x,7,'LIVE');
@@ -5050,7 +5050,11 @@ function startJob(){
  stats.r19=true;
  if(level<=2)stats.openingActs=true;
  if(level===0){
-  for(const e of enemies)if(e.y<10&&e.x>10&&e.x<22)e.crew=true;
+  for(const e of enemies)if(e.y<10&&e.x>10&&e.x<22){
+   e.crew=true;
+   // The old crew on the raised stage is from Backstage Pass.
+   e.origin=2;
+  }
   stats.left=enemies.filter(e=>e.crew).length;
  }
  if(level===2)stats.sequence=[[1,0,2],[2,1,0],[0,2,1]][Math.random()*3|0];
@@ -5211,7 +5215,7 @@ function openDive(){
  for(const x of [11,21]){prop(8,x,4,1.17);prop(8,x,9,1.17)}
  prop(4,13,14,.61);prop(7,19,11,1);prop(17,11,15,.52);
  sign(15,17,'BAR');sign(14,22,'POOL');sign(5,19,'POOL');sign(4,3,'POOL');sign(27,18,'ARCADE');sign(19,1,'LIVE');
- guests([[13,23,0],[4,23,1],[6,16,0],[2,14,2],[4,7,1],[17,13,2],[26,23,1],[29,18,0],[25,12,2],[26,5,1],[14,8,2],[18,6,0],[12,5,1]]);
+ guests([[13,23,0],[4,23,1],[6,16,0],[2,14,2],[4,7,1],[17,13,2],[26,23,1],[29,18,1],[25,12,2],[26,5,1],[14,8,2],[18,6,0],[12,5,1]]);
  // Two entrances, both on the public side of the blue lock.
  room(8,24,9,31);room(15,26,17,31);room(2,30,31,41);
  sign(14,29,'BAR');sign(10,29,'POOL');
@@ -6868,8 +6872,14 @@ const micLines=[
 ];
 notes.takes??=[];
 notes.mic??={};
-const heckles=[[1,0,2],[130,489,491],[28,60,180],[131,200,485],[153,439,26],[146,147,149],[429,437,479],[425,531,533]];
-const witnessCalls=[6,3,28,200,153,521,437,531];
+// Personalities govern puzzle answers. Spoken lines belong to the visible actor.
+function localCue(e,turn=0){
+ const actor=window.sfx.role(level,e);
+ if(!actor)return lineCue(taunter(e),dossiers[persona(e)][1]);
+ const [name,first,,challenge,last,tone]=actor;
+ const id=turn===2?(last??challenge):turn===1?challenge:first;
+ return {...lineCue(name,id),tone};
+}
 const bossSides={
  0:[106,108,107],1:[148,149,147],2:[172,174,173],3:[234,233,232],
  6:[315,316,314],14:[445,443,447],15:[455,457,453],16:[461,463,459],
@@ -6889,7 +6899,7 @@ function taunter(e){
 }
 function recordTake(e,kind,lines){
  const title=principal(e)?cases[caseId(e)][1]:taunter(e);
- const parts=lines.filter(Boolean).map(({speaker,bank,part,text})=>({speaker,bank,part:bank.startsWith('line')?0:part,text}));
+ const parts=lines.filter(Boolean).map(({speaker,bank,part,text,tone})=>({speaker,bank,tone,part:bank.startsWith('line')?0:part,text}));
  if(!parts.length)return;
  notes.takes.unshift({venue:level,title,kind,parts});
  notes.takes.length=Math.min(12,notes.takes.length);
@@ -7211,15 +7221,18 @@ function playTake(button,parts){
  function next(){
   const p=parts[i++];
   if(!p||!(/^(line[0-9]+|burn|grudgeD|mouthD|openingD|counterD|finishD|rival[0-9]+D)$/).test(p.bank))return;
-  playPage(button,p.bank,p.part*4,p.bank.startsWith('line')?Infinity:4,i<parts.length?next:null);
+  playPage(button,p.bank,p.part*4,p.bank.startsWith('line')?Infinity:4,i<parts.length?next:null,p.tone);
  }
  next();
 }
-function playPage(button,key,from,length,after=null){
+function playPage(button,key,from,length,after=null,tone=0){
  const replay=button.dataset.live;
  stopPage();
  if(replay)return;
  const label=button.textContent,sound=new Audio(mediaUrl('assets/audio/'+key+'.ogg'));
+ if(Number.isFinite(tone)&&tone){sound.preservesPitch=false;sound.playbackRate=2**(clamp(tone,-5,2)/12)}
+ const crop=window.sfx.speechWindow(key);
+ if(crop){from=crop[0];length=crop[1]-from}
  window.sfx.media(sound,key,'voices');
  button.dataset.live='1';button.textContent='■ Stop';
  const stop=()=>{
@@ -7300,9 +7313,9 @@ $('bookBtn').onclick=showBook;
 function reactionPortrait(el,e,lost){
  const g=surface(64,64);
  g.imageSmoothingEnabled=false;
- if(principal(e)){
-  const img=art.people[e.origin??level]?.[e.type]?.[lost?3:0];
-  if(!img)return;
+ const frames=uniform(e)?art.special[e.special]:art.people[e.origin??level]?.[e.type];
+ const img=level===22&&e.extra?art.propFrames[408+e.type]:frames?.[lost?3:0];
+ if(img){
   g.drawImage(img.sheet||img,img.x||0,img.y||0,img.width,img.height,0,0,64,64);
  }else{
   const k=persona(e);
@@ -7364,7 +7377,7 @@ function burnChoice(e,reply){
  const rival=meetRegular(e),callback=cueRegular(e);
  const canCut=!!(rival?.past||e.wind>0||e.nerve===1||reply);
  const canMic=!!(rival?.past||audience(e,4).length||e.calledOut);
- const prompt=reply?e.prompt:lineCue(taunter(e),heckles[k][rival?.past?1:0]);
+ const prompt=reply?e.prompt:localCue(e,rival?.past?1:0);
  duel={e,options,reply,selected:0,left:reply?5:7,canCut,canMic,prompt};
  if(!reply)window.sfx.exchange(prompt);
  held=focus=false;challenge=null;$('taunt').hidden=true;
@@ -7452,7 +7465,7 @@ function answerBurn(i){
    e.stun=0;e.wait=0;
    if(!(e.wind>0))sidestep(e,true);
   }
-  e.prompt=lineCue(taunter(e),heckles[k][stale?1:0]);
+  e.prompt=localCue(e,stale?1:0);
   e.retort=e.prompt.text;
   if(cut!==undefined&&!snapNow){
    e.confident=clock+5;e.backOff=0;
@@ -7494,14 +7507,14 @@ function answerBurn(i){
   if(mate){
    const wk=persona(mate);
    meetRegular(mate);mate.calledOut=true;mate.callback='';mate.retort='';
-   mate.prompt=lineCue(taunter(mate),witnessCalls[wk]);
+   mate.prompt=localCue(mate,1);
    mate.retort=mate.prompt.text;
    challenge={e:mate,until:clock+7};readyBurn=clock+.55;nextScan=readyBurn;
    notes.heard|=1<<wk;
    spoken.push(mate.prompt,burnCue(58+wk));
    result+='   •   G TAKE ON '+taunter(mate);
   }else if(level===12&&stats.mia&&k===5)spoken.push(lineCue('MIA',297));
-  else spoken.push(lineCue(taunter(e),heckles[k][2]));
+  else spoken.push(localCue(e,2));
  }
  window.sfx.exchange(...spoken);
  recordTake(e,mic&&!snapNow?'HOT MIC':e.quit?'WALKOUT':'BURN',[prompt,...spoken]);
@@ -7529,10 +7542,10 @@ function burnStep(dt){
    return;
   }
   if(e&&clock>=nextTaunt&&!window.sfx.busy()&&Math.hypot(e.x-player.x,e.y-player.y)<6){
-   const k=persona(e),id=dossiers[k][1];e.retort='';e.callback=cueRegular(e);
+   const k=persona(e);e.retort='';e.callback=cueRegular(e);
    challenge={e,until:clock+4};nextTaunt=clock+17;
    notes.heard|=1<<k;inkBook();
-   e.prompt=lineCue(taunter(e),e.callback?heckles[k][1]:id);
+   e.prompt=localCue(e,e.callback?1:0);
    window.sfx.exchange(e.prompt);
   }
  }
@@ -7673,7 +7686,11 @@ function returnFire(e){
  if(difficulty===2){ricochet(a-.27);ricochet(a+.27)}
  window.sfx.play('squirt',e);
 }
-// Specialists retain mission IDs, drops and the original voice persona.
+// A combat assignment is not a costume. Keep local faces, including on old saves.
+// Only the industrial shield and sprayer uniforms belong in these workplaces.
+function uniform(e){
+ return level===10&&e.special===2&&e.type===0||level===19&&e.special===0&&e.type===0;
+}
 // Venue pairs place pressure on different routes. No extra bodies in doorways.
 const assignments=[
  '32','13','23','10','12','01','23','30','31','02','20','12','03',
@@ -7688,7 +7705,9 @@ function staffVenue(){
      level===23&&e.type===0)continue;
   if(i++%4!==1)continue;
   const pair=assignments[level];
-  e.special=level===23?[0,2,3,1][hall(e.x,e.y)]:+pair[(i>>2)%2];
+  e.special=level===0?[3,1,0,2][e.type]:
+    level===24?[2,3,0,2][e.type]:
+    level===23?[0,2,3,1][hall(e.x,e.y)]:+pair[(i>>2)%2];
   e.readyAt=2+(i%7)*.32;
  }
 }
@@ -8152,11 +8171,20 @@ function reset(){
   if(level===21||level===22)enemies.slice(4).forEach((e,i)=>{
     e.extra=true;e.hp=3+e.type;e.wait=1.2+i%4*.55;
     e.section=level===22?tvZone(e.y,e.x):exZone(e.x,e.y);
-    if(level===21)e.origin=[2,0,20,7][e.section];
+    if(level===21)e.origin=[2,0,20,7][e.section]??0;
   });
-  if(level===23)enemies.forEach((e,i)=>{
-    if(e!==guru){e.hall=Math.floor(i/7)%3;e.origin=delegates[e.hall][i%7];e.wait+=i%3*.55}
-  });
+  if(level===23){
+    // Seat each faction in its own hall. The keynote draws from all three.
+    const seats=[0,0,0];
+    enemies.forEach((e,i)=>{
+      if(e===guru)return;
+      const roomId=hall(e.x,e.y);
+      e.hall=roomId===3?seats.indexOf(Math.min(...seats)):roomId;
+      const row=delegates[e.hall];
+      e.origin=row[seats[e.hall]++%row.length];
+      e.wait+=i%3*.55;
+    });
+  }
   enemies.forEach((e,i)=>e.side=i%2?1:-1);startJob();staffVenue();
   zoom=cooldown=refill=hit=hurt=step=flash=0;
   sway=lift=stride=clock=0;sprayDrops.length=0;
@@ -9021,7 +9049,8 @@ function scenery(){
     prop(57,17,16,1.23,.34);prop(58,16,16,.75);
     prop(59,15,30,.55,.14);prop(59,18,30,.55,.14);
     prop(57,31,21,1.24,.3);prop(58,27,39,.73);
-    spawns.push([22.5,38.5,3],[27.5,20.5,3]);
+    // Keep Big Fizz by the taps and arcade instead of beside the spawn car.
+    spawns.push([16.5,23.5,3],[27.5,20.5,3]);
   }else if(level===1){
     room(22,26,23,27);
     prop(57,23,27,1.23,.3);prop(62,22,26,.79,.29);
@@ -10136,7 +10165,7 @@ function leadRow(a){
  return 12+leadRows.indexOf(level);
 }
 function performanceFrame(a,m,turn,angles){
- const v=a.origin??level,lead=a===guru,crew=a.special!=null,staff=v===24;
+ const v=a.origin??level,lead=a===guru,crew=uniform(a),staff=v===24;
  if(!m||a.quit||frozen(a)||(a.hp>0&&a.crash>0)||a.throwTo||a===stats.mia||
     (lead&&level===12&&a.phase===3))return;
  const r=crew?a.special:lead?leadRow(a):staff?36+a.type:v===0&&a.type<3?8+a.type:-1;
@@ -10237,7 +10266,7 @@ function actorPose(a,m){
  if(a.hp<=0)return 3;
  if(level===6&&a===guru)return a.rush>0?2:a.wind>0?1:0;
  if(a.crash>0)return 3;
- if(m?.release>0||a.rush>0||a.order?.role==="COVER")return 2;
+ if(a.castAt||m?.release>0||a.rush>0||a.order?.role==="COVER")return 2;
  if(a.wind>0){
    const left=a.wind/(m?.windMax||a.wind);
    return left>.78?0:left>.26?1:2;
@@ -10247,7 +10276,7 @@ function actorPose(a,m){
 }
 function bearing(a,m){
  if(a.quit&&m)return 3;
- if(!m||m.hold<=0||a.hp<=0||a.wind>0||a.order?.role==='COVER'||m.release>0||m.recoil>0||a.stun>0||a.crash>0)return 0;
+ if(!m||m.hold<=0||a.castAt||a.hp<=0||a.wind>0||a.order?.role==='COVER'||m.release>0||m.recoil>0||a.stun>0||a.crash>0)return 0;
  const x=a.x-player.x,y=a.y-player.y,len=Math.hypot(x,y);
  const along=(m.dx*x+m.dy*y)/(len||1);
  if(along<-.64)return 0;
@@ -10258,7 +10287,7 @@ function bearing(a,m){
 function expression(a,m){
  if(a.quit)return a.dead<.24?2:-1;
  if(a.hp<=0)return a.dead<.15?3:-1;
- if(a.wind>0||a.rush>0||a.crash>0||m?.release>0||frozen(a))return -1;
+ if(a.castAt||a.wind>0||a.rush>0||a.crash>0||m?.release>0||frozen(a))return -1;
  if(m?.recoil>0)return 3;
  if(a.laughUntil>clock)return 1;
  if(a.exposed>clock)return 2;
@@ -10362,20 +10391,20 @@ function sprite(a){
     if(!img){img=level===4&&a.task==='PASS'?art.propFrames[29]:a.drum?art.drums[(a.gold?3:0)+2-a.durability]:level===10&&a.station?art.valves[Number(!!(cards&a.bit))]:level>=9&&a.skin?art.propFrames[a.id>=66?(level===12?189:161):a.skin]:a.skin?art.propFrames[a.id>=66?(level===7?132:116):a.skin]:level===5&&a.id>=64&&a.id<=66?art.propFrames[a.id===66?100:88]:a.id>=64&&a.id<=67?art.smash[level%4][a.id-64]:art.propFrames[a.id]; sw=img.width; dh=scale*a.h;if(a.id===314||a.id===297)dh*=1+.05*Math.sin(clock*6);if(a.id===24 || a.id>=27&&a.id<=29)dh*=1+.06*Math.sin(clock*4);}
   }else{
     const pose=actorPose(a,m);
-    const extra=a.extra&&level===22;
-    const frames=a.special!=null?art.special[a.special]:a.drone||a.node||extra?null:art.people[a.origin??level][a===guru&&level===12&&a.phase===3?6:a.type];
+    const extra=a.extra&&level===22,uniformed=uniform(a);
+    const frames=uniformed?art.special[a.special]:a.drone||a.node||extra?null:art.people[a.origin??level][a===guru&&level===12&&a.phase===3?6:a.type];
     // The specialist atlas uses column 1 as a profile, not a second front stride.
-    const profile=a.special!=null&&m&&m.hold>0&&Math.abs(m.dx*sin-m.dy*cos)>.58;
+    const profile=uniformed&&m&&m.hold>0&&Math.abs(m.dx*sin-m.dy*cos)>.58;
     const specialPose=a.hp<=0?3:a.castAt||a.coverUntil>clock||a.wind>0||a.rush>0||m?.release>0?2:profile?1:0;
-    img=a.special!=null?frames[specialPose]:extra?art.propFrames[408+a.type]:a.drone?art.propFrames[134]:a.node?art.propFrames[129]:
+    img=uniformed?frames[specialPose]:extra?art.propFrames[408+a.type]:a.drone?art.propFrames[134]:a.node?art.propFrames[129]:
       frames[a===stats.mia?(clock<a.fury?3:clock<a.throwAt?2:(a.age*6|0)%2):pose];
     cast=!!frames&&a!==stats.mia&&!a.throwTo;
     if(cast)mood=expression(a,m);
     const alt=mood>=0&&art.reactions.get(frames)?.[mood];
     if(alt)img=alt;
-    else if(cast&&a.special==null&&a.hp<=0&&!a.quit&&a.dead<.15)img=frames[1];
+    else if(cast&&!uniformed&&a.hp<=0&&!a.quit&&a.dead<.15)img=frames[1];
     sw=img.width;
-    const facing=mood>=0||a.special!=null?0:bearing(a,m),angles=facing&&art.turns.get(frames?frames[0]:img);
+    const facing=mood>=0||uniformed?0:bearing(a,m),angles=facing&&art.turns.get(frames?frames[0]:img);
     if(angles){
       turn=Math.abs(facing);
       const stride=a.quit?(a.dead*10|0)%2:m.pace>.15&&m.step>=1;
@@ -10422,7 +10451,7 @@ function sprite(a){
     else if(a.hp>0&&m&&!frozen(a))dh*=1+.012*Math.sin(clock*3.7+a.x*4);
   }
   if(a.special!=null&&a.hp>0){
-    flip=!!m&&m.hold>0&&m.dx*sin-m.dy*cos>.58;
+    if(uniform(a))flip=!!m&&m.hold>0&&m.dx*sin-m.dy*cos>.58;
     if(a.castAt)lean+=.055*Math.sin(clock*23);
   }
   if(reduced)lean=0;
@@ -11857,6 +11886,14 @@ function restoreRun(r){
  Object.assign(player,r.player);slot=r.slot;tanks=r.tanks;tanks[7]??=1;tanks[8]??=8;tanks[9]??=1;tanks[10]??=3;tanks[11]??=48;tanks[12]??=96;cards=r.cards;map=r.map;props=r.props;
  cos=Math.cos(player.dir);sin=Math.sin(player.dir);
  enemies.splice(0,enemies.length,...r.enemies);stats=r.stats;stats.band=-1;clock=r.clock;
+ // Recast legacy checkpoints before reconnecting the personality journal.
+ for(const e of enemies){
+  if(level===0&&e.crew&&e.origin!==2){
+   e.origin=2;
+   if(e.type!==0)delete e.regular;
+  }
+  if(level===21&&e.extra)e.origin??=0;
+ }
  // Reconnect saved rivals to the live journal after JSON breaks object identity.
  castByType.clear();
  for(const e of enemies)if(e.regular){

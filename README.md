@@ -1,4 +1,10 @@
-# Drenched · R44D Last Call for Coffee
+# Drenched · R44E Last Call for Coffee
+
+### R44E · Local cast
+
+The Dive keeps its regulars and puts the backstage crew on stage. The Manosphere seats delegates by hall. Combat abilities no longer decide who wears the purple megaphone costume. Role-based dialogue, Book of Burn challenges and portraits follow the actor, including visitors. This pass reuses existing performances with selective pitch and timing edits.
+
+Run `python tools/campaign.py --casting` for spawn clearance, character assignments and debate clip references. Run `python tools/audio.py` for decoded speaker and mixer checks.
 
 Campaign selection uses the original comic illustrations for all 25 venues. Mission briefings retain their cinematic frames.
 

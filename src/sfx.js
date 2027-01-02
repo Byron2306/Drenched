@@ -133,7 +133,7 @@
   script.push(...["I asked for a double espresso. I got leg day.","Spot you? I’m trying to avoid you.","Great. Now your followers can watch you drown in shame.","Cute shield. Does it come in adult sizes?","Two guns. Zero patience.","Protein powder. Just add water.","I found the emergency snacks.","Finally. A key to the locker room.","Oh, you want a drop set?","I’m counting that as cardio.","THAT’S IT! I’M FUCKING DONE!","I WANTED ONE FUCKING COFFEE!","Congratulations! You made this EVERYBODY’S problem!","OH, FOR FUCK’S SAKE! MOVE!","I SAID, LEAVE ME THE FUCK ALONE!","HOW’S THAT FOR A FUCKING WARM-UP?","NO! MORE! FUCKING! REPS!","SOMEBODY GET ME MY GODDAMN COFFEE!","Hey, can you spot me?","Say hi to my followers!","Try getting through this!"]);
   script.push(...["Actually, I know how coffee works.","Great. A pyramid scheme with a loyalty card.","Try putting it in rice.","Read the room, Romeo.","A fucking cappuccino, Derek!","Two mics. Still nothing to say.","Oh look. A spin doctor.","And that's a wrap, dickhead.","Oh my God. That's fucking beautiful.","City water. My taxes at work.","I found the good beans.","That's one way to clear a table.","You cleaned WHAT?","Let me explain what women actually want.","Smash that subscribe button!","We're losing sponsors! Spin the desk!","Can we edit that out?","Sorry, we've just cleaned the machine.","One cappuccino for Roxy!","Actually, espresso is about pressure.","Have you heard of Bean Coin?","Hey, I'm working here!","Are you a parking ticket?","You know, you'd look prettier if you smiled."]);
   script.push(...["I don't care what your power level is.","Your waifu deserves better.","Consider this your beach episode.","Skip cutscene. Skip. Skip!","Switch to decaf, sweetheart.","Congratulations. You've unlocked personal hygiene.","Good! Fucking ban me!","Oh, for fuck's sake. There's a second floor?","Admin privileges? Meet water damage.","Holy sprinkler. Forgive me for what I'm about to do.","I was gone for one coffee.","Mia! Get in the car. We're leaving.","VIP? Very irritating people.","One more panel and I'm going to snap.","You have violated the rules of this server!","Activating the firewall!","Admin privileges! Everyone, get her!","My warranty!","Behold my ultimate technique!","She's limited edition!","Hold still! Just one photo!","In the original manga...","I can taste the colours!","You're on timeout!"]);
-  script.push(...["Of course not.","I brought the fucking hydrant.","You wanted a cold bitch? Congratulations.","Nobody asked you, Sir Lancelot.","Like, share, and get the hell out of my way.","Now that's a cold open.","How's your liquid asset?","I'm putting your career on ice.","Mia, I'm keeping the pool.","Tell them to check their spam folder.","I found the minibar. Send help.","Try defrosting your personality.","Roxy, please tell me you didn't bring the pressure washer.","Oh, thank God.","Blue pass. Check the studio freezer.","He's live! Stop him before he calls his friends!","The gold pass opens the roof. Kill the feed!","Roxy? Did you just buy a mansion?","Stand back! I'll protect you!","Chat, are we seeing this?","Let's give the boys a boost!","My drones pay for themselves!"]);
+  script.push(...["Of course not.","I brought the fucking hydrant.","You wanted a cold bitch? Congratulations.","Nobody asked you, Sir Lancelot.","Like, share, and get the hell out of my way.","Now that's a cold open.","How's your liquid asset?","I'm putting your career on ice.","Mia, I'm keeping the pool.","Tell them to check their spam folder.","I found the minibar. Send help.","Try defrosting your personality.","Roxy, please tell me you didn't bring the pressure washer.","Oh, thank God.","Blue pass. Check the studio freezer.","He's live! Stop him before he calls his friends!","The gold pass opens the roof. Kill the feed!","Roxy? Did you just buy a mansion?","Stand back!","Chat, are we seeing this?","Let's give the boys a boost!","My drones pay for themselves!"]);
   function call(...ids){
     for(const i of ids)if(!used.has(i)){pending.push(i);used.add(i)}
   }
@@ -240,15 +240,16 @@
       if(ticket!==serial)return;
       if(actor&&!single)actorBank={bank,buffer};
       const s=talking=ctx.createBufferSource();
-      s.buffer=buffer;speakTo(s,bank);
+      s.buffer=buffer;voiceRate(s,line.tone);speakTo(s,bank);
       focusSpeech(.42);
-      const offset=single?0:part*4;
+      const crop=speechWindow(bank);
+      const offset=single?(crop?.[0]??0):part*4;
       sampleAt=ctx.currentTime-offset;
       s.onended=()=>{
         if(ticket!==serial)return;
         talking=null;nextTurn();
       };
-      s.start(0,offset,single?buffer.duration:4);
+      s.start(0,offset,single?(crop?.[1]??buffer.duration)-offset:4);
     }catch{
       // Keep subtitles useful if the browser cannot decode a clip.
       if(ticket===serial)setTimeout(()=>{if(ticket===serial)nextTurn()},3200);
@@ -279,18 +280,61 @@
     if(ready&&index!==venue)ready=ready.then(()=>index===venue&&loadBank(index));
     pending.length=0;silence();returnSong=null;song=index===24?'villa':index===23?'con':index===22?'island':index===21?'ex':index===20?'love':index===19?'flatpack':index>=16?['express','ritual','inferno'][index-16]:index===15?'festival':index===14?'cruise':index===13?'airport':index===12?'wedding':index===11?'wild':index===10?'works':index===9?'office':index===8?'villa':index===7?'expo':index===6?'grind':index===5?'gym':index===4?'surf':'backwash';offset=0;venue=index;adLibAt=0;sequence=[0,0,0];next=0;used.clear();
   }
-  // Pick a recorded heckle and retort as a pair. Scripted calls retain priority.
-  const visitors=[
-    [236,208,'TECH'],[111,95,'LIFEGUARD'],[7,16,'GUEST'],[28,40,'GATE AGENT'],
-    [109,93,'TOURIST'],[3,12,'GATEKEEPER'],[7,16,'COMMUTER'],[0,9,'NIGHT OWL'],
-    [105,102,'DEMON'],[58,54,'SALES REP'],[155,136,'MATCH'],[1,10,'WINGMAN'],
-    [131,114,'CAMERA CREW'],[152,133,'DELEGATE'],[131,114,'CAMERA CREW']
+  // Sprite row -> speaker, opening, Roxy's reply, challenge, defeat, semitones.
+  // The last two speech slots are also used for Book of Burn exchanges.
+  const cast=[
+   [['FEDORA',0,9,1,2],['GAMER',3,12,4,5],['BIKER',6,15,7,8,-3],['BIG FIZZ',67,63,69,70,-2]],
+   [['BATHROBE',18,30,18,19,-3],['JANITOR',22,34,22,23,-4],['TOWEL GUY',26,38,26,27,-2],['BIG FIZZ',68,61,67,70,-2]],
+   [['GLAM',20,32,20,21,-1],['PAPARAZZO',24,36,177,25,-2],['BOUNCER',28,40,28,29,-3],['BIG FIZZ',69,64,68,70,-2]],
+   [['CLERK',58,54,235],['COLOGNE',59,52,110],['MALL COP',60,53,60,29,-2],['BIG FIZZ',70,61,68,69,-2]],
+   [['SNORKEL',109,93,7],['SUNBLOCK',110,94,109,null,-2],['LIFEGUARD',111,95,111,29,-2]],
+   [['GYM BRO',130,113,489,491],['STREAMER',131,114,200,485],['POWERLIFTER',132,115,487,491,-3]],
+   [['MANSPLAINER',152,133,146],['CRYPTO BRO',153,134,439],['LAPTOP NOMAD',154,135,154,5],['PICKUP ARTIST',155,136,156]],
+   [['SENSEI',175,157,175,5,-2],['PILLOW KNIGHT',176,158,176],['PHOTOGRAPHER',177,159,24,25],['LORE MASTER',178,160,178],['GOBLIN',179,161,179],['MODERATOR',180,162,180,5,-2]],
+   [['WHITE KNIGHT',199,184,199,null,-2],['INFLUENCER',200,185,131,485],['PODCAST BRO',201,186,147,149],['CRYPTO BRO',202,187,153,5]],
+   [['INTERN',235,218,235],['IT SUPPORT',236,214,236,5],['MANAGER',237,208,235,null,-2]],
+   [['PLUMBER',236,208,22],['PIPE FITTER',154,34,154,null,-2],['FOREMAN',132,13,28,null,-3]],
+   [['BEACH BRO',109,93,130],['LIFEGUARD',111,95,111,null,-2],['FLOAT GUY',110,94,109],['POOL STREAMER',131,114,200,485],['NOODLE DAD',132,244,132,null,-3]],
+   [['UNCLE DENNIS',70,61,68,null,-3],['BEST MAN',7,16,155],['PHOTOGRAPHER',177,65,24,25],['PODCAST GUEST',147,138,201,149],['BAND LEADER',3,12,20]],
+   [['PASSENGER',235,214,154],['VLOGGER',131,114,200,485],['GROUND CREW',28,40,28,29,-2]],
+   [['TOURIST',109,93,110],['LOUNGE SINGER',20,32,3],['DECKHAND',132,13,28,null,-3]],
+   [['GATEKEEPER',3,12,4],['FAN',70,61,68],['GUITARIST',20,32,3,21,-2]],
+   [['TICKET INSPECTOR',28,40,235,null,-2],['COMMUTER',7,16,155],['STOWAWAY',26,38,26,null,2]],
+   [['NIGHT OWL',0,9,1,2,-2],['MOURNER',7,16,6],['SPECTRE',20,32,3,21,-3]],
+   [['BRUTE',132,13,487,491,-5],['TEMPTER',7,16,156,null,-4],['IMP',6,15,155,null,2]],
+   [['FITTER',4,13,22,5,-2],['SALES REP',58,54,235],['STOCK CLERK',154,34,154,25]],
+   [['FLEX',425,426,431,443],['M LORD',427,428,433,445],['BLUE TICK',429,430,435,429]],
+   null,null,null,
+   [['CAMERAMAN',177,65,24,25],['AGENT',59,66,156],['SECURITY',28,40,132,29,-3],['STREAM TECH',131,114,200,485]]
   ];
+  const productionCrew=[['CAMERA CREW',177,65,24,25],['BOOM OP',154,34,154,5],['PRODUCER',131,114,200,485]];
+  function role(stage,e){
+    if(!e||e.drone||e.node||e.echo)return;
+    if(stage===22&&e.extra)return productionCrew[e.type];
+    const home=e.origin??stage;
+    // Returning contestants in the convention use their original performances.
+    if(stage===23&&home===21)return [['ASH',453,454,455,457],['DEAN',459,460,461,463],['MARCUS',465,466,467,469]][e.type];
+    if(stage===23&&home===22)return [['JAX',481,482,483,485],['BRODY',487,488,489,491],['ZEN',493,494,495,497]][e.type];
+    return cast[home]?.[e.type];
+  }
+  // Recording windows in seconds. Skip long slates, stray clicks and the
+  // unusable second take after the White Knight's shout. Leave masters intact.
+  const speechEdits={
+    line58:[1.17,2.64],line67:[.77,2.64],line68:[0,2.35],line69:[0,2.44],
+    line70:[1.35,2.7],line111:[1.28,3.04],line130:[1.97,4],line132:[1.49,4],
+    line150:[1.24,4],line155:[2.10,4],line156:[1.05,4],line178:[1.94,3.35],
+    line180:[2.09,3.28],line199:[0,1.22],line202:[1.47,3.42]
+  };
+  const speechWindow=key=>speechEdits[key];
+  function voiceRate(src,semitones){
+    if(semitones)src.playbackRate.value=2**(semitones/12);
+  }
   let adLibAt=0;
   function heckle(at){
-    const pair=visitors[venue-10];
-    if(!pair||!active||talking||pending.length||returnSong||ctx.currentTime<adLibAt||used.has(pair[0]))return false;
-    return talk(0,false,0,pair,at);
+    if(!active||talking||pending.length||returnSong||ctx.currentTime<adLibAt)return false;
+    const actor=role(venue,at);
+    if(!actor||used.has(actor[1]))return false;
+    return talk(at.type,false,0,actor,at);
   }
   function reaction(...options){
     if(!active||talking||pending.length||returnSong||ctx.currentTime<adLibAt)return;
@@ -300,37 +344,45 @@
   }
   function talk(kind,wet=false,solo=0,guest=null,at=null){
     if(!active||talking||ctx.currentTime<next||(!solo&&pending.length))return false;
-    if(venue>=10&&!solo&&!guest)return !wet&&heckle(at);
-    if(venue>=4&&!solo&&!guest&&(wet||kind>(venue===8?3:venue===7?5:venue===6?3:2)))return false;
+    if(!solo&&!guest&&at&&(at.node||at.drone||at.echo))return false;
+    // Dating HQ already schedules each match's dialogue when he comes into view.
+    if(venue>=10&&!solo&&!guest)return venue!==20&&!wet&&heckle(at);
+    const home=at?.origin??venue;
+    const actor=guest||(!solo&&role(venue,at?.type!=null?at:{type:kind}));
+    if(!solo&&!actor)return false;
+    if(venue>=4&&!solo&&wet)return false;
     const boss=solo>=105&&solo<=108;
-    const first=kind*3;
-    const index=guest?guest[0]:solo|| (venue===9?235+kind:venue===8?199+kind:venue===7?175+kind:venue===6?152+kind:venue===5?130+kind:venue===4?109+kind:kind===3?67+venue:venue===3?58+kind:venue===0?first+(wet?2:sequence[kind]%2):18+kind*4+(venue-1)*2+Number(wet));
+    const wetLine=wet&&home<3&&kind<3;
+    const alternate=home===0&&kind<3&&sequence[kind]%2;
+    const index=solo||(wetLine?actor[4]:alternate?actor[3]:actor[1]);
+    if(index==null)return false;
     const supreme=solo>=171&&solo<=174;
     const derek=solo>=146&&solo<=149;
-    const answer=guest?guest[1]:derek?solo-9:solo>=317?solo+solo%2:solo>=312?[279,286,287,289,290][solo-312]:
+    const answer=!solo?(home===0&&kind<3?index+9:wetLine?index+12:actor[2]):derek?solo-9:solo>=317?solo+solo%2:solo>=312?[279,286,287,289,290][solo-312]:
       solo===300?299:solo===311?292:solo===310?310:solo===307?307:solo===308?282:
-      solo>=294&&solo<=306?solo-18:solo>=257&&solo<=275?solo-19:solo>=219&&solo<=226?solo-16:solo===227?216:solo>=230&&solo<=234?[211,212,210,213,215][solo-230]:solo===193?181:solo===194?182:solo===198?189:supreme?[163,164,165,168][solo-171]:boss?[100,101,102,103][solo-105]:solo===150?145:solo||(venue===9?[218,214,208][kind]:venue===8?184+kind:venue===7?157+kind:venue===6?133+kind:venue===5?113+kind:venue===4?93+kind:kind===3?[63,61,64,61][venue]:venue===3?[54,52,53][kind]:index+(venue?12:9));
+      solo>=294&&solo<=306?solo-18:solo>=257&&solo<=275?solo-19:solo>=219&&solo<=226?solo-16:solo===227?216:solo>=230&&solo<=234?[211,212,210,213,215][solo-230]:solo===193?181:solo===194?182:solo===198?189:supreme?[163,164,165,168][solo-171]:boss?[100,101,102,103][solo-105]:solo===150?145:solo;
     if(!buffers['line'+index]||!buffers['line'+answer]){
       requestLine(index);requestLine(answer);return false;
     }
     if(guest)adLibAt=ctx.currentTime+10;
     if(!solo&&used.has(index))return false;
     used.add(index);
-    if(!wet&&!solo&&kind<3)sequence[kind]++;
+    if(!wet&&!solo&&home===0&&kind<3)sequence[kind]++;
     const ticket=++serial;
     function speak(i){
       const s=talking=ctx.createBufferSource();
       if(messages.has(i))window.sfx.bell(1);
       s.buffer=buffers['line'+i];
       if(index===300)melting=true;
-      const roxy=guest?i===answer:i>=317?i%2===0:i>=276?i<294:i===answer;
-      const mia=i>=317&&i%2===1&&(i<425||i>=449&&i<453)||i>=294&&i<=311||i>=257&&i<=275||i>=219&&i<=229||i>=193&&i<=198;
+      const roxy=!solo?i===answer:i>=317?i%2===0:i>=276?i<294:i===answer;
+      const mia=!!solo&&(i>=317&&i%2===1&&(i<425||i>=449&&i<453)||i>=294&&i<=311||i>=257&&i<=275||i>=219&&i<=229||i>=193&&i<=198);
+      if(!roxy&&actor)voiceRate(s,actor[5]);
       speakTo(s,'line'+i,roxy||mia?null:at);
       focusSpeech(s.buffer===silentLine?1:.48);
       const live=derek&&i===index;
       document.getElementById('air').hidden=!live;
       caption.className=live?'live':mia?'mia':roxy?'roxy':'';
-      caption.textContent=(live?'ON AIR / DEREK':guest&&!roxy?guest[2]:mia?'MIA':roxy?'ROXY':i>=509?(i<515?'MC':i<521?'CRAIG':i<527?'PANEL':'APEX'):i>=481?['JAX','BRODY','ZEN','MAX HYPE'][Math.min(3,Math.floor((i-481)/6))]:i>=453?exName(i):i===447?'CEO':i>=425?['FLEX','M LORD','BLUE TICK'][((i-425)/2)%3]:i>=312?'CHADWICK':i>=230&&i<=234?'KAREN / HR':venue===9?['INTERN','IT SUPPORT','MANAGER'][kind]:venue===8?['WHITE KNIGHT','INFLUENCER','PODCAST BRO','CRYPTO BRO'][kind]:supreme?'SUPREME MOD':venue===7?['SENSEI','PILLOW KNIGHT','PHOTOGRAPHER','LORE MASTER','GOBLIN','MODERATOR'][kind]:i===150?'BARISTA':boss?'THE ALPHA':venue===6?['MANSPLAINER','CRYPTO BRO','LAPTOP NOMAD','PICKUP ARTIST'][kind]:venue===5?['GYM BRO','STREAMER','POWERLIFTER'][kind]:venue===4?['SNORKEL','SUNBLOCK','LIFEGUARD'][kind]:kind===3?'BIG FIZZ':[['FEDORA','GAMER','BIKER'],['BATHROBE','JANITOR','TOWEL GUY'],['GLAM','PAPARAZZO','BOUNCER'],['CLERK','COLOGNE','MALL COP']][venue][kind])+'  /  '+script[i];
+      caption.textContent=(live?'ON AIR / DEREK':actor&&!roxy?actor[0]:mia?'MIA':roxy?'ROXY':i>=509?(i<515?'MC':i<521?'CRAIG':i<527?'PANEL':'APEX'):i>=481?['JAX','BRODY','ZEN','MAX HYPE'][Math.min(3,Math.floor((i-481)/6))]:i>=453?exName(i):i===447?'CEO':i>=425?['FLEX','M LORD','BLUE TICK'][((i-425)/2)%3]:i>=312?'CHADWICK':i>=230&&i<=234?'KAREN / HR':supreme?'SUPREME MOD':i===150?'BARISTA':boss?'THE ALPHA':'GUEST')+'  /  '+script[i];
       s.onended=()=>{
         if(ticket!==serial)return;
         talking=null;
@@ -339,7 +391,10 @@
         else if(i!==answer)speak(answer);
         else{next=ctx.currentTime+.65;silence()}
       };
-      sampleAt=ctx.currentTime+(roxy?.12:0);s.start(sampleAt);
+      const start=ctx.currentTime+(roxy?.12:0),crop=speechWindow('line'+i);
+      sampleAt=start-(crop?.[0]??0);
+      if(crop)s.start(start,crop[0],crop[1]-crop[0]);
+      else s.start(start);
     }
     speak(index);return true;
   }
@@ -368,10 +423,12 @@
     const banks=[[0,18],[18,42],[18,42],[52,61],[93,113],[113,133],[130,157],
       [157,193],[181,203],[203,239],[248,276],[238,248],[276,317]];
     const [lo,hi]=index===24?[181,203]:banks[index]||[ranges[index-13],ranges[index-12]];
+    const local=new Set((index===22?productionCrew:cast[index]||[]).flatMap(row=>row.slice(1,3)));
+    if(index===0)for(const id of [20,21,24,25,28,29,32,33,36,37,40,41])local.add(id);
     const needed=name=>{
       if(!name.startsWith('line'))return true;
       const n=Number(name.slice(4));
-      const shared=visitors[index-10]?.slice(0,2).includes(n)||n>=122&&n<130||n>=55&&n<=57||index===11&&n===266||
+      const shared=local.has(n)||n>=122&&n<130||n>=55&&n<=57||index===11&&n===266||
         index<4&&n>=61&&n<=70||index===4&&n>=93&&n<=108;
       return replies.has(n)||shared||n>=lo&&n<hi||n===259||n===240;
     };
@@ -530,7 +587,7 @@
     motor.loop=true;motor.loopStart=.42;motor.loopEnd=3.55;
     motor.connect(gain).connect(effects);motor.start();
   }
-  window.sfx={listen,media,releaseMedia,call,cue,busy:()=>!!(exchangeActive||talking||pending.length||!active),
+  window.sfx={role,speechWindow,listen,media,releaseMedia,call,cue,busy:()=>!!(exchangeActive||talking||pending.length||!active),
     bell(i){
       if(!ctx)return;
       for(const ratio of [1,2.03,3.91]){
