@@ -40,7 +40,7 @@ window.sfx=new Proxy(window.sfx,{get:(a,k)=>k==='beat'?()=>null:()=>false});
  check(player.hp===87,'same volley hit twice');
  volley();sodaStep(.02);check(player.hp===74,'separate volley ignored');
  guru.wind=.05;guru.rush=.4;guru.returnAt=clock+.2;saveRun();
- const save=JSON.parse(localStorage.getItem(saveKey+level));
+ const save=readSlot(level);
  reset();restoreRun(save);
  check(!guru.wind&&!guru.rush&&!guru.returnAt&&guardUntil>clock,'restore');
  return {checks,leads:leadRows.length};

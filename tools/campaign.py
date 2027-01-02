@@ -18,7 +18,9 @@ with sync_playwright() as p:
  t.goto('http://local/index.html')
  t.wait_for_function("!document.querySelector('#startBtn').disabled",timeout=120000)
  try:
-  if '--pacing' in sys.argv:
+  if '--saves' in sys.argv:
+   print(t.evaluate('cmd',Path('tools/saves.js').read_text()))
+  elif '--pacing' in sys.argv:
    print(t.evaluate('cmd',Path('tools/pacing.js').read_text()))
   elif '--combat' in sys.argv:
    d=int(sys.argv[sys.argv.index('--combat')+1])

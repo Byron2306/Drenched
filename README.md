@@ -1,4 +1,14 @@
-# Drenched · R42B The Sound of Violence
+# Drenched · R43A Save Yourself
+
+Open **Settings → Saves & backups** on the title or pause menu. Select a venue and replay mode first to inspect its current checkpoint and restore the previous one. Pause saves immediately. Extra checkpoints run every minute by default, outside duels, rides, slides and dives. Turn them off in Settings to keep only event and pause saves.
+
+**Moving a run.** Export JSON before changing browser, computer or offline filename. Open the new build, import the file and check the venue and badge summary before confirming. Import replaces all Drenched modes, checkpoint slots, best times, badges, Book of Burn and preferences in that browser origin. It reloads the game. Undo import swaps back to the previous profile. Backup files include the current valid checkpoint per slot. Local recovery copies are not included. Daily saves retain their UTC date.
+
+**Recovery.** Old R12-format saves are still read. New records carry a checksum for accidental damage. A bad current record falls back to its previous copy if available. A storage error keeps a session copy for export. Do not close the tab until you have the download. Import needs enough free local storage for the undo copy. Only import files you trust. Checksums detect corruption and do not authenticate the file.
+
+**Regression tests.** From the project root with Playwright installed, run `python tools/campaign.py --saves` in an isolated browser, then `python tools/campaign.py --telegraphs` and `python tools/campaign.py` for assisted progression. Run `python tools/standalone.py Drenched-R43A.html` and `python tools/transfer.py Drenched-R43A.html` for a download, independent local web origin, import, reload, re-export and undo. Set FIREFOX=1 for the Firefox transfer run.
+
+## Drenched · R42B The Sound of Violence
 
 Enemy voices follow the speaker as you turn. Listen for the descending boss warning, projectile launches, breaking cover and impacts. Roxy, radio calls and the Book of Burn stay centred. In Settings, **Centre directional sounds** keeps positional cues in the middle while preserving range and wall filtering. Music, voices and effects retain independent controls.
 

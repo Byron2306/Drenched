@@ -4440,7 +4440,7 @@ let difficulty=1,slow=0,finish='',finishTime=0;
 function award(key){
  try{
   const id='drenched.badge.'+key;
-  if(!localStorage.getItem(id)){localStorage.setItem(id,'1');tell(key)}
+  if(!vault.getItem(id)){vault.setItem(id,'1');tell(key)}
  }catch{}
 }
 function finisher(e){
@@ -6500,14 +6500,221 @@ const dossiers=[
 const personaMap=['0155','0645','0325','4525','1325','131','5450','503512','0354','252','241','135','603','231','251','315','251','705','777','214','103','6666','3333','253',"3514"];
 const headliners=[,,,,1,,5,2,,2,2,1,6,2,2,3,2,7,7,2,0,6,3,5];
 const scraps=['Karaoke signup','Laundry label','Backstage rider','Refund slip','Villa register','Lifting log','Sponsor email','Moderator chat','Bot invoice','Staff memo','Safety audit','Height chart','Deleted vows','Overweight luggage','Crew report','Stream analytics','Ticket fine','Burial plot','Infernal contract','Shift roster','Match history','Backup phone','Viewer ledger','Speaker contract',"Casting call"];
+// R43A. Legacy keys stay readable. Each new record has its own integrity check.
+// The previous good record is retained independently of the current write.
+const vault=(()=>{
+ const shadow='drenched.previous.',undo='drenched.undo43',pending='drenched.pending43';
+ const slot=/^drenched\.(?:r12|r32\.(?:glass|plus|rush|daily|fury))\.(\d|1\d|2[0-4])$/;
+ const allowed=/^drenched\.(?:preferences\.17|burn\.1|soundcheck\.seen|mode|badge\.[A-Z0-9 +!'-]{1,48}|(?:r12\.|r32\.(?:glass|plus|rush|daily|fury)\.)(?:last|manosphere|island|ex|dating|warehouse)|(?:r32\.(?:glass|plus|rush|daily|fury)\.)?best\.(?:\d{4}-\d\d-\d\d\.)?(?:\d|1\d|2[0-4])\.[012])$/;
+ const ours=k=>slot.test(k)||allowed.test(k);
+ const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const num=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
+ const whole=(x,a,b)=>Number.isInteger(x)&&num(x,a,b);
+ const gear=x=>whole(x,1,8191)&&(x&1);
+ const point=p=>object(p)&&num(p.x,-128,128)&&num(p.y,-128,128);
+ const dimensions=[[43, 34], [40, 35], [29, 37], [34, 39], [43, 46], [37, 41], [44, 45], [48, 49], [46, 47], [62, 62], [44, 43], [49, 49], [49, 49], [55, 55], [61, 39], [53, 53], [62, 35], [48, 47], [61, 55], [62, 57], [61, 57], [61, 61], [62, 58], [63, 63], [50, 49]];
+ const fallback=new Map(),baseline=new Map(),recovered=new Set(),bad=new Set();
+ let storage,reason='',blocked=false;
+ function check(ok){if(!ok)throw Error('Invalid or incompatible Drenched data')}
+ function hash(text){
+  let v=2166136261;
+  for(let i=0;i<text.length;i++)v=Math.imul(v^text.charCodeAt(i),16777619);
+  return (v>>>0).toString(16);
+ }
+ function pack(text){return 'D43:'+hash(text)+':'+text}
+ function unpack(raw){
+  if(!raw.startsWith('D43:'))return raw;
+  const i=raw.indexOf(':',4),text=raw.slice(i+1);
+  check(i>4&&hash(text)===raw.slice(4,i));return text;
+ }
+ function inspect(o,depth=0){
+  check(depth<32);
+  if(typeof o==='number')check(Number.isFinite(o));
+  if(typeof o==='string')check(o.length<8192);
+  if(!o||typeof o!=='object')return;
+  for(const k of Object.keys(o)){
+   check(!['__proto__','prototype','constructor'].includes(k));
+   inspect(o[k],depth+1);
+  }
+ }
+ function validate(k,text){
+  check(ours(k)&&typeof text==='string'&&text.length<1500000);
+  if(k.endsWith('.mode'))return check(/^(story|plus|glass|rush|fury|daily)$/.test(text));
+  if(k.includes('.best.'))return check(/^\d{1,10}$/.test(text));
+  if(k.endsWith('.last'))return check(/^(\d|1\d|2[0-4])$/.test(text));
+  if(k.includes('.badge.')||k.endsWith('.seen'))return check(text==='1');
+  const r=JSON.parse(text);check(object(r));inspect(r);
+  if(k==='drenched.preferences.17'){
+   for(const [id,v] of Object.entries(r)){
+    if(['sense','music','effects','voices','difficulty'].includes(id)){
+     const [lo,hi]=id==='sense'?[2,25]:id==='difficulty'?[0,2]:[0,100];
+     check(/^\d{1,3}$/.test(String(v))&&whole(+v,lo,hi));
+    }else check(['motion','invert','centreAudio','largeText','contrast','autorefill','periodic'].includes(id)&&typeof v==='boolean');
+   }
+   return;
+  }
+  if(k.endsWith('.burn.1')){
+   check(object(r.tested)&&object(r.proof)&&Object.values(r.proof).every(v=>whole(v,0,7)));
+   for(const f of ['grudges','trials','mic','visited'])check(r[f]===undefined||object(r[f]));
+   for(const t of Object.values(r.trials||{}))check(object(t)&&Array.isArray(t.tests));
+   for(const g of Object.values(r.grudges||{}))check(object(g));
+   if(r.takes!==undefined){
+    check(Array.isArray(r.takes)&&r.takes.length<=12);
+    for(const t of r.takes){
+     check(object(t)&&whole(t.venue,0,24)&&Array.isArray(t.parts)&&t.parts.length<=32);
+     for(const p of t.parts)check(object(p)&&typeof p.bank==='string'&&/^[a-zA-Z0-9]+$/.test(p.bank)&&whole(p.part,0,512));
+    }
+   }
+   return;
+  }
+  check(gear(r.inventory)&&whole(r.difficulty,0,2));
+  const match=slot.exec(k);if(!match)return;
+  const n=+match[1];
+  check(r.version===12&&r.level===n);
+  if(k.includes('.daily.'))check(/^\d{4}-\d\d-\d\d$/.test(r.day));
+  if(!Object.hasOwn(r,'player')){
+   check(Object.keys(r).every(k=>['inventory','difficulty','savedAt','version','level','ward','day'].includes(k)));
+   return;
+  }
+  const p=r.player,[rows,cols]=dimensions[n];
+  check(point(p)&&num(p.hp,.000001,100)&&num(p.ammo,0,1000)&&Number.isFinite(p.dir)&&Number.isFinite(p.pitch));
+  check(object(r.stats)&&Array.isArray(r.props)&&r.props.length<=4096&&r.props.every(point));
+  check(Array.isArray(r.enemies)&&r.enemies.length>0&&r.enemies.length<=1024&&r.enemies.every(e=>point(e)&&whole(e.type,0,32)));
+  check(Array.isArray(r.secrets)&&r.secrets.every(point)&&Array.isArray(r.tanks)&&whole(r.slot,0,12));
+  check(r.tanks.length>=7&&r.tanks.length<=13&&r.tanks.every(v=>num(v,0,1000))&&num(r.clock,0,1e10));
+  // Outdated layouts are handled by readSlot's original venue migrations.
+  if(!Object.hasOwn(r,'savedAt')){
+   // Legacy checkpoints lack a timestamp. Original layouts are migrated by
+   // readSlot. Full current maps must still be structurally sound.
+   if(!r.stats.r20||n===24&&!r.stats.studio||n>=16&&!r.stats.revised)return;
+  }
+  check(gear(r.entryGear)&&num(r.stats.elapsed,0,1e10)&&(!Object.hasOwn(r,'savedAt')||whole(r.savedAt,1,Number.MAX_SAFE_INTEGER)));
+  check(Array.isArray(r.map)&&r.map.length===rows&&r.map.every(row=>Array.isArray(row)&&row.length===cols&&row.every(t=>typeof t==='string'&&/^[.1234SRXGB]$/.test(t))));
+  check(r.map[Math.floor(p.y)]?.[Math.floor(p.x)]==='.');
+  for(const field of ['ice','slicks'])if(r.stats[field]!=null)check(Array.isArray(r.stats[field]));
+  for(const e of r.enemies){
+   if(e.origin!=null)check(whole(e.origin,0,24));
+   if(e.regular)check(object(e.regular)&&object(e.regular.file));
+  }
+  if(n===18)check(object(r.stats.hot)&&object(r.stats.cold));
+  if(n===14)check(Array.isArray(r.stats.flood));
+  if(n===17)check(r.enemies.some(e=>e.type===3));
+ }
+ function valid(k,raw){
+  if(raw==null)return null;
+  try{const value=unpack(raw);validate(k,value);return value}catch{return null}
+ }
+ function warn(msg){reason=msg;$('saveNote').textContent=msg}
+ function raw(k){try{return storage?.getItem(k)??null}catch{return null}}
+ function disk(k,value){
+  if(value===null)storage.removeItem(k);else storage.setItem(k,value);
+  check(storage.getItem(k)===value);
+ }
+ function read(k){
+  if(fallback.has(k))return fallback.get(k);
+  const current=raw(k);
+  if(!baseline.has(k))baseline.set(k,null);
+  const value=valid(k,current);
+  if(value!==null){recovered.delete(k);bad.delete(k);return value}
+  const previous=valid(k,raw(shadow+k));
+  if(previous!==null)recovered.add(k);
+  else if(current!==null)bad.add(k);
+  return previous;
+ }
+ function write(k,value){
+  try{
+   const text=value===null?null:String(value);
+   if(text!==null)validate(k,text);
+   const old=raw(k);
+   if(!baseline.has(k))baseline.set(k,null);
+   try{
+    if(blocked||raw(pending)||baseline.get(k)!==old)throw Error('conflict');
+    if(old!==null&&valid(k,old)!==null&&text!==null&&unpack(old)!==text){
+     // Do not replace a useful recovery point with a duplicate pause save.
+     if(!slot.test(k)||unpack(old).replace(/"savedAt":\d+,/,'')!==text.replace(/"savedAt":\d+,/,''))disk(shadow+k,old);
+    }
+    if(text===null)disk(shadow+k,null);
+    const next=text===null?null:pack(text);
+    if(next!==old||!storage)disk(k,next);
+    baseline.set(k,next);fallback.delete(k);bad.delete(k);recovered.delete(k);
+    if(!fallback.size&&reason!=='Interrupted import rolled back')reason='';
+    return true;
+   }catch(e){
+    fallback.set(k,text);
+    warn(e.message==='conflict'?'Another tab changed saves. Export before reloading.':'Session only • storage unavailable or full. Export before closing.');
+    return false;
+   }
+  }catch{warn('Checkpoint rejected • previous save retained');return false}
+ }
+ function keys(){
+  const result=new Set(fallback.keys());
+  if(storage)for(let i=0;i<storage.length;i++){
+   let k=storage.key(i);
+   if(k.startsWith(shadow))k=k.slice(shadow.length);
+   if(ours(k))result.add(k);
+  }
+  return result;
+ }
+ function snapshot(){
+  const data={};
+  for(const k of keys()){const v=read(k);if(v!==null)data[k]=v}
+  for(const [k,v] of fallback){
+   const m=slot.exec(k);
+   if(m&&v!==null)data[k.slice(0,-m[1].length)+'last']=m[1];
+  }
+  return data;
+ }
+ function encode(data){
+  const payload=JSON.stringify({time:Date.now(),data});
+  return JSON.stringify({game:'Drenched',version:1,checksum:hash(payload),payload});
+ }
+ function decode(text){
+  check(typeof text==='string'&&text.length<=16*1024*1024);
+  const file=JSON.parse(text);
+  check(file.game==='Drenched'&&file.version===1&&typeof file.payload==='string'&&hash(file.payload)===file.checksum);
+  const {data,time}=JSON.parse(file.payload);
+  check(object(data)&&whole(time,1,Number.MAX_SAFE_INTEGER)&&Object.keys(data).length>0);
+  for(const [k,v] of Object.entries(data))validate(k,v);
+  return {data,time};
+ }
+ // Keep a complete undo image until the next import. The marker is written
+ // before touching live keys. Reload rolls back an interrupted installation.
+ function install(data){
+  for(const k of keys()){disk(shadow+k,null);disk(k,null)}
+  for(const [k,v] of Object.entries(data))disk(k,pack(v));
+ }
+ function rollback(){
+  const {data}=decode(storage.getItem(undo));
+  install(data);disk(pending,null);baseline.clear();
+  for(const k of keys())baseline.set(k,raw(k));
+ }
+ function replace(data){
+  check(storage&&!blocked&&!raw(pending));
+  const before=snapshot();
+  for(const [k,v] of baseline)check(raw(k)===v);
+  const backup=encode(Object.keys(before).length?before:{'drenched.mode':'story'});
+  decode(backup);disk(undo,backup);disk(pending,'1');
+  try{install(data);disk(pending,null)}
+  catch(e){try{rollback()}catch{blocked=true}throw e}
+ }
+ try{
+  storage=window.localStorage;
+  if(raw(pending)){rollback();reason='Interrupted import rolled back'}
+  // Observe the starting revision even for venues not opened yet.
+  for(const k of keys())baseline.set(k,raw(k));
+ }catch{blocked=!!storage;warn('Storage unavailable • export before closing')}
+ return {getItem:read,setItem:write,removeItem:k=>write(k,null),encode,decode,snapshot,replace,
+  get previous(){return raw(undo)},previousSlot:k=>valid(k,raw(shadow+k)),recovered,bad,
+  get warning(){return reason},slot};
+})();
 const bookKey='drenched.burn.1';
 let notes={tested:{},proof:{},heard:0,wins:0,folds:0},duel=null,challenge=null,nextTaunt=0,nextScan=0,readyBurn=0,toastUntil=0;
 try{
- const data=JSON.parse(localStorage.getItem(bookKey));
+ const data=JSON.parse(vault.getItem(bookKey));
  if(data?.tested&&data.proof)notes=data;
 }catch{}
 function inkBook(){
- try{localStorage.setItem(bookKey,JSON.stringify(notes))}catch{$('bookSave').textContent='Session only • storage unavailable'}
+ try{if(!vault.setItem(bookKey,JSON.stringify(notes)))throw Error()}catch{$('bookSave').textContent='Session only • storage unavailable'}
 }
 const principal=e=>e===guru||((level===21||level===22)&&!e.extra);
 function persona(e){
@@ -8681,6 +8888,9 @@ function update(dt){
   if(secrets.some(s=>s.open)||cacheOpen||stats.broken>=3)discoverProof();
   const check=1+(stats.files||0)*262144+cards+inventory*8+Number(cacheOpen)*1024+secrets.filter(s=>s.open).length*2048+(stats.offline||0)*65536+(guru?.phase||0)*8192+Number(guru?.hp===0)*32768;
   if(playing&&check!==lastCheck){if(lastCheck)saveRun();lastCheck=check}
+  if(playing&&stats.elapsed>=nextBackup&&$('periodic').checked&&!duel&&!ride&&!stats.slide&&!stats.dive){
+   nextBackup=stats.elapsed+60;saveRun();
+  }
 }
 function hud(){
   let total=0;for(const e of enemies)if(!e.echo)total++;
@@ -11392,7 +11602,7 @@ function scorecard(end,won){
   const pace=stats.kos/count;
   if(won)try{
     const key=bestKey+level+'.'+difficulty;
-    localStorage.setItem(key,Math.min(total,Number(localStorage.getItem(key)??Infinity)));
+    vault.setItem(key,Math.min(total,Number(vault.getItem(key)??Infinity)));
     replayAwards();
     if(stats.burns&&!stats.shots)award('DRY WIT');
     if(totalSecrets&&secretsFound===totalSecrets)award('ALL SECRETS');
@@ -11406,6 +11616,7 @@ function scorecard(end,won){
   const entries=[['Soaked',stats.kos+' / '+count],['Secrets',secretsFound+' / '+totalSecrets],
     ['Accuracy',accuracy],escape?['Escape','Boss alive']:['Best chain',stats.best+'×'],['Finishers',stats.finishes||0],['Water earned',stats.reclaimed||0],
     level===24?['Safe at van',stats.safe+' / 4']:level===18?['Backfires',stats.counters||0]:level===17?['Memorials',(stats.choir||0)+' / 3']:level===23?['Rig hits / jams',stats.rams+' / '+stats.jams]:level===22?['Retakes',stats.retakes]:level===21?['Amps',stats.broken+' / 2']:level===20?['Lines off',stats.broken+' / 3']:['Smashed',(stats.broken+(stats.tanksBurst||0))+' / '+cover.length],['Damage taken',stats.damage]];
+  for(const row of entries)row[1]=String(row[1]).replaceAll('&','&amp;').replaceAll('<','&lt;');
   $('report').innerHTML='<header><strong>'+levelNames[level]+'</strong><time>'+time+'</time><em>'+rank+'</em></header>'+
     '<dl>'+entries.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
   $('report').hidden=false;
@@ -11436,7 +11647,7 @@ const gallery={
  'STILL FUMING':'Win in Short Fuse.', 'REGULAR':'Win the Daily Double.',
  'NO TIP':'Backfire three spells and finish Hell.', 'OVERTIME':'Win a timed run with under five seconds left.'
 };
-function stored(k){try{return localStorage.getItem(k)}catch{return null}}
+function stored(k){try{return vault.getItem(k)}catch{return null}}
 const wonBadge=k=>stored('drenched.badge.'+k)==='1';
 function cleared(id,n){
  const prefix=id==='story'?'drenched.best.':'drenched.r32.'+id+'.best.';
@@ -11458,8 +11669,16 @@ function configureRun(id){
  const last=stored(saveKey+'last');
  if(daily)$('venue').value=campaign[(Math.floor(Date.parse(dailyDate)/86400000)*7)%campaign.length];
  else if(last&&campaign.includes(+last)&&readSlot(+last))$('venue').value=last;
- else if(id==='plus')$('venue').value=0;
- try{localStorage.setItem('drenched.mode',id)}catch{}
+ else{
+  // A missing or interrupted last-venue write must not strand valid slots.
+  let newest=null;
+  for(const n of campaign){
+   const r=readSlot(n);
+   if(r&&(!newest||(r.savedAt||0)>(newest.savedAt||0)))newest=r;
+  }
+  $('venue').value=newest?.level??0;
+ }
+ try{vault.setItem('drenched.mode',id)}catch{}
 }
 function replayMenu(){
  // Import completion badges from the existing per-venue best times.
@@ -11502,7 +11721,7 @@ function replayAwards(){
   award(runMode==='story'?'FULL HOUSE':'SECOND ROUND');
 }
 
-let saved=null,restoring=false,lastCheck='',intro=false;
+let nextBackup=60,saved=null,restoring=false,lastCheck='',intro=false;
 const chapterText=[
  ['08:05 / THE SPILL','The people taking bets are her old crew. Soak the three crew members on the raised stage. Storm the stairs or hit E at the northeast jukebox to lure them under the sprinklers. Tab marks the crew.'],
  ['09:12 / SPIN CYCLE','Coffee down her shirt. One clean top in the dryer. Press E at the northwest washer. Catch the basket on the west belt or collect it at the far end. Start the southeast dryer after the spin. Escape through the east exit.'],
@@ -11530,7 +11749,7 @@ const chapterText=[
  ['B3 / PIRATE TV',"Steal the live feed. E at SWITCH chooses west or east. E at RIG starts the broadcast. Spray to boost and ram enemies ahead. Clear saboteurs and E to unjam. The west MIX loft stops jams and pulses. Grab the tape on stage. Escape by the southeast lift or start the northeast UPLINK and defend it for twelve seconds."],["AGENCY / AFTER HOURS", "Take the runway north to the raised control booth. E cuts the feed and opens the fire doors. Spray cameras before they call security. Find Nia, Jo, Tess and Rae with Tab. Press E nearby to send each to the south van. Stay close to speed up the escape. E at the van when all four are safe."]];
 function readSlot(index){
  try{
-  const r=JSON.parse(localStorage.getItem(saveKey+index));
+  const r=JSON.parse(vault.getItem(saveKey+index));
   if(runMode==='daily'&&r?.day!==dailyDate)return null;
   // An old studio snapshot carries the old walls. Rebuild from the new
   // plan and restore each rescued woman instead of loading stale geometry.
@@ -11538,23 +11757,23 @@ function readSlot(index){
    return {...r,refit:true};
   }
   if(index===23&&!r){
-   const tv=JSON.parse(localStorage.getItem(saveKey+'manosphere'));
+   const tv=JSON.parse(vault.getItem(saveKey+'manosphere'));
    if(tv?.inventory&1)return {version:12,level:23,inventory:tv.inventory,difficulty:tv.difficulty};
   }
   if(index===22&&!r){
-   const ex=JSON.parse(localStorage.getItem(saveKey+'island'));
+   const ex=JSON.parse(vault.getItem(saveKey+'island'));
    if(ex?.inventory&1)return {version:12,level:22,inventory:ex.inventory,difficulty:ex.difficulty};
   }
   if(index===21&&!r){
-   const hq=JSON.parse(localStorage.getItem(saveKey+'ex'));
+   const hq=JSON.parse(vault.getItem(saveKey+'ex'));
    if(hq?.inventory&1)return {version:12,level:21,inventory:hq.inventory,difficulty:hq.difficulty};
   }
   if(index===20&&!r){
-   const shop=JSON.parse(localStorage.getItem(saveKey+'dating'));
+   const shop=JSON.parse(vault.getItem(saveKey+'dating'));
    if(shop?.inventory&1)return {version:12,level:20,inventory:shop.inventory,difficulty:shop.difficulty};
   }
   if(index===19&&!r){
-   const train=JSON.parse(localStorage.getItem(saveKey+'warehouse'));
+   const train=JSON.parse(vault.getItem(saveKey+'warehouse'));
    if(train?.inventory&1)return {version:12,level:19,inventory:train.inventory,difficulty:train.difficulty};
   }
   if(index>=13&&index<=15&&r?.version===12&&r.player&&!r.stats?.tour)
@@ -11585,12 +11804,17 @@ function readSlot(index){
 }
 function saveRun(){
  if(player.hp<=0)return;
- const snap={version:12,day:dailyDate,level,difficulty,inventory,entryGear,player,slot,tanks,cards,map,props,enemies,stats,
+ const snap={version:12,savedAt:Date.now(),day:dailyDate,level,difficulty,inventory,entryGear,player,slot,tanks,cards,map,props,enemies,stats,
   clock,patience,rage,meltdowns,boosted,cacheOpen,secrets,arena,phase:activeTower?.x,chain,chainUntil};
  try{
-  localStorage.setItem(saveKey+"last",level);
-  localStorage.setItem(saveKey+level,JSON.stringify(snap));
-  $('saveNote').textContent='Checkpoint saved in this browser';
+  nextBackup=stats.elapsed+60;
+  if(!vault.setItem(saveKey+level,JSON.stringify(snap))){
+   // A quota failure leaves a newer session copy. Include its position in
+   // exports without changing the last durable pointer.
+   return false;
+  }
+  if(!vault.setItem(saveKey+"last",level))return false;
+  $('saveNote').textContent=vault.warning||'Checkpoint saved in this browser';return true;
  }catch{$('saveNote').textContent='Saving unavailable in this browser'}
 }
 function restoreRun(r){
@@ -11661,7 +11885,7 @@ function restoreRun(r){
 }
 function records(){
  try{
-  const best=localStorage.getItem(bestKey+$('venue').value+'.'+$('difficulty').value);
+  const best=vault.getItem(bestKey+$('venue').value+'.'+$('difficulty').value);
   const badges=Object.keys(gallery).filter(wonBadge);
   $('records').textContent=(best?'BEST '+best+'s   •   ':'')+'★ '+badges.length+'/'+Object.keys(gallery).length+'  •  '+modes[runMode][0]+(runMode==='daily'?' / '+dailyDate:'');
  }catch{}
@@ -11671,6 +11895,7 @@ function slotMenu(){
  records();
  saved=readSlot(Number($('venue').value));
  $('continue').hidden=!saved||$('startBtn').disabled;
+ if(saveStatus())$('saveNote').textContent=saveStatus();
  if(saved)$('continue').textContent=saved.player?'CONTINUE / '+Math.floor(saved.player.hp)+' HP':'CONTINUE CAMPAIGN';
 }
 // The same time line drives captions, camera and sound. No game clock runs here.
@@ -11693,7 +11918,7 @@ const opening=[
 ];
 const durationMs=71900,film=$('film'),seenKey='drenched.soundcheck.seen';
 let seen=false;
-try{seen=!!localStorage.getItem(seenKey)}catch{}
+try{seen=!!vault.getItem(seenKey)}catch{}
 function showFilm(campaignStart){
  const reduced=$('motion').checked||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const track=(file,bus,level=1)=>{
@@ -11746,7 +11971,7 @@ function showFilm(campaignStart){
   for(const id of ['hold','forward','rewind','skip'])$(id).onclick=null;
   film.onkeydown=film.oncancel=null;
   if(campaignStart){
-   seen=true;try{localStorage.setItem(seenKey,'1')}catch{}
+   seen=true;try{vault.setItem(seenKey,'1')}catch{}
    story(0);
   }else{$('menu').hidden=false;$('filmBtn').focus()}
  }
@@ -12055,7 +12280,8 @@ function story(index){
  briefing(index);$('enter').focus();
 }
 $('continue').onclick=()=>{
- if(!saved)return;
+ saved=readSlot(+$('venue').value);
+ if(!saved){slotMenu();return}
  restoring=true;
  $('startBtn').click();
 };
@@ -12236,13 +12462,15 @@ function stop(title='PAUSED',end=false){
      if(title!=='WIPED OUT')$('brief').textContent='Daily Double / '+dailyDate+' / '+levelNames[level];
     }
     if(title!=='WIPED OUT')try{
-      if(runMode!=='daily'&&title==='ALL ABOARD')localStorage.setItem(saveKey+'manosphere',JSON.stringify({inventory,difficulty}));
-      if(runMode!=='daily'&&title==='GOOD BOY')localStorage.setItem(saveKey+'island',JSON.stringify({inventory,difficulty}));
-      if(runMode!=='daily'&&title==='UNMATCHED')localStorage.setItem(saveKey+'ex',JSON.stringify({inventory,difficulty}));
-      if(runMode!=='daily'&&title==='FULLY ASSEMBLED')localStorage.setItem(saveKey+'dating',JSON.stringify({inventory,difficulty}));
-      if(advance>=0&&!readSlot(advance)?.player)localStorage.setItem(saveKey+advance,JSON.stringify({version:12,level:advance,inventory,difficulty,ward:level===17&&!!(stats.requiem||stats.choir===3)}));
-      if(advance>=0)localStorage.setItem(saveKey+'last',advance);
-      localStorage.removeItem(saveKey+level);$('saveNote').textContent=runMode==='daily'?'Daily cleared':advance>=0?'Next venue unlocked':level===23?'Convention closed':level===22?'Show cancelled':level===21?'Biscuit rescued':level===20?'Account deleted':level===19?'Warehouse complete':'Campaign complete';
+      if(runMode!=='daily'&&title==='ALL ABOARD')vault.setItem(saveKey+'manosphere',JSON.stringify({inventory,difficulty}));
+      if(runMode!=='daily'&&title==='GOOD BOY')vault.setItem(saveKey+'island',JSON.stringify({inventory,difficulty}));
+      if(runMode!=='daily'&&title==='UNMATCHED')vault.setItem(saveKey+'ex',JSON.stringify({inventory,difficulty}));
+      if(runMode!=='daily'&&title==='FULLY ASSEMBLED')vault.setItem(saveKey+'dating',JSON.stringify({inventory,difficulty}));
+      let committed=true;
+      if(advance>=0&&!readSlot(advance)?.player)committed=vault.setItem(saveKey+advance,JSON.stringify({version:12,savedAt:Date.now(),level:advance,inventory,difficulty,ward:level===17&&!!(stats.requiem||stats.choir===3)}));
+      if(advance>=0&&committed)committed=vault.setItem(saveKey+'last',advance);
+      if(!committed)throw Error();
+      vault.removeItem(saveKey+level);$('saveNote').textContent=runMode==='daily'?'Daily cleared':advance>=0?'Next venue unlocked':level===23?'Convention closed':level===22?'Show cancelled':level===21?'Biscuit rescued':level===20?'Account deleted':level===19?'Warehouse complete':'Campaign complete';
     }catch{$('saveNote').textContent='Saving unavailable'}
     slotMenu();
   }
@@ -12250,7 +12478,7 @@ function stop(title='PAUSED',end=false){
 
 }
 $('venue').onchange=()=>{
-  slotMenu();$('saveNote').textContent='';advance=-1;$('report').hidden=true;
+  $('saveNote').textContent='';slotMenu();advance=-1;$('report').hidden=true;
   $('brief').textContent=Number($('venue').value)>=16?['E ladder or mail / Z duck','Ritual / Bells / Vigil','Two seals of three / Cool the Styx','E operate • Space forks • H fire hose','E pair • Spray vats or recall at MIRROR','Spray amps • E wash and expose • Rescue Biscuit','E rig vote and buzz • Spray cams • Hold trophy • E cut feed','E switch / start • Spray rig to boost • E tape • Lift SE or uplink NE','E cut feed • Tab locate crew • E guide • Van south'][Number($('venue').value)-16]:$('venue').value==='15'?'Feedback / E dive • Z crowd surf • Shoot on green':$('venue').value==='14'?'Ship Happens / Z brace • E operate • Tab map':$('venue').value==='13'?'Final Call / E check in • Tab flight map':$('venue').value==='12'?'Wedding / C champagne • Hold Q to shake • Right-click cork':$('venue').value==='11'?'Wet and Wild / B duck, right-click to pop, E slide':$('venue').value==='10'?'Water Works / Grab the BFG straight ahead.':$('venue').value==='9'?'Corporate Culture / Lift E up, X down':$('venue').value==='8'?'Unsubscribed. Smash the three dishes in any order.':$('venue').value==='7'?'Notice Me, Senpai! Find Mia on the cosplay stage.':$('venue').value==='6'?'Grounds for Divorce. Find the hydrant in the west roastery.':$('venue').value==='5'?'Grab the Super Soaker. Sprint through the west marker with Shift.':$('venue').value==='4'?'Head west to the tiki bar. Find the washer in pool maintenance.':$('venue').value==='3'?'Trip either alarm with E, then climb to Toys.':$('venue').value==='2'?'Restore power northeast. E operates the sound desk.':$('venue').value==='1'?'Start the northwest washer with E.':'Soak the stage crew. Tab marks your targets.';
   $('startBtn').textContent='START LEVEL';
 };
@@ -12273,7 +12501,11 @@ function begin(event){
     const ward=restoring?saved.ward:advance===18&&(level===17?(stats.requiem||stats.choir===3):stats.ward);
     reset();
     if(level===18)stats.ward=!!ward;
-    if(restoring)restoreRun(saved);
+    if(restoring)try{restoreRun(saved)}catch{
+      restoring=false;restart=true;titleMenu();
+      $('saveNote').textContent='Cannot resume. Use Settings → Saves to recover a checkpoint.';return;
+    }
+    nextBackup=stats.elapsed+60;
     updateRules();
     restoring=false;
   }
@@ -12418,7 +12650,7 @@ function browse(page){
  let cleared=0;
  for(const n of campaign){
   let best;
-  try{best=localStorage.getItem(bestKey+n+'.'+$('difficulty').value)}catch{}
+  try{best=vault.getItem(bestKey+n+'.'+$('difficulty').value)}catch{}
   if(best)cleared++;
   if(!acts[page].includes(n))continue;
   const button=document.createElement('button'),image=document.createElement('span');
@@ -12444,7 +12676,7 @@ function browse(page){
  const b=document.createElement('button');b.textContent=title;b.onclick=()=>browse(i);$('acts').append(b);
 });
 $('tour').onclick=()=>{browse(acts.findIndex(a=>a.includes(+$('venue').value)));$('picker').showModal()};
-$('options').onclick=()=>$('prefs').showModal();
+$('options').onclick=()=>{$('prefState').textContent=saveStatus();$('prefs').showModal()};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 const prefKey='drenched.preferences.17';
 const controls=[...$('prefs').querySelectorAll('input'),$('difficulty')];
@@ -12452,11 +12684,11 @@ function preferences(save){
  document.body.classList.toggle('largeText',$('largeText').checked);
  document.body.classList.toggle('reduced',$('motion').checked);
  updateRules();
- if(save)try{localStorage.setItem(prefKey,JSON.stringify(Object.fromEntries(controls.map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]))))}catch{}
+ if(save)try{if(!vault.setItem(prefKey,JSON.stringify(Object.fromEntries(controls.map(el=>[el.id,el.type==='checkbox'?el.checked:el.value])))))throw Error();$('prefState').textContent='Settings saved'}catch{$('prefState').textContent='Session only • export your settings'}
 }
 function setPrefs(data){
  for(const el of controls){
-  if(el.type==='checkbox')el.checked=data[el.id]??(el.id==='motion'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(el.type==='checkbox')el.checked=data[el.id]??(el.id==='periodic'||el.id==='motion'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   else el.value=data[el.id]??(el.id==='difficulty'?'1':el.defaultValue);
   if(el.id==='difficulty'&&el.selectedIndex<0)el.value=1;
   el.oninput?.();
@@ -12464,10 +12696,89 @@ function setPrefs(data){
  preferences(false);records();
 }
 for(const el of controls)el.addEventListener('input',()=>preferences(true));
+window.addEventListener('storage',e=>{
+ if(!e.key||e.key.startsWith('drenched.')){
+  $('saveNote').textContent='Saves changed in another tab • reload before continuing';
+  if(!playing&&restart)slotMenu();
+ }
+});
 $('defaults').onclick=()=>{setPrefs({difficulty:$('difficulty').value});preferences(true)};
 let prefs={};
-try{prefs=JSON.parse(localStorage.getItem(prefKey))||{}}catch{}
+try{prefs=JSON.parse(vault.getItem(prefKey))||{}}catch{}
 setPrefs(prefs);
+function checkpointLabel(r){
+ if(!r)return 'No checkpoint';
+ const time=r.savedAt?new Date(r.savedAt).toLocaleString():'Earlier build';
+ return r.player?Math.ceil(r.player.hp)+' HP  /  '+Math.floor(r.stats.elapsed||0)+'s  /  '+time:'Venue unlocked  /  '+time;
+}
+function saveStatus(){
+ const key=saveKey+$('venue').value;
+ return vault.warning||(vault.recovered.has(key)?'Recovered previous checkpoint':vault.bad.has(key)?'Damaged checkpoint • import a backup':vault.recovered.size?'Recovered a previous save copy':vault.bad.size?'Some damaged records were skipped':'');
+}
+function showSaves(){
+ const n=+$('venue').value,key=saveKey+n;
+ const current=readSlot(n),raw=vault.previousSlot(key),prior=raw&&JSON.parse(raw);
+ const fresh=prior&&(runMode!=='daily'||prior.day===dailyDate);
+ $('slotTitle').textContent=modes[runMode][0]+'  /  '+levelNames[n];
+ $('currentSlot').textContent=checkpointLabel(current);
+ $('previousSlot').textContent=fresh?checkpointLabel(prior):'No earlier checkpoint';
+ $('rollBack').disabled=!fresh||vault.recovered.has(key);
+ $('undoImport').disabled=!vault.previous;
+ $('storageState').textContent=saveStatus()||'Browser saves active • export before moving devices.';
+ $('savePreview').hidden=true;$('saveFile').value='';
+ if(!$('saves').open)$('saves').showModal();
+}
+$('openSaves').onclick=showSaves;
+$('exportSave').onclick=()=>{
+ try{
+  const file=new Blob([vault.encode(vault.snapshot())],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);
+  a.download='Drenched-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.json';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  $('storageState').textContent='Backup prepared • check your downloads.';
+ }catch{$('storageState').textContent='Export failed. Keep this window open.'}
+};
+function previewSave(message,action){
+ $('savePreview').hidden=false;$('saveSummary').textContent=message;
+ $('applySave').onclick=()=>{
+  try{
+   action();playing=false;restart=true;
+   $('applySave').disabled=true;location.reload();
+  }catch{
+   $('savePreview').hidden=true;
+   $('storageState').textContent='Could not apply. Check storage space and other tabs. Export before reloading.';
+  }
+ };
+ $('cancelSave').onclick=()=>{$('savePreview').hidden=true;$('saveFile').value=''};
+ $('cancelSave').focus();
+}
+$('rollBack').onclick=()=>{
+ const key=saveKey+$('venue').value,previous=vault.previousSlot(key);
+ if(!previous)return;
+ previewSave('Return to this earlier checkpoint? The current one becomes the previous copy.',()=>{
+  if(!vault.setItem(key,previous)||!vault.setItem(saveKey+'last',$('venue').value))throw Error();
+ });
+};
+function previewProfile(text,label){
+ const {data,time}=vault.decode(text);
+ const slots=Object.keys(data).filter(k=>vault.slot.test(k));
+ const names=[...new Set(slots.map(k=>levelNames[+vault.slot.exec(k)[1]]))];
+ const badges=Object.keys(data).filter(k=>k.startsWith('drenched.badge.')).length;
+ previewSave(label+' • '+new Date(time).toLocaleString()+'\n'+slots.length+' venue saves • '+badges+' badges'+
+  (names.length?'\n'+names.join(' / '):'')+'\nReplace all Drenched progress, Book of Burn and settings? This reloads the game. Your current profile becomes the undo copy.',()=>vault.replace(data));
+}
+$('undoImport').onclick=()=>{try{previewProfile(vault.previous,'Before import')}catch{$('storageState').textContent='Undo copy unavailable'}};
+$('chooseSave').onclick=()=>{$('saveFile').value='';$('saveFile').click()};
+$('saveFile').onchange=async()=>{
+ const f=$('saveFile').files[0];if(!f)return;
+ $('savePreview').hidden=true;
+ try{
+  if(f.size>16*1024*1024)throw Error();
+  const text=await f.text();
+  if($('saves').open&&$('saveFile').files[0]===f)previewProfile(text,'Import backup');
+ }catch{$('storageState').textContent='Invalid, damaged or incompatible backup. No changes made.'}
+};
+
 function titleSpray(){
  const spray=$('spritz'),brush=spray.getContext('2d');
  let timer=0;

@@ -2,8 +2,24 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Drenched R42B • The Sound of Violence</title>
-<link rel="stylesheet" href="src/style.css?v=42b">
+<title>Drenched R43A • Save Yourself</title>
+<link rel="stylesheet" href="src/style.css?v=43a">
+<style>
+#prefs{overflow-y:auto}
+#openSaves,#exportSave{background:#64f6ff;color:#110c21}
+#openSaves{margin-top:14px}
+#saves{width:min(650px,94vw);overflow-y:auto;line-height:1.45}
+#saves h3{color:#ff78ad;margin:20px 0 8px;text-transform:uppercase}
+#saves p{font-size:14px;line-height:1.55}
+#storageState{color:#64f6ff}
+.slotPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:10px}
+.slotPair>div,#savePreview{background:#211a35;padding:14px;border-left:3px solid #63e9fe}
+.slotPair strong{display:block;font-size:14px;margin:7px 0;color:#ffedaf}
+.fileRow{display:flex;gap:8px;flex-wrap:wrap}
+#savePreview{margin-top:16px;white-space:pre-line;border-color:#ff467d}
+#applySave{background:#ff467d;color:#110c21}
+#saves button:disabled{opacity:.47;cursor:default}
+</style>
 </head><body>
 <canvas id="game"></canvas>
 <div id="lift" hidden><div id="liftDoors"></div><b id="liftStop"></b></div>
@@ -47,12 +63,12 @@
  <div class="edition"><i>★</i> ROXY &nbsp; / &nbsp; BOOK OF BURN</div>
  <h1 id="heading">DRENCHED</h1>
  <div id="report" hidden></div>
- <p id="brief">R42B • The Sound of Violence / E Operate • Tab Objectives • Mouse Aim</p>
- <div id="choice"><select aria-label="Choose venue" id="venue"><option value="0">01　THE DIVE</option><option value="1">02　SPIN CYCLE</option><option value="2">03　BACKSTAGE PASS</option><option value="3">04　RETAIL THERAPY</option><option value="4">05　SPLASH DAMAGE</option><option value="5">06　NO REP</option><option value="6">07　THE DAILY GRIND</option><option value="7">08　WEEBCON 2026</option><option value="8">09　UNSUBSCRIBED</option><option value="9">10　CORPORATE CULTURE</option><option value="10">11　WATER WORKS</option><option value="11">12　WET &amp; WILD</option><option value="12">13　TILL DEATH DO US PART</option><option value="13">14　AIRPORT / FINAL CALL</option><option value="14">15　CRUISE / SHIP HAPPENS</option><option value="15">16　FESTIVAL / FEEDBACK</option><option value="16">17　OFF THE RAILS</option><option value="19">18　FÜKKEA / SOME ASSEMBLY REQUIRED</option><option value="20">19　TERMS AND CONDITIONS</option><option value="21">20　THE EX FACTOR</option><option value="22">21　INFLUENCER ISLAND</option><option value="24">22　NEGATIVE SPACE</option><option value="23">23　THE MANOSPHERE</option><option value="17">24　ONE LAST ENCORE</option><option value="18">25　HELL HATH NO FURY</option></select>
- <select id="difficulty" aria-label="Difficulty"><option value="0">Just Browsing</option><option value="1" selected>Bad Day</option><option value="2">Absolutely Fucking Not</option></select></div>
+ <p id="brief">R43A • Save Yourself / E Operate • Tab Objectives • Mouse Aim</p>
+ <div id="choice"><select autocomplete="off" aria-label="Choose venue" id="venue"><option value="0">01　THE DIVE</option><option value="1">02　SPIN CYCLE</option><option value="2">03　BACKSTAGE PASS</option><option value="3">04　RETAIL THERAPY</option><option value="4">05　SPLASH DAMAGE</option><option value="5">06　NO REP</option><option value="6">07　THE DAILY GRIND</option><option value="7">08　WEEBCON 2026</option><option value="8">09　UNSUBSCRIBED</option><option value="9">10　CORPORATE CULTURE</option><option value="10">11　WATER WORKS</option><option value="11">12　WET &amp; WILD</option><option value="12">13　TILL DEATH DO US PART</option><option value="13">14　AIRPORT / FINAL CALL</option><option value="14">15　CRUISE / SHIP HAPPENS</option><option value="15">16　FESTIVAL / FEEDBACK</option><option value="16">17　OFF THE RAILS</option><option value="19">18　FÜKKEA / SOME ASSEMBLY REQUIRED</option><option value="20">19　TERMS AND CONDITIONS</option><option value="21">20　THE EX FACTOR</option><option value="22">21　INFLUENCER ISLAND</option><option value="24">22　NEGATIVE SPACE</option><option value="23">23　THE MANOSPHERE</option><option value="17">24　ONE LAST ENCORE</option><option value="18">25　HELL HATH NO FURY</option></select>
+ <select autocomplete="off" id="difficulty" aria-label="Difficulty"><option value="0">Just Browsing</option><option value="1" selected>Bad Day</option><option value="2">Absolutely Fucking Not</option></select></div>
  <div id="rules"></div>
  <div id="records"></div>
- <button id="startBtn" disabled>LOADING…</button>
+ <button autocomplete="off" id="startBtn" disabled>LOADING…</button>
  <button id="continue" hidden>CONTINUE</button>
  <div id="saveNote"></div>
  <nav id="tools"><button id="tour" disabled>Campaign</button><button id="replay" disabled>Replay ★</button><button id="options">Settings</button><button id="filmBtn">▶ Intro</button><button id="bookBtn">Book of Burn</button><button id="home" hidden>Title</button></nav>
@@ -84,19 +100,36 @@
  <div id="cards"></div>
  <p id="progress"></p>
 </dialog>
+<dialog id="saves" aria-labelledby="savesHeading">
+ <header><h2 id="savesHeading">Save yourself</h2><button data-close>Done</button></header>
+ <p id="storageState" role="status"></p>
+ <h3 id="slotTitle"></h3>
+ <div class="slotPair">
+  <div>Current<strong id="currentSlot"></strong></div>
+  <div>Previous<strong id="previousSlot"></strong><button id="rollBack">Restore previous</button></div>
+ </div>
+ <h3>Full backup</h3>
+ <p>All modes, checkpoints, records, badges, Book of Burn and settings. Daily saves expire at midnight UTC.</p>
+ <div class="fileRow"><button id="exportSave">Export JSON</button><button id="chooseSave">Import JSON</button><button id="undoImport">Undo import</button></div>
+ <input autocomplete="off" type="file" id="saveFile" accept=".json,application/json" hidden>
+ <section id="savePreview" hidden>
+  <p id="saveSummary"></p><button id="cancelSave">Cancel</button> <button id="applySave">Confirm &amp; reload</button>
+ </section>
+</dialog>
 <dialog id="prefs" aria-labelledby="optionTitle">
  <header><h2 id="optionTitle">Settings</h2><button data-close>Done</button></header>
  <details><summary>Controls &amp; arsenal</summary><p class="keys"><b>G</b> Insult or reply　<b>J</b> Book of Burn<br><b>WASD</b> Move　<b>Shift</b> Sprint　<b>Mouse</b> Aim<br>
  <b>Left</b> Spray　<b>Right</b> Focus　<b>R</b> Refill　<b>Esc</b> Pause<br><b>1</b> Squirter　<b>2</b> Pump　<b>3</b> Foam　<b>4</b> Bazooka　<b>5</b> Washer　<b>6</b> Super Soaker　<b>7</b> Hydrant　<b>8</b> Sprinkler　<b>9</b> Ice Queen　<b>0</b> BFG<br><b>Wheel</b> Switch　<b>Tab</b> Map　<b>F</b> Berserker when full<br><b>B</b> Duck　<b>C</b> Champagne　<b>H</b> Hose　<b>F3</b> FPS</p></details>
- <label>Mouse sensitivity <input type="range" id="sense" min="2" max="25" value="10"><output id="value">1.0×</output></label>
- <div class="mix"><label>Voices <input type="range" id="voices" value="98"></label><label>Music <input type="range" id="music" value="65"></label><label>Effects <input type="range" id="effects" value="82"></label></div>
- <label><input type="checkbox" id="centreAudio"> Centre directional sounds</label>
- <label><input type="checkbox" id="invert"> Invert vertical aim</label>
- <label><input type="checkbox" id="motion"> Reduce motion and flashes</label>
- <label><input type="checkbox" id="largeText"> Large captions</label>
- <label><input type="checkbox" id="contrast"> High-contrast sight</label>
- <label><input type="checkbox" id="autorefill"> Auto-refill on empty</label>
- <button id="defaults">Reset settings</button>
+ <label>Mouse sensitivity <input autocomplete="off" type="range" id="sense" min="2" max="25" value="10"><output id="value">1.0×</output></label>
+ <div class="mix"><label>Voices <input autocomplete="off" type="range" id="voices" value="98"></label><label>Music <input autocomplete="off" type="range" id="music" value="65"></label><label>Effects <input autocomplete="off" type="range" id="effects" value="82"></label></div>
+ <label><input autocomplete="off" type="checkbox" id="centreAudio"> Centre directional sounds</label>
+ <label><input autocomplete="off" type="checkbox" id="invert"> Invert vertical aim</label>
+ <label><input autocomplete="off" type="checkbox" id="motion"> Reduce motion and flashes</label>
+ <label><input autocomplete="off" type="checkbox" id="largeText"> Large captions</label>
+ <label><input autocomplete="off" type="checkbox" id="contrast"> High-contrast sight</label>
+ <label><input autocomplete="off" type="checkbox" id="periodic" checked> Extra checkpoint every minute</label>
+ <label><input autocomplete="off" type="checkbox" id="autorefill"> Auto-refill on empty</label>
+ <button id="openSaves">Saves &amp; backups</button> <button id="defaults">Reset settings</button><div id="prefState" role="status"></div>
 </dialog>
 <div id="radio" hidden><b>MIA</b></div>
 <div id="cab" hidden><article><b>★ STAR PANIC ★</b><p>Click six stars in ten turns to open VIP.</p><div id="board"></div><p id="points"></p><button id="leaveCab">BACK TO EXPO</button></article></div>
@@ -115,5 +148,5 @@
  <button id="enter">LET’S GO</button><button id="back">BACK</button></div>
 </article></div>
 <div id="snap" hidden><div></div><strong>I’M FUCKING DONE!</strong></div>
-<script src="src/sfx.js?v=42b"></script><script src="src/main.js?v=42b"></script>
+<script src="src/sfx.js?v=43a"></script><script src="src/main.js?v=43a"></script>
 </body></html>
