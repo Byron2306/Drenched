@@ -1,4 +1,16 @@
-# Drenched · R41B No Cheap Shots
+# Drenched · R42A Running Water
+
+The loader looks ahead ten images. World sprites read directly from the atlas, expanded venue art expires at transitions and the HUD caches up to 96 short labels. The renderer writes depth in column order. An 80 ms hitch advances combat twice by 40 ms each. Longer stalls get at most two 50 ms steps and hiding the tab pauses play.
+
+## Reproducing the benchmark
+
+Run `python tools/perf.py > current.jsonl` from the project root with Playwright Chromium installed. Pass a previous main.js path for the reference run. The harness serves files locally, stubs sound and renders 42 frames at each of 25 starts. Compare the nine pixel checksums per venue. Art sizes count typed arrays and estimated RGBA canvas storage reachable from the art and surface tables. Browser image caches, audio and GPU allocations are excluded.
+
+In one consecutive R41B / R42A pair, local readiness was 4.15 / 3.06 s, median first render 53.9 / 45.3 ms, median subsequent render 6.9 / 5.6 ms and p95 subsequent render 23.9 / 16.0 ms. Median sampled art buffers were 37.9 / 27.7 MiB. All 225 checksums matched. Shared host load varies substantially. A separate R41B run measured 5.3 ms median and 16.1 ms p95, so a sustained frame rate gain is unconfirmed.
+
+Run `python tools/campaign.py --pacing` to test timing and pause, plus `--visibility` and `--animation` separately for sprite coverage. With no flag this is an assisted progression test.
+
+## Drenched · R41B No Cheap Shots
 
 The top warning strip shows the incoming attack, its source relative to Roxy and a shrinking timer. FRONT, BACK, LEFT and RIGHT tell you where it comes from. A short metallic cue accompanies visible wind-ups. Look for COUNTER / HIT after a recovery, or use the pump or a burn when the boss braces.
 

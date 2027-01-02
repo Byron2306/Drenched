@@ -26,11 +26,12 @@ for path in paths:
     data=base64.b64encode((root/path).read_bytes()).decode()
     assets.append(f'<script type="application/octet-stream" data-path="{path}" data-mime="{mime}">{data}</script><script>unpackAsset()</script>')
 html=(root/'index.html').read_text()
-html=html.replace("src/sfx.js?v=41b","src/sfx.js").replace("src/main.js?v=41b","src/main.js")
+html=html.replace("src/sfx.js?v=42a","src/sfx.js").replace("src/main.js?v=42a","src/main.js")
 css=(root/'src/style.css').read_text()
 for name in ['cover.jpg','spill.jpg']:
+    if "../assets/pixel/"+name not in css: continue
     css=css.replace('../assets/pixel/'+name,uri('assets/pixel/'+name))
-html=html.replace('<link rel="stylesheet" href="src/style.css?v=41b">','<style>'+css+'</style>')
+html=html.replace('<link rel="stylesheet" href="src/style.css?v=42a">','<style>'+css+'</style>')
 for name in ['sfx','main']:
     code=(root/f'src/{name}.js').read_text()
     if name=='sfx': code=code.replace('fetch(path)','fetch(embedded[path])')
